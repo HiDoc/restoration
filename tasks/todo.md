@@ -818,6 +818,69 @@ D2 can run alongside D1 once D0 is in.
 
 ---
 
+## Milestone E: learning by goals, water as a puzzle
+
+The player learns the game by following one goal at a time. Water becomes something to read, shape and use: the
+beaver, a keystone species released at the start, reshapes how water flows, and restoring a site becomes a puzzle
+built on the water it leaves.
+
+### E1. Goals that teach
+- [ ] One current goal, pinned on the map (not buried in the side card): what to do, which control does it
+      (with a pointer to it), and why it matters. The other goals fold into "Later" in the Goals card.
+- [ ] Goal chains rewritten as a lesson plan, each goal teaching one mechanic, in this order:
+      open a hex → listen → sample the soil → sow a plant that suits the site (read the preview) → tag it →
+      see a pollinator visit → collect ripe seed → sow your own seed → trace the water → cross two plants →
+      raise a crossed seedling → reach each stage. Later goals deepen each mechanic (5 samples, 10 interactions…).
+- [ ] Finishing a goal shows a short "What you learned" card: the ecology behind it, one or two sentences.
+- [ ] D3's hints fold into the goals: a goal's pointer does what a hint did, so `HINTS` and `HintCard` go.
+      The welcome's "no hints" choice becomes "no pointers".
+- [ ] Goals per site where the lesson differs: the chalk pit's first goal is to sample the soil and read its pH.
+- [ ] Old saves: goal ids that no longer exist map to the new chain's first unfinished goal (as in D2).
+- [ ] Tests: each goal's check; the order is followable by the harness player; the harness's day-to-Stable
+      does not get worse.
+
+### E2. Water: beaver, watercourses, strandlines
+- [ ] Soil permeability per site (chalk drains, the hollow's clay holds) in the engine's drainage. Fixes the
+      wet chalk left open in D4. Rust.
+- [ ] The beaver (Castor fiber), placed once at the start of a site with running water (meadow, woodland,
+      wetland; not the chalk pit, where rain sinks and no stream runs: the Codex says why).
+      - It dams the hex it lives in: water backs up into that hex and the ones that drain into it, making a pond
+        and wet ground around it; downstream gets less.
+      - It eats and fells willow, birch, aspen and hazel within its range: felled trees become dead wood (fungi)
+        and willow and hazel regrow as coppice.
+      - It leaves if its food runs out, and the dam slowly fails.
+      - Rust: a fauna "engineer" with a dam command and a felling system; its effects visible on the map
+        (dam mark, pond tint) and in traces.
+- [ ] Traces persist as watercourses drawn on the map, flowing or dry with the season.
+- [ ] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
+      upstream, now and then a species from beyond the site.
+- [ ] Water carries seed: water-dispersed plants (marsh marigold, yellow flag, alder, meadowsweet, loosestrife)
+      spread downstream along courses. Rust.
+- [ ] Restoration as a puzzle: each site's water layout (where the beaver goes, where water pools) decides what
+      can grow where; the harness checks every site stays winnable whichever start hex the beaver gets.
+- [ ] Goals and a mystery for water (E1's chain gains "trace the water", "release the beaver", "collect a
+      strandline"); Codex entries for the beaver and its links.
+
+### E3. File splits (no file over 500 lines)
+- [ ] `SimulationView.vue` (1720): masthead, left column, right column, dialogs and the progress/reward logic
+      into components and composables.
+- [ ] `SimulationEngine.ts` (1093), `SpeciesDatabase.ts` (532).
+- [ ] Rust: `systems.rs` (992) by system, `world.rs` (934), `model.rs` (580), `tests/ecology.rs` (1783) by topic.
+- [ ] Done alongside E1/E2 where they touch these files; the rest as one pure refactor with no behaviour change,
+      checked by the full suite and an unchanged harness result.
+
+### E decisions (settled 2026-09-30: both recommendations accepted)
+1. Beaver placement: one free choice of hex at the start of a site.
+2. Pointer: a pulsing ring on the control.
+
+### E sizing and order
+
+| Step | Layer | Size | Depends on |
+|---|---|---|---|
+| E1 goals that teach | TS + Vue | L | – |
+| E2 water and beaver | Rust + TS + Vue | XL | E1 (its goals) |
+| E3 file splits | refactor | M | alongside E1/E2 |
+
 ## Order and sizing
 
 | Step | Layer | Size | Depends on |

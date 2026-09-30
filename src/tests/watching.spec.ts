@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { animalLabel, calendar, listen, neighbours, nextHop, photograph, visibleFirsts, type WatchedHex } from '@/game/watching'
 import { emptyKnowledge } from '@/game/knowledge'
+import catalogue from '@/database/catalogue.json'
 
 const hex = (x: number, y: number, plants: Array<[string, string]>, fauna: Record<string, number> = {}): WatchedHex => {
   const list = plants.map(([speciesId, phenologyStage]) => ({ speciesId, phenologyStage }))
@@ -76,7 +77,7 @@ describe('fungi', () => {
     expect(agaric).toMatchObject({ known: true, name: 'Fly Agaric', scientificName: 'Amanita muscaria', group: 'fungus' })
     expect(agaric.facts).toEqual([{ label: 'Fruits', known: ['autumn'], missing: 0 }])
     expect(agaric.partners.find(p => p.id === 'silver_birch')).toMatchObject({ takes: 'mycorrhiza', known: true })
-    expect(codexTotals(k).fungus).toEqual({ known: 2, total: 5 })
+    expect(codexTotals(k).fungus).toEqual({ known: 2, total: catalogue.fungi.length })
   })
 })
 

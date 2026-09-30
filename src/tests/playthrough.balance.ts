@@ -155,7 +155,7 @@ function play(siteId: string) {
 }
 
 describe('ten-year playthroughs', () => {
-  it.each(['meadow', 'woodland', 'wetland'])('%s', siteId => {
+  it.each(['meadow', 'woodland', 'wetland', 'chalk'])('%s', siteId => {
     const report = play(siteId)
     console.log(`PLAYTHROUGH ${JSON.stringify(report, null, 1)}`)
   }, 600_000)

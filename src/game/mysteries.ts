@@ -34,6 +34,19 @@ function animals(view: SiteView): Set<string> {
   return present
 }
 
+/** Plants whose largest stress is `limit`. */
+const limitedBy = (view: SiteView, limit: string) => {
+  let count = 0
+  for (const chunk of view.chunks) chunk.species.forEach(p => { if (p.limit === limit) count += 1 })
+  return count
+}
+
+function kindsFlowering(view: SiteView): number {
+  const kinds = new Set<string>()
+  for (const chunk of view.chunks) chunk.species.forEach(p => { if (p.phenologyStage === 'flowering') kinds.add(p.speciesId) })
+  return kinds.size
+}
+
 const pollinators = (view: SiteView) => [...animals(view)].filter(id => speciesInfo(id).kind !== 'bird')
 
 /** Most of a species' fruiting plants set seed nobody pollinated; `undefined` when too few fruit to tell. */
@@ -73,6 +86,16 @@ export const MYSTERIES: Mystery[] = [
       'Willow depends on the first bees of spring: mining bees and bumblebee queens. They could not reach the hollow across bare ground; once cover linked it to its surroundings, they came and the catkins set seed.',
     noticed: view => barren(view, 'grey_willow') === true,
     solved: view => barren(view, 'grey_willow') === false,
+  },
+  {
+    id: 'chalk_lime',
+    site: 'chalk',
+    question: 'Why do plants that thrived on your other sites wither in the chalk pit?',
+    clue: 'Sample the soil where they fail, and compare it with the soil their Codex entry asks for.',
+    explanation:
+      'Chalk is lime, and its soil pH sits near 8. Plants of acid or neutral ground, such as Wood Anemone and Holly, cannot take up iron and manganese there and starve. Plants of the downs are made for it: sown in their place, they flower.',
+    noticed: view => limitedBy(view, 'soil_ph') >= 3,
+    solved: view => limitedBy(view, 'soil_ph') === 0 && kindsFlowering(view) >= 4,
   },
 ]
 

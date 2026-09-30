@@ -1,6 +1,7 @@
 import { speciesInfo } from './speciesInfo'
 import { STARTING_MEADOW } from './startingMeadow'
 import { STARTER_SEEDS } from './seeds'
+import type { Habitat } from './hexDescription'
 
 /** What a site counts as restored. */
 export interface SiteTargets {
@@ -15,8 +16,11 @@ export interface Site {
   id: string
   name: string
   blurb: string
-  /** A basin's floor lies in the middle, its rim at the map's edge; unset is flat ground. */
-  world: { width: number; height: number; seed: number; terrain?: 'basin' }
+  /** The habitat the site is built around, pictured on its card. */
+  habitat: Habitat
+  /** A basin's floor lies in the middle, its rim at the map's edge; a slope falls from the top row to the
+   * bottom; unset is flat ground. */
+  world: { width: number; height: number; seed: number; terrain?: 'basin' | 'slope' }
   /** Starting ground, applied to every hex. */
   conditions?: { moisture?: number; pollution?: number; nutrients?: number }
   /** The ground's typical soil pH; hexes vary a little around it. */
@@ -33,6 +37,7 @@ export const SITES: Site[] = [
   {
     id: 'meadow',
     name: 'The Old Meadow',
+    habitat: 'meadow',
     blurb: 'A grazed-out pasture with one surviving patch of grass, clover and bluebells under a few hawthorns.',
     world: { width: 6, height: 6, seed: 12345 },
     soilPh: 6.5,
@@ -44,6 +49,7 @@ export const SITES: Site[] = [
   {
     id: 'woodland',
     name: 'Felled Wood',
+    habitat: 'woodland',
     blurb: 'Clear-felled twenty years ago. Bracken took the ground; a few old oaks and birches still stand.',
     world: { width: 6, height: 6, seed: 2718 },
     conditions: { moisture: 0.55, nutrients: 0.4 },
@@ -57,6 +63,7 @@ export const SITES: Site[] = [
   {
     id: 'wetland',
     name: 'Wet Hollow',
+    habitat: 'wetland',
     blurb: 'A basin drained for grazing. Ditches choked long ago, and rain gathers on its floor again each winter.',
     world: { width: 6, height: 6, seed: 1618, terrain: 'basin' },
     conditions: { moisture: 0.35, nutrients: 0.55 },
@@ -65,13 +72,30 @@ export const SITES: Site[] = [
     established: ['grey_willow', 'downy_birch', 'meadowsweet', 'marsh_marigold', 'common_grass'],
     starterSeeds: { yellow_flag: 3, alder: 2, purple_loosestrife: 3, cuckooflower: 3 },
     targets: { cover: 0.5, plantKinds: 8, pollinatorKinds: 2, birdKinds: 3 },
+    unlocks: 'chalk',
+  },
+  {
+    id: 'chalk',
+    name: 'Chalk Pit',
+    habitat: 'dry_grassland',
+    blurb: 'A quarry cut into the side of the downs and left sixty years ago. Thin soil over white chalk; fescue, thyme and a few junipers cling on.',
+    world: { width: 6, height: 6, seed: 1414, terrain: 'slope' },
+    // Chalk drains fast and holds few nutrients.
+    conditions: { moisture: 0.35, nutrients: 0.2 },
+    // Calcium carbonate keeps the soil alkaline.
+    soilPh: 7.8,
+    established: ['common_grass', 'quaking_grass', 'wild_thyme', 'birds_foot_trefoil', 'juniper'],
+    starterSeeds: { horseshoe_vetch: 3, kidney_vetch: 3, marjoram: 3, cowslip: 3 },
+    targets: { cover: 0.5, plantKinds: 10, pollinatorKinds: 3, birdKinds: 2 },
   },
 ]
 
 /** The lie of a site's land, as the engine's elevation of each hex. */
 export function elevationOf(site: Site): ((x: number, y: number) => number) | undefined {
-  if (site.world.terrain !== 'basin') return undefined
   const { width, height } = site.world
+  // Porous chalk on a hillside: rain sinks or runs downhill, and even the foot stays above flat ground.
+  if (site.world.terrain === 'slope') return (_, y) => 1 - 0.3 * (y / (height - 1))
+  if (site.world.terrain !== 'basin') return undefined
   const [cx, cy] = [(width - 1) / 2, (height - 1) / 2]
   const distance = (x: number, y: number) => Math.hypot(x - cx, y - cy)
   // The hexes nearest the middle form the floor at height 0, a true hollow that holds its water.

@@ -21,27 +21,28 @@ const OFFERS: Record<StageNeed, (plant: SpeciesDefinition) => boolean> = {
 }
 
 /**
- * A catalogue plant neither growing on the map nor in the pouch, so each reward brings a new species in: first one
- * that would like some hex here and offers what the next stage needs, then one that would like some hex, else the
- * first at all.
+ * A catalogue plant neither growing on the map nor in the pouch, so each reward brings a new species in: of those
+ * that would like some hex here, the one suited to the most hexes that offers what the next stage needs, then the
+ * one suited to the most hexes, else the first at all.
  */
 export function rewardSpecies(chunks: Iterable<Place & HexConditions>, pouch: Record<string, number>, need?: StageNeed): string | null {
   const hexes = [...chunks]
   const have = new Set(Object.keys(pouch))
   for (const chunk of hexes) chunk.species.forEach(plant => have.add(plant.speciesId))
   const missing = (catalogue.plants as SpeciesDefinition[]).filter(plant => !have.has(plant.id))
-  const suited = missing.filter(plant => hexes.some(hex => habitatFit(plant, hex).good))
+  const fits = new Map(missing.map(plant => [plant, hexes.filter(hex => habitatFit(plant, hex).good).length]))
+  const suited = missing.filter(plant => fits.get(plant)! > 0).sort((a, b) => fits.get(b)! - fits.get(a)!)
   return ((need && suited.find(OFFERS[need])) ?? suited[0] ?? missing[0])?.id ?? null
 }
 
 export interface HexConditions {
-  biomeState: { moisture: number; canopy: number; pollution: number; soil: number }
+  biomeState: { moisture: number; canopy: number; pollution: number; soil: number; ph?: number }
   climateState: { light: number }
 }
 
 export interface HabitatFit { good: boolean; words: string }
 
-// Pollution and poor soil both slow growth in the engine; below these they are worth a warning.
+// Pollution above this is worth a warning. Poor soil slows every plant alike, so it is a caveat, not a misfit.
 const POLLUTED = 0.3
 const POOR_SOIL = 0.3
 
@@ -50,17 +51,19 @@ const POOR_SOIL = 0.3
  * Temperature is left out: it follows the season across the whole map, not the hex.
  */
 export function habitatFit(species: SpeciesDefinition, hex: HexConditions): HabitatFit {
-  const { moisture, canopy, pollution, soil } = hex.biomeState
+  const { moisture, canopy, pollution, soil, ph } = hex.biomeState
   const groundLight = hex.climateState.light * (1 - canopy * (1 - species.shadeToleranceMax))
   const problems = [
     moisture < species.moistureRange.min && 'too dry',
     moisture > species.moistureRange.max && 'too wet',
     groundLight < species.lightRequirement && 'too shady',
     pollution > POLLUTED && 'polluted',
-    soil < POOR_SOIL && 'poor soil',
+    ph !== undefined && ph < species.pHRange.min && 'soil too acid',
+    ph !== undefined && ph > species.pHRange.max && 'soil too alkaline',
   ].filter((problem): problem is string => Boolean(problem))
-  if (problems.length === 0) return { good: true, words: 'Likes it here.' }
-  const text = list(problems)
+  const poor = soil < POOR_SOIL
+  if (problems.length === 0) return { good: true, words: poor ? 'Likes it here, though the soil is poor: it will grow slowly.' : 'Likes it here.' }
+  const text = list(poor ? [...problems, 'poor soil'] : problems)
   return { good: false, words: `${text[0].toUpperCase()}${text.slice(1)}.` }
 }
 

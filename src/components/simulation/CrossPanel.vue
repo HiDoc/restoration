@@ -27,7 +27,8 @@
           </span>
         </div>
       </fieldset>
-      <div class="mt-3 flex justify-end">
+      <div class="mt-3 flex items-center justify-end gap-3">
+        <p v-if="error" class="nv-small mr-auto text-[#8f3a24]" role="alert">{{ error }}</p>
         <button type="submit" class="nv-btn" :disabled="!picked.mother || !picked.father">Pollinate</button>
       </div>
     </form>
@@ -54,7 +55,7 @@ interface Plant {
   genetics?: { traits?: Record<string, number> }
 }
 
-const props = defineProps<{ show: boolean; plants: Plant[]; tags: Readonly<Record<string, Tag>> }>()
+const props = defineProps<{ show: boolean; plants: Plant[]; tags: Readonly<Record<string, Tag>>; error?: string }>()
 const emit = defineEmits<{ close: []; cross: [data: { mother: string; father: string; prediction: Partial<Record<string, Guess>> }] }>()
 
 const picked = reactive({ mother: '', father: '' })
@@ -83,8 +84,10 @@ const sides = computed(() => {
     { key: 'father' as const, legend: 'Pollen from', plants: fathers.map(describe), empty: 'Nothing flowering here can cross with it.' },
   ]
 })
-watch(() => picked.mother, () => {
-  if (!sides.value[1].plants.some(plant => plant.id === picked.father)) picked.father = ''
+// A pick that stops flowering (or can no longer cross with the mother) is dropped.
+watch(sides, ([mothers, fathers]) => {
+  if (!mothers.plants.some(plant => plant.id === picked.mother)) picked.mother = ''
+  if (!fathers.plants.some(plant => plant.id === picked.father)) picked.father = ''
 })
 
 function submit() {

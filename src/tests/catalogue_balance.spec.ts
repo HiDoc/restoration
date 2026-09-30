@@ -11,6 +11,7 @@ const SITE_ANIMALS: Record<string, string[]> = {
   woodland: ['blue_tit', 'jay'],
   // Short-range spring bees such as the Tawny Mining Bee wait until cover links the hollow to the edge.
   wetland: ['buff_tailed_bumblebee', 'reed_warbler', 'reed_bunting'],
+  chalk: ['red_tailed_bumblebee', 'common_blue', 'skylark'],
 }
 
 describe.each(Object.keys(SITE_ANIMALS))('%s site balance', siteId => {

@@ -786,13 +786,23 @@ clean under both configs. No Rust changes.
 - [x] The map takes the freed width and height: the masthead is slimmer, and the portrait column is gone.
 
 ### D4. More species and a fourth site
-- [ ] Catalogue to about 60 plants, 20 birds, 20 pollinators (moths among them, flying at night) and 8 fungi,
-      each with real traits, pH ranges and links; balance tests extended to the new species.
-- [ ] A fourth site with its own soil, starting plants, targets and a mystery. Candidate: chalk grassland
-      (alkaline soil at pH 7.8 puts the pH mechanic to work; cowslip and yellow rattle are already in the
-      catalogue; orchids, chalkhill blue and marbled white to add). Alternative: lowland heath (acid, heather,
-      gorse, Scots pine, nightjar).
-- [ ] Re-run the D2 harness on all four sites.
+- [x] Catalogue to 61 plants, 20 birds, 20 pollinators (two night-flying hawk-moths among them) and 8 fungi,
+      each with real traits, pH ranges and links; balance tests extended to the new site.
+- [x] A fourth site: Chalk Pit (pH 7.8, poor soil, a draining slope), unlocked by the Wet Hollow, with the
+      `chalk_lime` mystery (plants failing on the wrong soil).
+- [x] Re-run the D2 harness on all four sites.
+- [ ] Chalk still grows wet: rain is the same everywhere and drainage only depends on elevation, so marsh plants
+      suit many chalk hexes by year two (the harness rewards loosestrife there). Needs a soil permeability per site
+      in the engine; best done with the water-tracing work.
+
+Done. Found by the harness and fixed: `habitatFit` ignored soil pH (the preview said Wood Anemone likes chalk),
+and poor soil ruled out every plant, so rewards fell back to catalogue order. Poor soil is now a caveat, pH a
+misfit, and rewards go to the plant suited to the most hexes. Also fixed: the Cross panel follows the hex while
+time runs, drops picks that stop flowering, and stays open with the reason when the engine refuses; SimDB gives
+way to other tabs and gives up after 5 s instead of hanging the start.
+
+Stable reached (days): meadow 721, woodland 1442, wetland 1085, chalk 812. Woodland varies most with which
+rewards arrive (1085 to 1442 across runs this step).
 
 ### D sizing and order
 

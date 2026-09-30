@@ -5,7 +5,7 @@ import { SimulationEngine } from '@/simulation/SimulationEngine'
 import { SpeciesRegistry } from '@/simulation/SpeciesRegistry'
 import { useInterventionStore } from '@/stores/interventionStore'
 import { plantStartingMeadow } from '@/game/startingMeadow'
-import { habitatFit, rewardSpecies, STARTER_SEEDS } from '@/game/seeds'
+import { habitatFit, rewardSpecies, STARTER_SEEDS, type HexConditions } from '@/game/seeds'
 import type { SpeciesDefinition } from '@/simulation/SpeciesRegistry'
 import { stageNeed, STAGES } from '@/game/sites'
 import { isRipe } from '@/game/traits'
@@ -91,7 +91,7 @@ describe('seed economy', () => {
 
 describe('habitat fit', () => {
   const clover = SpeciesRegistry.getInstance().getSpecies('white_clover')!
-  const hex = (biome: Partial<{ moisture: number; canopy: number; pollution: number; soil: number }>, light = 0.9) => ({
+  const hex = (biome: Partial<HexConditions["biomeState"]>, light = 0.9) => ({
     biomeState: { moisture: (clover.moistureRange.min + clover.moistureRange.max) / 2, canopy: 0, pollution: 0, soil: 0.6, ...biome },
     climateState: { light },
   })
@@ -104,6 +104,12 @@ describe('habitat fit', () => {
     const shaded = hex({ moisture: clover.moistureRange.min - 0.1, canopy: 1 }, clover.lightRequirement)
     expect(habitatFit(clover, shaded).words).toBe('Too dry and too shady.')
     expect(habitatFit(clover, hex({ pollution: 0.5, soil: 0.1 })).words).toBe('Polluted and poor soil.')
+    expect(habitatFit(clover, hex({ ph: clover.pHRange.max + 0.5 })).words).toBe('Soil too alkaline.')
+    expect(habitatFit(clover, hex({ ph: clover.pHRange.min - 0.5 })).words).toBe('Soil too acid.')
+  })
+
+  it('counts poor soil as slow growth, not a misfit', () => {
+    expect(habitatFit(clover, hex({ soil: 0.1 }))).toEqual({ good: true, words: 'Likes it here, though the soil is poor: it will grow slowly.' })
   })
 })
 
@@ -125,6 +131,15 @@ describe('goal rewards', () => {
     expect(unsuited.length).toBeGreaterThan(0)
     expect(rewardSpecies([place(...plants.map(plant => plant.id).filter(id => id !== unsuited[0]))], {})).toBe(unsuited[0])
     expect(rewardSpecies([place(...plants.map(plant => plant.id))], {})).toBeNull()
+  })
+
+  it('send first what suits most of the site, not one odd hex', () => {
+    const chalk = (moisture: number, ph: number) => ({ ...place(), biomeState: { ...ground.biomeState, moisture, ph } })
+    // Five dry hexes of chalk and one wet, less alkaline hollow.
+    const site = [...Array.from({ length: 5 }, () => chalk(0.3, 7.8)), chalk(0.9, 7.4)]
+    const reward = plants.find(plant => plant.id === rewardSpecies(site, {}))!
+    expect(reward.pHRange.max).toBeGreaterThanOrEqual(7.8)
+    expect(reward.moistureRange.min).toBeLessThanOrEqual(0.3)
   })
 
   it('favour what the next stage needs: flowers for pollinators, food for birds', () => {

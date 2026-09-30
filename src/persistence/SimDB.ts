@@ -10,6 +10,8 @@ export interface SimSnapshot {
   state: any;
 }
 
+const OPEN_TIMEOUT_MS = 5000;
+
 export class SimDB {
   private dbp: Promise<IDBDatabase>;
 
@@ -24,8 +26,16 @@ export class SimDB {
           store.createIndex('by_tick', 'tick');
         }
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        // Give way when another tab upgrades or deletes the database, rather than blocking it.
+        req.result.onversionchange = () => req.result.close();
+        resolve(req.result);
+      };
       req.onerror = () => reject(req.error);
+      // Another connection holds the database, or it never answers: fail, so the game starts without saves
+      // instead of waiting.
+      req.onblocked = () => reject(new Error('The save database is busy in another tab.'));
+      setTimeout(() => reject(new Error('The save database did not open.')), OPEN_TIMEOUT_MS);
     });
   }
 

@@ -739,3 +739,255 @@ INSERT INTO species_interactions (species_a_id, species_a_type, species_b_id, sp
 ('downy_birch', 'vegetal', 'candlesnuff', 'fungus', 'decomposition', 0.7, NULL),
 ('hawthorn', 'vegetal', 'candlesnuff', 'fungus', 'decomposition', 0.6, NULL),
 ('alder', 'vegetal', 'candlesnuff', 'fungus', 'decomposition', 0.6, NULL);
+
+-- ============================================================================
+-- CHALK GRASSLAND AND SCRUB
+-- Plants of thin, lime-rich soil over chalk (pH 7-8.5): most cannot live on acid ground, and the acid-lovers
+-- above fail here. Red and White Campion hybridise freely (Silene × hampeana) where they meet.
+-- Hawk-moths fly at night to pale, scented flowers: White Campion, Honeysuckle, Privet.
+-- ============================================================================
+INSERT OR REPLACE INTO vegetal_species (
+    id, name, common_name, family, type, succession_stage,
+    max_biomass, growth_rate, max_age, reproduction_age, reproduction_need,
+    temp_min, temp_max, temp_optimal, moisture_min, moisture_max, moisture_optimal,
+    light_min, light_max, light_optimal, shade_tolerance,
+    soil_ph_min, soil_ph_max, soil_ph_optimal, nutrient_requirement,
+    pollution_tolerance, drought_resistance, cold_hardiness, wind_resistance,
+    pollination_type, seed_dispersal, flowering_season, fruit_season,
+    allelopathy, nitrogen_fixation, mycorrhizal_association,
+    color_primary, color_secondary, height_category
+) VALUES
+-- Turf
+('quaking_grass', 'Briza media', 'Quaking Grass', 'Poaceae', 'grass', 'early',
+ 0.15, 0.1, 15, 1, 0.3,  -25.0, 30.0, 16.0, 0.1, 0.7, 0.35,  0.5, 1.0, 0.9, 0.2,  5.5, 8.5, 7.5, 0.1,
+ 0.3, 0.85, 0.95, 0.7,  'wind', 'wind', 'late spring-summer', 'summer',  0.0, FALSE, TRUE,  'green', 'purple', 'low'),
+('upright_brome', 'Bromopsis erecta', 'Upright Brome', 'Poaceae', 'grass', 'mid',
+ 0.6, 0.16, 15, 1, 0.3,  -20.0, 30.0, 17.0, 0.15, 0.7, 0.35,  0.4, 1.0, 0.85, 0.3,  6.5, 8.5, 7.8, 0.35,
+ 0.4, 0.8, 0.9, 0.7,  'wind', 'wind', 'summer', 'summer',  0.1, FALSE, TRUE,  'green', 'purple', 'medium'),
+('horseshoe_vetch', 'Hippocrepis comosa', 'Horseshoe Vetch', 'Fabaceae', 'flower', 'early',
+ 0.15, 0.1, 15, 2, 0.35,  -20.0, 30.0, 17.0, 0.1, 0.6, 0.3,  0.6, 1.0, 0.95, 0.15,  7.0, 8.7, 7.9, 0.1,
+ 0.2, 0.85, 0.9, 0.7,  'insect', 'gravity', 'late spring-summer', 'summer',  0.0, TRUE, TRUE,  'yellow', 'green', 'ground'),
+('kidney_vetch', 'Anthyllis vulneraria', 'Kidney Vetch', 'Fabaceae', 'flower', 'pioneer',
+ 0.2, 0.13, 5, 1, 0.3,  -20.0, 30.0, 17.0, 0.1, 0.6, 0.3,  0.6, 1.0, 0.95, 0.15,  6.0, 8.7, 7.6, 0.1,
+ 0.3, 0.85, 0.9, 0.7,  'insect', 'wind', 'late spring-summer', 'summer',  0.0, TRUE, TRUE,  'yellow', 'red', 'low'),
+('common_rock_rose', 'Helianthemum nummularium', 'Common Rock-rose', 'Cistaceae', 'flower', 'early',
+ 0.2, 0.1, 15, 2, 0.35,  -20.0, 30.0, 17.0, 0.1, 0.6, 0.3,  0.6, 1.0, 0.95, 0.15,  6.0, 8.5, 7.5, 0.1,
+ 0.3, 0.9, 0.9, 0.7,  'insect', 'gravity', 'late spring-summer', 'summer',  0.0, FALSE, TRUE,  'yellow', 'orange', 'ground'),
+('salad_burnet', 'Poterium sanguisorba', 'Salad Burnet', 'Rosaceae', 'flower', 'early',
+ 0.2, 0.12, 10, 2, 0.3,  -20.0, 30.0, 17.0, 0.1, 0.65, 0.35,  0.5, 1.0, 0.9, 0.2,  6.5, 8.5, 7.6, 0.2,
+ 0.3, 0.85, 0.9, 0.7,  'wind', 'gravity', 'late spring-summer', 'summer',  0.0, FALSE, TRUE,  'red', 'green', 'low'),
+('wild_thyme', 'Thymus drucei', 'Wild Thyme', 'Lamiaceae', 'flower', 'early',
+ 0.1, 0.1, 10, 2, 0.3,  -20.0, 32.0, 18.0, 0.05, 0.55, 0.25,  0.6, 1.0, 0.95, 0.1,  5.5, 8.5, 7.5, 0.1,
+ 0.3, 0.95, 0.9, 0.8,  'insect', 'gravity', 'summer', 'autumn',  0.2, FALSE, TRUE,  'purple', 'green', 'ground'),
+('marjoram', 'Origanum vulgare', 'Wild Marjoram', 'Lamiaceae', 'flower', 'early',
+ 0.35, 0.14, 10, 1, 0.3,  -20.0, 32.0, 19.0, 0.1, 0.65, 0.35,  0.5, 1.0, 0.9, 0.25,  6.5, 8.5, 7.6, 0.25,
+ 0.4, 0.85, 0.85, 0.6,  'insect', 'gravity', 'summer', 'autumn',  0.1, FALSE, TRUE,  'pink', 'purple', 'low'),
+('small_scabious', 'Scabiosa columbaria', 'Small Scabious', 'Caprifoliaceae', 'flower', 'early',
+ 0.2, 0.12, 8, 1, 0.3,  -20.0, 30.0, 17.0, 0.1, 0.6, 0.3,  0.6, 1.0, 0.9, 0.2,  6.5, 8.5, 7.7, 0.15,
+ 0.3, 0.85, 0.9, 0.6,  'insect', 'wind', 'summer', 'autumn',  0.0, FALSE, TRUE,  'lilac', 'green', 'low'),
+('harebell', 'Campanula rotundifolia', 'Harebell', 'Campanulaceae', 'flower', 'early',
+ 0.08, 0.1, 10, 1, 0.3,  -25.0, 28.0, 15.0, 0.1, 0.65, 0.35,  0.5, 1.0, 0.9, 0.2,  5.0, 8.5, 7.0, 0.1,
+ 0.3, 0.8, 0.95, 0.6,  'insect', 'wind', 'summer', 'autumn',  0.0, FALSE, TRUE,  'blue', 'green', 'low'),
+('ladys_bedstraw', 'Galium verum', 'Lady''s Bedstraw', 'Rubiaceae', 'flower', 'early',
+ 0.2, 0.14, 10, 1, 0.3,  -25.0, 30.0, 17.0, 0.1, 0.65, 0.35,  0.5, 1.0, 0.9, 0.2,  5.5, 8.5, 7.2, 0.15,
+ 0.4, 0.85, 0.9, 0.6,  'insect', 'gravity', 'summer', 'autumn',  0.0, FALSE, TRUE,  'yellow', 'green', 'low'),
+-- Viper's Bugloss is a biennial: a rosette the first year, flowers the second, then dies.
+('vipers_bugloss', 'Echium vulgare', 'Viper''s Bugloss', 'Boraginaceae', 'flower', 'pioneer',
+ 0.35, 0.16, 2, 1, 0.3,  -15.0, 32.0, 19.0, 0.05, 0.55, 0.25,  0.6, 1.0, 0.95, 0.1,  6.0, 8.5, 7.5, 0.2,
+ 0.5, 0.9, 0.8, 0.6,  'insect', 'gravity', 'summer', 'autumn',  0.0, FALSE, FALSE,  'blue', 'pink', 'medium'),
+-- Orchids: the Pyramidal Orchid's pollen sticks to the tongues of burnet and hawk-moths; the Bee Orchid, in
+-- Britain, pollinates itself.
+('pyramidal_orchid', 'Anacamptis pyramidalis', 'Pyramidal Orchid', 'Orchidaceae', 'flower', 'mid',
+ 0.08, 0.06, 20, 3, 0.45,  -15.0, 30.0, 17.0, 0.15, 0.6, 0.35,  0.5, 1.0, 0.9, 0.25,  7.0, 8.5, 7.8, 0.1,
+ 0.3, 0.7, 0.85, 0.6,  'insect', 'wind', 'summer', 'autumn',  0.0, FALSE, TRUE,  'pink', 'pink', 'low'),
+('bee_orchid', 'Ophrys apifera', 'Bee Orchid', 'Orchidaceae', 'flower', 'pioneer',
+ 0.06, 0.07, 8, 2, 0.4,  -12.0, 30.0, 17.0, 0.15, 0.65, 0.4,  0.5, 1.0, 0.9, 0.2,  6.5, 8.5, 7.6, 0.1,
+ 0.4, 0.6, 0.8, 0.6,  'self', 'wind', 'summer', 'autumn',  0.0, FALSE, TRUE,  'pink', 'brown', 'low'),
+('white_campion', 'Silene latifolia', 'White Campion', 'Caryophyllaceae', 'flower', 'pioneer',
+ 0.3, 0.16, 4, 1, 0.3,  -20.0, 30.0, 17.0, 0.15, 0.75, 0.4,  0.5, 1.0, 0.9, 0.25,  5.5, 8.5, 7.2, 0.35,
+ 0.5, 0.7, 0.9, 0.6,  'insect', 'gravity', 'late spring-summer', 'autumn',  0.0, FALSE, FALSE,  'white', 'green', 'low'),
+('red_campion', 'Silene dioica', 'Red Campion', 'Caryophyllaceae', 'flower', 'early',
+ 0.3, 0.15, 5, 1, 0.35,  -20.0, 28.0, 15.0, 0.35, 0.85, 0.6,  0.2, 1.0, 0.6, 0.6,  5.0, 8.0, 6.8, 0.45,
+ 0.4, 0.4, 0.9, 0.5,  'insect', 'gravity', 'spring-summer', 'summer',  0.0, FALSE, FALSE,  'pink', 'green', 'low'),
+-- Chalk scrub. Juniper seldom regenerates: its seed needs bare ground, and most of it is empty.
+('juniper', 'Juniperus communis', 'Common Juniper', 'Cupressaceae', 'shrub', 'mid',
+ 2.0, 0.05, 200, 10, 0.75,  -30.0, 28.0, 12.0, 0.1, 0.7, 0.35,  0.5, 1.0, 0.9, 0.2,  5.0, 8.5, 7.0, 0.1,
+ 0.4, 0.9, 1.0, 0.9,  'wind', 'animal', 'spring', 'autumn',  0.0, FALSE, TRUE,  'green', 'blue', 'medium'),
+('wayfaring_tree', 'Viburnum lantana', 'Wayfaring Tree', 'Viburnaceae', 'shrub', 'early',
+ 3.0, 0.18, 50, 5, 0.45,  -20.0, 30.0, 16.0, 0.15, 0.7, 0.4,  0.3, 1.0, 0.8, 0.5,  6.5, 8.5, 7.6, 0.3,
+ 0.4, 0.75, 0.9, 0.7,  'insect', 'animal', 'late spring', 'autumn',  0.0, FALSE, TRUE,  'cream', 'red', 'medium'),
+('privet', 'Ligustrum vulgare', 'Wild Privet', 'Oleaceae', 'shrub', 'early',
+ 2.0, 0.2, 40, 4, 0.4,  -20.0, 30.0, 16.0, 0.15, 0.75, 0.45,  0.2, 1.0, 0.75, 0.55,  6.5, 8.5, 7.5, 0.3,
+ 0.6, 0.7, 0.85, 0.7,  'insect', 'animal', 'summer', 'autumn',  0.0, FALSE, TRUE,  'white', 'black', 'medium'),
+('yew', 'Taxus baccata', 'Yew', 'Taxaceae', 'tree', 'climax',
+ 8.0, 0.05, 1000, 20, 0.6,  -20.0, 28.0, 13.0, 0.2, 0.75, 0.45,  0.05, 1.0, 0.5, 0.95,  5.5, 8.5, 7.3, 0.3,
+ 0.5, 0.7, 0.9, 0.9,  'wind', 'animal', 'early spring', 'autumn',  0.3, FALSE, TRUE,  'green', 'red', 'tall');
+
+UPDATE vegetal_species SET clonal_method = 'rhizome' WHERE id IN ('quaking_grass', 'ladys_bedstraw', 'marjoram');
+UPDATE vegetal_species SET clonal_method = 'tiller' WHERE id = 'upright_brome';
+UPDATE vegetal_species SET clonal_method = 'stolon' WHERE id = 'wild_thyme';
+UPDATE vegetal_species SET flood_tolerance = 0.3 WHERE id = 'red_campion';
+UPDATE vegetal_species SET flood_tolerance = 0.2 WHERE id IN ('white_campion', 'privet');
+UPDATE vegetal_species SET flood_tolerance = 0.1 WHERE id IN ('quaking_grass', 'upright_brome', 'horseshoe_vetch', 'kidney_vetch',
+  'common_rock_rose', 'salad_burnet', 'wild_thyme', 'marjoram', 'small_scabious', 'harebell', 'ladys_bedstraw', 'vipers_bugloss',
+  'pyramidal_orchid', 'bee_orchid', 'juniper', 'wayfaring_tree', 'yew');
+
+-- Blues of the chalk each breed on one vetch; the hawk-moths fly by night (hence their lower flight temperatures).
+INSERT OR REPLACE INTO pollinator_species (
+    id, name, common_name, pollinator_group, flight_seasons, temp_min, temp_max, pollution_tolerance, foraging_range
+) VALUES
+('chalkhill_blue', 'Lysandra coridon', 'Chalkhill Blue', 'butterfly', '["summer"]', 15.0, 32.0, 0.3, 1),
+('small_blue', 'Cupido minimus', 'Small Blue', 'butterfly', '["spring","summer"]', 14.0, 32.0, 0.3, 1),
+('marbled_white', 'Melanargia galathea', 'Marbled White', 'butterfly', '["summer"]', 14.0, 32.0, 0.4, 1),
+('elephant_hawkmoth', 'Deilephila elpenor', 'Elephant Hawk-moth', 'moth', '["summer"]', 9.0, 30.0, 0.5, 2),
+('privet_hawkmoth', 'Sphinx ligustri', 'Privet Hawk-moth', 'moth', '["summer"]', 11.0, 30.0, 0.5, 2);
+
+INSERT OR REPLACE INTO bird_species (
+    id, name, common_name, family, order_name,
+    body_mass_g, wingspan_cm, length_cm,
+    diet_type, feeding_strategy, social_behavior,
+    habitat_type, canopy_preference, territory_size_ha,
+    migration_pattern, breeding_season, clutch_size_min, clutch_size_max,
+    temp_range_min, temp_range_max, elevation_min_m, elevation_max_m,
+    pollinator_effectiveness, seed_dispersal_effectiveness, pest_control_effectiveness,
+    abundance_category, conservation_status, activity_period, foraging_time
+) VALUES
+('skylark', 'Alauda arvensis', 'Eurasian Skylark', 'Alaudidae', 'Passeriformes',
+ 38.0, 33.0, 18.0,  'omnivore', 'ground', 'pair',  'grassland', 'ground', 1.5,
+ 'short_distance', 'spring', 3, 5,  -10.0, 30.0, 0, 2000,  0.0, 0.2, 0.5,  'common', 'LC', 'diurnal', '[5,6,7,8,9]'),
+('yellowhammer', 'Emberiza citrinella', 'Yellowhammer', 'Emberizidae', 'Passeriformes',
+ 27.0, 26.0, 16.5,  'granivore', 'ground', 'small_flock',  'grassland', 'understory', 1.0,
+ 'resident', 'spring', 3, 5,  -20.0, 30.0, 0, 1500,  0.0, 0.2, 0.3,  'common', 'LC', 'diurnal', '[6,7,8,9,16,17]'),
+('linnet', 'Linaria cannabina', 'Common Linnet', 'Fringillidae', 'Passeriformes',
+ 18.0, 24.0, 13.5,  'granivore', 'ground', 'small_flock',  'grassland', 'understory', 0.3,
+ 'short_distance', 'spring', 4, 6,  -15.0, 30.0, 0, 1500,  0.0, 0.2, 0.1,  'common', 'LC', 'diurnal', '[7,8,9,15,16]'),
+('whitethroat', 'Curruca communis', 'Common Whitethroat', 'Sylviidae', 'Passeriformes',
+ 15.0, 21.0, 14.0,  'insectivore', 'foliage', 'pair',  'mixed', 'understory', 0.5,
+ 'long_distance', 'spring', 4, 5,  5.0, 32.0, 0, 1500,  0.0, 0.3, 0.7,  'common', 'LC', 'diurnal', '[5,6,7,8,18,19]'),
+('mistle_thrush', 'Turdus viscivorus', 'Mistle Thrush', 'Turdidae', 'Passeriformes',
+ 120.0, 45.0, 28.0,  'omnivore', 'ground', 'pair',  'mixed', 'midstory', 3.0,
+ 'resident', 'spring', 3, 5,  -20.0, 30.0, 0, 2000,  0.0, 0.8, 0.4,  'common', 'LC', 'diurnal', '[6,7,8,15,16,17]');
+
+INSERT INTO species_interactions (species_a_id, species_a_type, species_b_id, species_b_type, interaction_type, interaction_strength, notes) VALUES
+-- Pollination
+('horseshoe_vetch', 'vegetal', 'chalkhill_blue', 'pollinator', 'pollination', 0.6, 'Adults nectar on their larval plant'),
+('horseshoe_vetch', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.5, 'Bumblebees open the keel'),
+('horseshoe_vetch', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.4, 'Bumblebees open the keel'),
+('kidney_vetch', 'vegetal', 'small_blue', 'pollinator', 'pollination', 0.7, 'Adults rarely stray from their larval plant'),
+('kidney_vetch', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.6, 'Long-tongued bumblebees'),
+('kidney_vetch', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.5, 'Summer forage'),
+('common_rock_rose', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.4, 'Pollen-rich, nectarless flowers'),
+('common_rock_rose', 'vegetal', 'marmalade_hoverfly', 'pollinator', 'pollination', 0.4, 'Pollen feeder'),
+('wild_thyme', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.6, 'Short turf full of bees in summer'),
+('wild_thyme', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.5, 'Summer forage'),
+('wild_thyme', 'vegetal', 'chalkhill_blue', 'pollinator', 'pollination', 0.5, 'Nectar in the short turf'),
+('wild_thyme', 'vegetal', 'small_copper', 'pollinator', 'pollination', 0.4, 'Nectar'),
+('marjoram', 'vegetal', 'chalkhill_blue', 'pollinator', 'pollination', 0.6, 'A favourite nectar'),
+('marjoram', 'vegetal', 'marbled_white', 'pollinator', 'pollination', 0.5, 'Summer nectar'),
+('marjoram', 'vegetal', 'meadow_brown', 'pollinator', 'pollination', 0.6, 'Summer nectar'),
+('marjoram', 'vegetal', 'peacock', 'pollinator', 'pollination', 0.4, 'Summer nectar'),
+('marjoram', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.5, 'Summer forage'),
+('small_scabious', 'vegetal', 'chalkhill_blue', 'pollinator', 'pollination', 0.5, 'Late summer nectar'),
+('small_scabious', 'vegetal', 'marbled_white', 'pollinator', 'pollination', 0.5, 'Summer nectar'),
+('small_scabious', 'vegetal', 'six_spot_burnet', 'pollinator', 'pollination', 0.5, 'Burnets rest and feed on the heads'),
+('small_scabious', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.5, 'Summer forage'),
+('harebell', 'vegetal', 'buff_tailed_bumblebee', 'pollinator', 'pollination', 0.4, 'Bees crawl into the bells'),
+('ladys_bedstraw', 'vegetal', 'marmalade_hoverfly', 'pollinator', 'pollination', 0.5, 'Tiny honey-scented flowers'),
+('ladys_bedstraw', 'vegetal', 'drone_fly', 'pollinator', 'pollination', 0.4, 'Open flowers'),
+('vipers_bugloss', 'vegetal', 'red_tailed_bumblebee', 'pollinator', 'pollination', 0.7, 'Nectar refilled through the day'),
+('vipers_bugloss', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.7, 'Nectar refilled through the day'),
+('vipers_bugloss', 'vegetal', 'buff_tailed_bumblebee', 'pollinator', 'pollination', 0.6, 'Summer forage'),
+('pyramidal_orchid', 'vegetal', 'six_spot_burnet', 'pollinator', 'pollination', 0.6, 'Pollinia stick to the tongue'),
+('pyramidal_orchid', 'vegetal', 'elephant_hawkmoth', 'pollinator', 'pollination', 0.5, 'Visited at dusk'),
+('pyramidal_orchid', 'vegetal', 'marbled_white', 'pollinator', 'pollination', 0.4, 'Butterflies carry pollinia too'),
+('white_campion', 'vegetal', 'elephant_hawkmoth', 'pollinator', 'pollination', 0.6, 'Opens and scents at night'),
+('white_campion', 'vegetal', 'buff_tailed_bumblebee', 'pollinator', 'pollination', 0.3, 'Day visits'),
+('red_campion', 'vegetal', 'buff_tailed_bumblebee', 'pollinator', 'pollination', 0.5, 'Long-tongued bumblebees'),
+('red_campion', 'vegetal', 'common_carder_bee', 'pollinator', 'pollination', 0.5, 'Long-tongued bumblebees'),
+('wayfaring_tree', 'vegetal', 'drone_fly', 'pollinator', 'pollination', 0.4, 'Flat heads of small flowers'),
+('wayfaring_tree', 'vegetal', 'marmalade_hoverfly', 'pollinator', 'pollination', 0.4, 'Flat heads of small flowers'),
+('wayfaring_tree', 'vegetal', 'red_mason_bee', 'pollinator', 'pollination', 0.3, 'Late spring forage'),
+('privet', 'vegetal', 'privet_hawkmoth', 'pollinator', 'pollination', 0.6, 'Night nectar on its larval plant'),
+('privet', 'vegetal', 'elephant_hawkmoth', 'pollinator', 'pollination', 0.4, 'Scented at night'),
+('privet', 'vegetal', 'drone_fly', 'pollinator', 'pollination', 0.4, 'Open flowers'),
+('privet', 'vegetal', 'meadow_brown', 'pollinator', 'pollination', 0.4, 'Summer nectar'),
+('honeysuckle', 'vegetal', 'elephant_hawkmoth', 'pollinator', 'pollination', 0.7, 'Scent strongest at night, for hawk-moths'),
+('honeysuckle', 'vegetal', 'privet_hawkmoth', 'pollinator', 'pollination', 0.7, 'Scent strongest at night, for hawk-moths'),
+('common_knapweed', 'vegetal', 'marbled_white', 'pollinator', 'pollination', 0.6, 'Marbled Whites favour purple flowers'),
+('common_knapweed', 'vegetal', 'chalkhill_blue', 'pollinator', 'pollination', 0.5, 'Late summer nectar'),
+-- Larval hosts
+('horseshoe_vetch', 'vegetal', 'chalkhill_blue', 'pollinator', 'larval_host', 0.95, 'Its only food plant; ants tend the caterpillars'),
+('kidney_vetch', 'vegetal', 'small_blue', 'pollinator', 'larval_host', 0.95, 'Its only food plant: caterpillars eat the flowers'),
+('common_grass', 'vegetal', 'marbled_white', 'pollinator', 'larval_host', 0.8, 'Red Fescue is a main food plant'),
+('upright_brome', 'vegetal', 'marbled_white', 'pollinator', 'larval_host', 0.6, 'Also eats coarser grasses'),
+('quaking_grass', 'vegetal', 'meadow_brown', 'pollinator', 'larval_host', 0.4, 'Fine grasses'),
+('ladys_bedstraw', 'vegetal', 'elephant_hawkmoth', 'pollinator', 'larval_host', 0.8, 'Bedstraws and willowherbs'),
+('privet', 'vegetal', 'privet_hawkmoth', 'pollinator', 'larval_host', 0.9, 'Named for its food plant'),
+-- Birds
+('quaking_grass', 'vegetal', 'skylark', 'bird', 'feeding', 0.4, 'Grass seed'),
+('upright_brome', 'vegetal', 'skylark', 'bird', 'feeding', 0.5, 'Seed and insects in tall turf'),
+('common_grass', 'vegetal', 'skylark', 'bird', 'feeding', 0.5, 'Grass seed'),
+('upright_brome', 'vegetal', 'skylark', 'bird', 'nesting', 0.6, 'Nests on the ground in grass tussocks'),
+('quaking_grass', 'vegetal', 'skylark', 'bird', 'nesting', 0.4, 'Nests in open turf'),
+('upright_brome', 'vegetal', 'yellowhammer', 'bird', 'feeding', 0.5, 'Grass seed'),
+('common_grass', 'vegetal', 'yellowhammer', 'bird', 'feeding', 0.4, 'Grass seed'),
+('quaking_grass', 'vegetal', 'yellowhammer', 'bird', 'feeding', 0.4, 'Grass seed'),
+('hawthorn', 'vegetal', 'yellowhammer', 'bird', 'nesting', 0.5, 'Nests low in scrub'),
+('bramble', 'vegetal', 'yellowhammer', 'bird', 'nesting', 0.5, 'Nests low in scrub'),
+('common_sorrel', 'vegetal', 'linnet', 'bird', 'feeding', 0.5, 'Small seeds of herbs'),
+('salad_burnet', 'vegetal', 'linnet', 'bird', 'feeding', 0.4, 'Small seeds of herbs'),
+('quaking_grass', 'vegetal', 'linnet', 'bird', 'feeding', 0.3, 'Grass seed'),
+('juniper', 'vegetal', 'linnet', 'bird', 'nesting', 0.5, 'Nests in dense, prickly scrub'),
+('hawthorn', 'vegetal', 'linnet', 'bird', 'nesting', 0.5, 'Nests in dense, prickly scrub'),
+('bramble', 'vegetal', 'whitethroat', 'bird', 'feeding', 0.5, 'Insects in thickets'),
+('hawthorn', 'vegetal', 'whitethroat', 'bird', 'feeding', 0.4, 'Insects in scrub'),
+('wayfaring_tree', 'vegetal', 'whitethroat', 'bird', 'feeding', 0.4, 'Insects in scrub'),
+('privet', 'vegetal', 'whitethroat', 'bird', 'feeding', 0.4, 'Insects in scrub'),
+('bramble', 'vegetal', 'whitethroat', 'bird', 'nesting', 0.7, 'Nests low in bramble'),
+('common_nettle', 'vegetal', 'whitethroat', 'bird', 'nesting', 0.4, 'Nests in nettle beds'),
+('yew', 'vegetal', 'mistle_thrush', 'bird', 'seed_dispersal', 0.8, 'Guards a fruiting yew through winter'),
+('holly', 'vegetal', 'mistle_thrush', 'bird', 'seed_dispersal', 0.7, 'Guards a fruiting holly through winter'),
+('hawthorn', 'vegetal', 'mistle_thrush', 'bird', 'seed_dispersal', 0.6, 'Haws'),
+('juniper', 'vegetal', 'mistle_thrush', 'bird', 'seed_dispersal', 0.5, 'Juniper berries'),
+('yew', 'vegetal', 'mistle_thrush', 'bird', 'nesting', 0.4, 'Nests in a fork'),
+('yew', 'vegetal', 'blackbird', 'bird', 'seed_dispersal', 0.6, 'The red arils; the seed passes through unharmed'),
+('yew', 'vegetal', 'song_thrush', 'bird', 'seed_dispersal', 0.5, 'Arils in autumn'),
+('juniper', 'vegetal', 'song_thrush', 'bird', 'seed_dispersal', 0.4, 'Juniper berries'),
+('juniper', 'vegetal', 'blackbird', 'bird', 'seed_dispersal', 0.4, 'Juniper berries'),
+('wayfaring_tree', 'vegetal', 'blackbird', 'bird', 'seed_dispersal', 0.6, 'Berries ripen red to black'),
+('wayfaring_tree', 'vegetal', 'song_thrush', 'bird', 'seed_dispersal', 0.4, 'Autumn berries'),
+('privet', 'vegetal', 'blackbird', 'bird', 'seed_dispersal', 0.6, 'Black berries into winter'),
+('privet', 'vegetal', 'robin_european', 'bird', 'seed_dispersal', 0.4, 'Winter berries');
+
+INSERT INTO biome_associations (species_id, species_type, biome_type, abundance_weight) VALUES
+('quaking_grass', 'vegetal', 'grassland', 1.4), ('upright_brome', 'vegetal', 'grassland', 1.8),
+('horseshoe_vetch', 'vegetal', 'grassland', 1.3), ('kidney_vetch', 'vegetal', 'grassland', 1.3),
+('common_rock_rose', 'vegetal', 'grassland', 1.3), ('salad_burnet', 'vegetal', 'grassland', 1.5),
+('wild_thyme', 'vegetal', 'grassland', 1.5), ('marjoram', 'vegetal', 'grassland', 1.4),
+('small_scabious', 'vegetal', 'grassland', 1.3), ('harebell', 'vegetal', 'grassland', 1.3),
+('ladys_bedstraw', 'vegetal', 'grassland', 1.4), ('vipers_bugloss', 'vegetal', 'grassland', 1.1),
+('pyramidal_orchid', 'vegetal', 'grassland', 1.0), ('bee_orchid', 'vegetal', 'grassland', 0.8),
+('white_campion', 'vegetal', 'forest_edge', 1.2), ('red_campion', 'vegetal', 'forest_edge', 1.4),
+('juniper', 'vegetal', 'forest_edge', 1.0), ('wayfaring_tree', 'vegetal', 'forest_edge', 1.3),
+('privet', 'vegetal', 'forest_edge', 1.3), ('yew', 'vegetal', 'temperate_forest', 1.2),
+('skylark', 'bird', 'grassland', 1.8), ('yellowhammer', 'bird', 'grassland', 1.4), ('linnet', 'bird', 'grassland', 1.3);
+
+-- Fungi of birch, hardwood and pine.
+INSERT OR REPLACE INTO fungal_species (id, name, common_name, lifestyle, fruiting_seasons, description) VALUES
+('birch_polypore', 'Fomitopsis betulina', 'Birch Polypore', 'parasite', '["spring","summer","autumn","winter"]', 'Pale hoof-shaped brackets, on birch alone. It enters through wounds, rots the heartwood of weakened trees and fruits on in the dead trunk.'),
+('turkey_tail', 'Trametes versicolor', 'Turkey Tail', 'saprotroph', '["spring","summer","autumn","winter"]', 'Thin fans banded in browns and blues, in tiers on dead hardwood all year. One of the commonest rotters of fallen branches.'),
+('slippery_jack', 'Suillus luteus', 'Slippery Jack', 'mycorrhizal', '["autumn"]', 'A brown cap, slimy in wet weather, over yellow pores, with a ring on the stem. It partners pine and nothing else.');
+
+INSERT INTO species_interactions (species_a_id, species_a_type, species_b_id, species_b_type, interaction_type, interaction_strength, notes) VALUES
+('silver_birch', 'vegetal', 'birch_polypore', 'fungus', 'parasitism', 0.8, 'Birch only'),
+('downy_birch', 'vegetal', 'birch_polypore', 'fungus', 'parasitism', 0.8, NULL),
+('beech', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.7, 'Dead wood'),
+('english_oak', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.6, NULL),
+('sessile_oak', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.6, NULL),
+('hazel', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.7, NULL),
+('silver_birch', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.7, NULL),
+('downy_birch', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.6, NULL),
+('hawthorn', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.6, NULL),
+('wayfaring_tree', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.5, NULL),
+('alder', 'vegetal', 'turkey_tail', 'fungus', 'decomposition', 0.6, NULL),
+('scots_pine', 'vegetal', 'slippery_jack', 'fungus', 'mycorrhiza', 0.9, 'Pine only');

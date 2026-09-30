@@ -45,6 +45,16 @@ describe('mysteries', () => {
     expect(catkins.noticed(view('spring', willows(2, 0)))).toBe(false)
   })
 
+  it('notice plants failing on the wrong soil, and solve once none do and the downs flower', () => {
+    const lime = mystery('chalk_lime')
+    const wrongSoil = Array.from({ length: 3 }, (): [string, string, string] => ['wood_anemone', 'vegetative', 'soil_ph'])
+    const downs = ['wild_thyme', 'marjoram', 'horseshoe_vetch', 'kidney_vetch'].map((id): [string, string] => [id, 'flowering'])
+    expect(lime.noticed(view('summer', hex(wrongSoil)))).toBe(true)
+    expect(lime.noticed(view('summer', hex(wrongSoil.slice(1))))).toBe(false)
+    expect(lime.solved(view('summer', hex([...downs, wrongSoil[0]])))).toBe(false)
+    expect(lime.solved(view('summer', hex(downs)))).toBe(true)
+  })
+
   it('are noticed once and solved later, only for the site the player is on', () => {
     const knowledge = emptyKnowledge()
     // Clover without blues in the wood is not the meadow's mystery (and a bee keeps the wood from silence).

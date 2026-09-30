@@ -321,7 +321,7 @@
       @close="showSettings = false"
     />
     <CollectPanel :show="showCollect" :plants="hexPlants" :tags="hexTags" @close="showCollect = false" @collect="collectFrom" />
-    <CrossPanel :show="showCross" :plants="hexPlants" :tags="hexTags" @close="showCross = false" @cross="crossFrom" />
+    <CrossPanel :show="showCross" :plants="hexPlants" :tags="hexTags" :error="crossError" @close="showCross = false" @cross="crossFrom" />
     <JournalPanel :show="showJournal" :tick="stats.currentTick" @close="showJournal = false" @inspect="inspectFromJournal" />
 
 
@@ -841,8 +841,9 @@ function onSelectChunk(payload: { x: number; y: number }) {
 
 const INTERVENTION_ICONS: Partial<Record<InterventionType, string>> = { plant: 'icon-plants', collect: 'icon-plants', tag: 'icon-journal', sample: 'icon-moisture', cross: 'icon-modify', irrigate: 'icon-moisture', cleanse: 'icon-clean' };
 
-function applyIntervention(type: InterventionType, at: { x: number; y: number }, data?: Record<string, unknown>) {
-  if (!engine.value) return;
+/** Applies an intervention and says how it went; a caller that shows its own failure can keep the toast back. */
+function applyIntervention(type: InterventionType, at: { x: number; y: number }, data?: Record<string, unknown>, toastFailure = true): boolean {
+  if (!engine.value) return false;
   const success = interventionStore.executeIntervention({
     chunkId: `chunk_${at.x}_${at.y}`,
     x: 0.5,
@@ -851,11 +852,12 @@ function applyIntervention(type: InterventionType, at: { x: number; y: number },
     // The seed shown in the pouch list is the one sown, including the site it came from.
     data: data ?? (type === 'plant' ? { speciesId: interventionStore.selectedPlantSpecies, origin: pouch.value.find(o => o.key === pouchChoice.value)?.origin } : {}),
   });
-  notify(success ? INTERVENTION_ICONS[type] ?? 'icon-leaf' : 'icon-observe', interventionStore.actionMessage);
+  if (success || toastFailure) notify(success ? INTERVENTION_ICONS[type] ?? 'icon-leaf' : 'icon-observe', interventionStore.actionMessage);
   if (success) {
     updateStats();
     readJournal(engine.value);
   }
+  return success;
 }
 
 /** The oldest plant of a species in the selected hex that is not yet tagged, if any. */
@@ -913,14 +915,16 @@ function tagOldest(speciesId: string) {
   if (instanceId) applyToSelected('tag', { instanceId });
 }
 
-function applyToSelected(type: InterventionType, data?: Record<string, unknown>) {
-  if (selected.value) applyIntervention(type, selected.value, data);
+function applyToSelected(type: InterventionType, data?: Record<string, unknown>, toastFailure = true): boolean {
+  return !!selected.value && applyIntervention(type, selected.value, data, toastFailure);
 }
 
 // Seed collecting and hand pollination, on plants the player picks in the selected hex.
 const showCollect = ref(false);
 const showCross = ref(false);
 const hexPlants = computed(() => {
+  // Followed while time runs, so a plant that stops flowering leaves the panel.
+  void viewVersion.value;
   const plants: any[] = [];
   // The panels show individuals with their traits and pollen: read the hex in full.
   const id = tooltipChunk.value?.id;
@@ -932,9 +936,12 @@ function collectFrom(instanceIds: string[]) {
   showCollect.value = false;
   applyToSelected('collect', { instanceIds });
 }
+// The panel stays open when the engine refuses the cross, with the reason, so the picks are not lost.
+const crossError = ref('');
+watch(showCross, () => { crossError.value = ''; });
 function crossFrom(data: Record<string, unknown>) {
-  showCross.value = false;
-  applyToSelected('cross', data);
+  if (applyToSelected('cross', data, false)) showCross.value = false;
+  else crossError.value = interventionStore.actionMessage;
 }
 
 // Handler for tutorial
@@ -1368,8 +1375,7 @@ const recentEvents = computed(() => {
   return grouped.slice(showAllEvents.value ? -12 : -5).reverse();
 });
 
-// Site ids name the habitat the site is built around.
-const siteScene = computed(() => HABITAT_LOOK[profile.site.id as keyof typeof HABITAT_LOOK]?.scene ?? HABITAT_LOOK.meadow.scene);
+const siteScene = computed(() => HABITAT_LOOK[profile.site.habitat].scene);
 
 const scenarioGoals = computed(() => {
   const list = goalsStore.activeGoals;

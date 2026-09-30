@@ -160,6 +160,78 @@
       }
     },
     {
+      "id": "pyramidal_orchid",
+      "name": "Pyramidal Orchid",
+      "scientificName": "Anacamptis pyramidalis",
+      "genus": "Anacamptis",
+      "category": "herb",
+      "maxBiomass": 0.08,
+      "growthRate": 0.06,
+      "lifespanTicks": 7200,
+      "maturityDays": 1080,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.012,
+      "reproductionNeed": 0.45,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -15,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.6
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.25,
+      "pHRange": {
+        "min": 7,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "shallow",
+      "dispersalRange": 4,
+      "pollination": "insect",
+      "succession": "mid",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.85,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "pink",
+        "size": 0.008,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "wood_anemone",
       "name": "Wood Anemone",
       "scientificName": "Anemone nemorosa",
@@ -236,6 +308,89 @@
         ],
         "nitrogenFixation": false,
         "allelopathy": 0.1
+      }
+    },
+    {
+      "id": "kidney_vetch",
+      "name": "Kidney Vetch",
+      "scientificName": "Anthyllis vulneraria",
+      "genus": "Anthyllis",
+      "category": "herb",
+      "maxBiomass": 0.2,
+      "growthRate": 0.13,
+      "lifespanTicks": 1800,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.03,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.6
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.15,
+      "pHRange": {
+        "min": 6,
+        "max": 8.7
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 4,
+      "pollination": "insect",
+      "succession": "pioneer",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        },
+        {
+          "name": "nitrogen_fixation",
+          "value": 0.8,
+          "description": "Enriches soil with nitrogen"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "yellow",
+        "size": 0.02,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "disturbed_areas"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": true,
+        "allelopathy": 0
       }
     },
     {
@@ -461,6 +616,161 @@
       }
     },
     {
+      "id": "quaking_grass",
+      "name": "Quaking Grass",
+      "scientificName": "Briza media",
+      "genus": "Briza",
+      "category": "grass",
+      "maxBiomass": 0.15,
+      "growthRate": 0.1,
+      "lifespanTicks": 5400,
+      "maturityDays": 360,
+      "clonalRate": 0.004,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.0225,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -25,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.7
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 5.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 4,
+      "pollination": "wind",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.95,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "green",
+        "size": 0.015,
+        "shape": "blade",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "upright_brome",
+      "name": "Upright Brome",
+      "scientificName": "Bromopsis erecta",
+      "genus": "Bromopsis",
+      "category": "grass",
+      "maxBiomass": 0.6,
+      "growthRate": 0.16,
+      "lifespanTicks": 5400,
+      "maturityDays": 360,
+      "clonalRate": 0.004,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.09,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.7
+      },
+      "lightRequirement": 0.4,
+      "shadeToleranceMax": 0.3,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "understory",
+      "rootDepth": "extensive",
+      "dispersalRange": 4,
+      "pollination": "wind",
+      "succession": "mid",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.8,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "green",
+        "size": 0.06,
+        "shape": "blade",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0.1
+      }
+    },
+    {
       "id": "marsh_marigold",
       "name": "Marsh Marigold",
       "scientificName": "Caltha palustris",
@@ -529,6 +839,83 @@
         "dormantSeasons": [],
         "nitrogenFixation": false,
         "allelopathy": 0.1
+      }
+    },
+    {
+      "id": "harebell",
+      "name": "Harebell",
+      "scientificName": "Campanula rotundifolia",
+      "genus": "Campanula",
+      "category": "herb",
+      "maxBiomass": 0.08,
+      "growthRate": 0.1,
+      "lifespanTicks": 3600,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.012,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -25,
+        "max": 28
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.65
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 4,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.8,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.95,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "blue",
+        "size": 0.008,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
       }
     },
     {
@@ -885,6 +1272,83 @@
       }
     },
     {
+      "id": "vipers_bugloss",
+      "name": "Viper's Bugloss",
+      "scientificName": "Echium vulgare",
+      "genus": "Echium",
+      "category": "herb",
+      "maxBiomass": 0.35,
+      "growthRate": 0.16,
+      "lifespanTicks": 720,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.0525,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -15,
+        "max": 32
+      },
+      "moistureRange": {
+        "min": 0.05,
+        "max": 0.55
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.1,
+      "pHRange": {
+        "min": 6,
+        "max": 8.5
+      },
+      "canopyLayer": "understory",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "pioneer",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.9,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.8,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "blue",
+        "size": 0.034999999999999996,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "disturbed_areas"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "beech",
       "name": "European Beech",
       "scientificName": "Fagus sylvatica",
@@ -1178,6 +1642,244 @@
       }
     },
     {
+      "id": "ladys_bedstraw",
+      "name": "Lady's Bedstraw",
+      "scientificName": "Galium verum",
+      "genus": "Galium",
+      "category": "herb",
+      "maxBiomass": 0.2,
+      "growthRate": 0.14,
+      "lifespanTicks": 3600,
+      "maturityDays": 360,
+      "clonalRate": 0.004,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.03,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -25,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.65
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 5.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "yellow",
+        "size": 0.02,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "common_rock_rose",
+      "name": "Common Rock-rose",
+      "scientificName": "Helianthemum nummularium",
+      "genus": "Helianthemum",
+      "category": "herb",
+      "maxBiomass": 0.2,
+      "growthRate": 0.1,
+      "lifespanTicks": 5400,
+      "maturityDays": 720,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.03,
+      "reproductionNeed": 0.35,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.6
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.15,
+      "pHRange": {
+        "min": 6,
+        "max": 8.5
+      },
+      "canopyLayer": "herb",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.9,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "yellow",
+        "size": 0.02,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "horseshoe_vetch",
+      "name": "Horseshoe Vetch",
+      "scientificName": "Hippocrepis comosa",
+      "genus": "Hippocrepis",
+      "category": "herb",
+      "maxBiomass": 0.15,
+      "growthRate": 0.1,
+      "lifespanTicks": 5400,
+      "maturityDays": 720,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.0225,
+      "reproductionNeed": 0.35,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.6
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.15,
+      "pHRange": {
+        "min": 7,
+        "max": 8.7
+      },
+      "canopyLayer": "herb",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        },
+        {
+          "name": "nitrogen_fixation",
+          "value": 0.8,
+          "description": "Enriches soil with nitrogen"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "yellow",
+        "size": 0.015,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": true,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "spanish_bluebell",
       "name": "Spanish Bluebell",
       "scientificName": "Hyacinthoides hispanica",
@@ -1467,6 +2169,84 @@
       }
     },
     {
+      "id": "juniper",
+      "name": "Common Juniper",
+      "scientificName": "Juniperus communis",
+      "genus": "Juniperus",
+      "category": "shrub",
+      "maxBiomass": 2,
+      "growthRate": 0.25,
+      "lifespanTicks": 14400,
+      "maturityDays": 720,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.3,
+      "reproductionNeed": 0.75,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -30,
+        "max": 28
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.7
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 5,
+        "max": 8.5
+      },
+      "canopyLayer": "understory",
+      "rootDepth": "medium",
+      "dispersalRange": 6,
+      "pollination": "wind",
+      "succession": "mid",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.9,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 1,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought",
+        "wind"
+      ],
+      "visualProps": {
+        "color": "green",
+        "size": 0.2,
+        "shape": "bush",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "oxeye_daisy",
       "name": "Oxeye Daisy",
       "scientificName": "Leucanthemum vulgare",
@@ -1606,6 +2386,79 @@
       "ecology": {
         "floweringSeasons": [],
         "fruitingSeasons": [],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "privet",
+      "name": "Wild Privet",
+      "scientificName": "Ligustrum vulgare",
+      "genus": "Ligustrum",
+      "category": "shrub",
+      "maxBiomass": 2,
+      "growthRate": 1,
+      "lifespanTicks": 2880,
+      "maturityDays": 288,
+      "clonalRate": 0,
+      "floodTolerance": 0.2,
+      "reproductionThreshold": 0.3,
+      "reproductionNeed": 0.4,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.75
+      },
+      "lightRequirement": 0.2,
+      "shadeToleranceMax": 0.55,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "understory",
+      "rootDepth": "medium",
+      "dispersalRange": 6,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.85,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought",
+        "pollution"
+      ],
+      "visualProps": {
+        "color": "white",
+        "size": 0.2,
+        "shape": "bush",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
         "dormantSeasons": [],
         "nitrogenFixation": false,
         "allelopathy": 0
@@ -1837,6 +2690,154 @@
       }
     },
     {
+      "id": "bee_orchid",
+      "name": "Bee Orchid",
+      "scientificName": "Ophrys apifera",
+      "genus": "Ophrys",
+      "category": "herb",
+      "maxBiomass": 0.06,
+      "growthRate": 0.07,
+      "lifespanTicks": 2880,
+      "maturityDays": 720,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.009,
+      "reproductionNeed": 0.4,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -12,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.65
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "shallow",
+      "dispersalRange": 4,
+      "pollination": "self",
+      "succession": "pioneer",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.8,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost"
+      ],
+      "visualProps": {
+        "color": "pink",
+        "size": 0.006,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "disturbed_areas"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "marjoram",
+      "name": "Wild Marjoram",
+      "scientificName": "Origanum vulgare",
+      "genus": "Origanum",
+      "category": "herb",
+      "maxBiomass": 0.35,
+      "growthRate": 0.14,
+      "lifespanTicks": 3600,
+      "maturityDays": 360,
+      "clonalRate": 0.004,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.0525,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 32
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.65
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.25,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.85,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "pink",
+        "size": 0.034999999999999996,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0.1
+      }
+    },
+    {
       "id": "scots_pine",
       "name": "Scots Pine",
       "scientificName": "Pinus sylvestris",
@@ -1912,6 +2913,84 @@
         "dormantSeasons": [],
         "nitrogenFixation": false,
         "allelopathy": 0.2
+      }
+    },
+    {
+      "id": "salad_burnet",
+      "name": "Salad Burnet",
+      "scientificName": "Poterium sanguisorba",
+      "genus": "Poterium",
+      "category": "herb",
+      "maxBiomass": 0.2,
+      "growthRate": 0.12,
+      "lifespanTicks": 3600,
+      "maturityDays": 720,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.03,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.65
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "wind",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "red",
+        "size": 0.02,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
       }
     },
     {
@@ -2720,6 +3799,155 @@
       }
     },
     {
+      "id": "small_scabious",
+      "name": "Small Scabious",
+      "scientificName": "Scabiosa columbaria",
+      "genus": "Scabiosa",
+      "category": "herb",
+      "maxBiomass": 0.2,
+      "growthRate": 0.12,
+      "lifespanTicks": 2880,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.03,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.1,
+        "max": 0.6
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.2,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "extensive",
+      "dispersalRange": 4,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.85,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "lilac",
+        "size": 0.02,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "red_campion",
+      "name": "Red Campion",
+      "scientificName": "Silene dioica",
+      "genus": "Silene",
+      "category": "herb",
+      "maxBiomass": 0.3,
+      "growthRate": 0.15,
+      "lifespanTicks": 1800,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.3,
+      "reproductionThreshold": 0.045,
+      "reproductionNeed": 0.35,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 28
+      },
+      "moistureRange": {
+        "min": 0.35,
+        "max": 0.85
+      },
+      "lightRequirement": 0.2,
+      "shadeToleranceMax": 0.6,
+      "pHRange": {
+        "min": 5,
+        "max": 8
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "shallow",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost"
+      ],
+      "visualProps": {
+        "color": "pink",
+        "size": 0.03,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "summer"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "ragged_robin",
       "name": "Ragged-Robin",
       "scientificName": "Silene flos-cuculi",
@@ -2789,6 +4017,236 @@
         "dormantSeasons": [],
         "nitrogenFixation": false,
         "allelopathy": 0
+      }
+    },
+    {
+      "id": "white_campion",
+      "name": "White Campion",
+      "scientificName": "Silene latifolia",
+      "genus": "Silene",
+      "category": "herb",
+      "maxBiomass": 0.3,
+      "growthRate": 0.16,
+      "lifespanTicks": 1440,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.2,
+      "reproductionThreshold": 0.045,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.75
+      },
+      "lightRequirement": 0.5,
+      "shadeToleranceMax": 0.25,
+      "pHRange": {
+        "min": 5.5,
+        "max": 8.5
+      },
+      "canopyLayer": "shrub",
+      "rootDepth": "shallow",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "pioneer",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "white",
+        "size": 0.03,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "disturbed_areas"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring",
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
+      "id": "yew",
+      "name": "Yew",
+      "scientificName": "Taxus baccata",
+      "genus": "Taxus",
+      "category": "tree",
+      "maxBiomass": 8,
+      "growthRate": 0.25,
+      "lifespanTicks": 72000,
+      "maturityDays": 1440,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 1.2,
+      "reproductionNeed": 0.6,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 28
+      },
+      "moistureRange": {
+        "min": 0.2,
+        "max": 0.75
+      },
+      "lightRequirement": 0.05,
+      "shadeToleranceMax": 0.95,
+      "pHRange": {
+        "min": 5.5,
+        "max": 8.5
+      },
+      "canopyLayer": "canopy",
+      "rootDepth": "medium",
+      "dispersalRange": 6,
+      "pollination": "wind",
+      "succession": "climax",
+      "traits": [
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        },
+        {
+          "name": "shade_specialist",
+          "value": 0.95,
+          "description": "Thrives in low-light conditions"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought",
+        "wind"
+      ],
+      "visualProps": {
+        "color": "green",
+        "size": 0.8,
+        "shape": "deciduous",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "forest_interior",
+        "forest_understory"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0.3
+      }
+    },
+    {
+      "id": "wild_thyme",
+      "name": "Wild Thyme",
+      "scientificName": "Thymus drucei",
+      "genus": "Thymus",
+      "category": "herb",
+      "maxBiomass": 0.1,
+      "growthRate": 0.1,
+      "lifespanTicks": 3600,
+      "maturityDays": 720,
+      "clonalRate": 0.006,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.015,
+      "reproductionNeed": 0.3,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 32
+      },
+      "moistureRange": {
+        "min": 0.05,
+        "max": 0.55
+      },
+      "lightRequirement": 0.6,
+      "shadeToleranceMax": 0.1,
+      "pHRange": {
+        "min": 5.5,
+        "max": 8.5
+      },
+      "canopyLayer": "herb",
+      "rootDepth": "extensive",
+      "dispersalRange": 1,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.95,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought",
+        "wind"
+      ],
+      "visualProps": {
+        "color": "purple",
+        "size": 0.01,
+        "shape": "bloom",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "grassland"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "summer"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0.2
       }
     },
     {
@@ -2942,6 +4400,83 @@
       }
     },
     {
+      "id": "wayfaring_tree",
+      "name": "Wayfaring Tree",
+      "scientificName": "Viburnum lantana",
+      "genus": "Viburnum",
+      "category": "shrub",
+      "maxBiomass": 3,
+      "growthRate": 0.8999999999999999,
+      "lifespanTicks": 3600,
+      "maturityDays": 360,
+      "clonalRate": 0,
+      "floodTolerance": 0.1,
+      "reproductionThreshold": 0.44999999999999996,
+      "reproductionNeed": 0.45,
+      "seedProduction": 60,
+      "seedMaturityTicks": 20,
+      "temperatureRange": {
+        "min": -20,
+        "max": 30
+      },
+      "moistureRange": {
+        "min": 0.15,
+        "max": 0.7
+      },
+      "lightRequirement": 0.3,
+      "shadeToleranceMax": 0.5,
+      "pHRange": {
+        "min": 6.5,
+        "max": 8.5
+      },
+      "canopyLayer": "understory",
+      "rootDepth": "medium",
+      "dispersalRange": 6,
+      "pollination": "insect",
+      "succession": "early",
+      "traits": [
+        {
+          "name": "drought_tolerance",
+          "value": 0.75,
+          "description": "Can survive extended dry periods"
+        },
+        {
+          "name": "cold_hardy",
+          "value": 0.9,
+          "description": "Tolerates freezing temperatures"
+        }
+      ],
+      "resistances": [
+        "cold",
+        "frost",
+        "drought"
+      ],
+      "visualProps": {
+        "color": "cream",
+        "size": 0.3,
+        "shape": "bush",
+        "seasonalChanges": true
+      },
+      "rarity": "common",
+      "preferredBiomes": [
+        "temperate_forest"
+      ],
+      "nativeRegions": [
+        "temperate_zone"
+      ],
+      "ecology": {
+        "floweringSeasons": [
+          "spring"
+        ],
+        "fruitingSeasons": [
+          "autumn"
+        ],
+        "dormantSeasons": [],
+        "nitrogenFixation": false,
+        "allelopathy": 0
+      }
+    },
+    {
       "id": "dog_violet",
       "name": "Common Dog-violet",
       "scientificName": "Viola riviniana",
@@ -3046,6 +4581,37 @@
       "foraging_time": "[5,6,7,8,18,19,20]"
     },
     {
+      "id": "skylark",
+      "name": "Alauda arvensis",
+      "common_name": "Eurasian Skylark",
+      "family": "Alaudidae",
+      "order_name": "Passeriformes",
+      "body_mass_g": 38,
+      "wingspan_cm": 33,
+      "length_cm": 18,
+      "diet_type": "omnivore",
+      "feeding_strategy": "ground",
+      "social_behavior": "pair",
+      "habitat_type": "grassland",
+      "canopy_preference": "ground",
+      "territory_size_ha": 1.5,
+      "migration_pattern": "short_distance",
+      "breeding_season": "spring",
+      "clutch_size_min": 3,
+      "clutch_size_max": 5,
+      "temp_range_min": -10,
+      "temp_range_max": 30,
+      "elevation_min_m": 0,
+      "elevation_max_m": 2000,
+      "pollinator_effectiveness": 0,
+      "seed_dispersal_effectiveness": 0.2,
+      "pest_control_effectiveness": 0.5,
+      "abundance_category": "common",
+      "conservation_status": "LC",
+      "activity_period": "diurnal",
+      "foraging_time": "[5,6,7,8,9]"
+    },
+    {
       "id": "goldfinch",
       "name": "Carduelis carduelis",
       "common_name": "European Goldfinch",
@@ -3139,6 +4705,37 @@
       "foraging_time": "[7,8,9,16,17,18]"
     },
     {
+      "id": "whitethroat",
+      "name": "Curruca communis",
+      "common_name": "Common Whitethroat",
+      "family": "Sylviidae",
+      "order_name": "Passeriformes",
+      "body_mass_g": 15,
+      "wingspan_cm": 21,
+      "length_cm": 14,
+      "diet_type": "insectivore",
+      "feeding_strategy": "foliage",
+      "social_behavior": "pair",
+      "habitat_type": "mixed",
+      "canopy_preference": "understory",
+      "territory_size_ha": 0.5,
+      "migration_pattern": "long_distance",
+      "breeding_season": "spring",
+      "clutch_size_min": 4,
+      "clutch_size_max": 5,
+      "temp_range_min": 5,
+      "temp_range_max": 32,
+      "elevation_min_m": 0,
+      "elevation_max_m": 1500,
+      "pollinator_effectiveness": 0,
+      "seed_dispersal_effectiveness": 0.3,
+      "pest_control_effectiveness": 0.7,
+      "abundance_category": "common",
+      "conservation_status": "LC",
+      "activity_period": "diurnal",
+      "foraging_time": "[5,6,7,8,18,19]"
+    },
+    {
       "id": "blue_tit",
       "name": "Cyanistes caeruleus",
       "common_name": "Blue Tit",
@@ -3168,6 +4765,37 @@
       "conservation_status": "LC",
       "activity_period": "diurnal",
       "foraging_time": "[6,7,8,9,16,17,18]"
+    },
+    {
+      "id": "yellowhammer",
+      "name": "Emberiza citrinella",
+      "common_name": "Yellowhammer",
+      "family": "Emberizidae",
+      "order_name": "Passeriformes",
+      "body_mass_g": 27,
+      "wingspan_cm": 26,
+      "length_cm": 16.5,
+      "diet_type": "granivore",
+      "feeding_strategy": "ground",
+      "social_behavior": "small_flock",
+      "habitat_type": "grassland",
+      "canopy_preference": "understory",
+      "territory_size_ha": 1,
+      "migration_pattern": "resident",
+      "breeding_season": "spring",
+      "clutch_size_min": 3,
+      "clutch_size_max": 5,
+      "temp_range_min": -20,
+      "temp_range_max": 30,
+      "elevation_min_m": 0,
+      "elevation_max_m": 1500,
+      "pollinator_effectiveness": 0,
+      "seed_dispersal_effectiveness": 0.2,
+      "pest_control_effectiveness": 0.3,
+      "abundance_category": "common",
+      "conservation_status": "LC",
+      "activity_period": "diurnal",
+      "foraging_time": "[6,7,8,9,16,17]"
     },
     {
       "id": "reed_bunting",
@@ -3292,6 +4920,37 @@
       "conservation_status": "LC",
       "activity_period": "diurnal",
       "foraging_time": "[6,7,8,9,16,17]"
+    },
+    {
+      "id": "linnet",
+      "name": "Linaria cannabina",
+      "common_name": "Common Linnet",
+      "family": "Fringillidae",
+      "order_name": "Passeriformes",
+      "body_mass_g": 18,
+      "wingspan_cm": 24,
+      "length_cm": 13.5,
+      "diet_type": "granivore",
+      "feeding_strategy": "ground",
+      "social_behavior": "small_flock",
+      "habitat_type": "grassland",
+      "canopy_preference": "understory",
+      "territory_size_ha": 0.3,
+      "migration_pattern": "short_distance",
+      "breeding_season": "spring",
+      "clutch_size_min": 4,
+      "clutch_size_max": 6,
+      "temp_range_min": -15,
+      "temp_range_max": 30,
+      "elevation_min_m": 0,
+      "elevation_max_m": 1500,
+      "pollinator_effectiveness": 0,
+      "seed_dispersal_effectiveness": 0.2,
+      "pest_control_effectiveness": 0.1,
+      "abundance_category": "common",
+      "conservation_status": "LC",
+      "activity_period": "diurnal",
+      "foraging_time": "[7,8,9,15,16]"
     },
     {
       "id": "great_tit",
@@ -3478,6 +5137,37 @@
       "conservation_status": "LC",
       "activity_period": "diurnal",
       "foraging_time": "[5,6,7,18,19,20]"
+    },
+    {
+      "id": "mistle_thrush",
+      "name": "Turdus viscivorus",
+      "common_name": "Mistle Thrush",
+      "family": "Turdidae",
+      "order_name": "Passeriformes",
+      "body_mass_g": 120,
+      "wingspan_cm": 45,
+      "length_cm": 28,
+      "diet_type": "omnivore",
+      "feeding_strategy": "ground",
+      "social_behavior": "pair",
+      "habitat_type": "mixed",
+      "canopy_preference": "midstory",
+      "territory_size_ha": 3,
+      "migration_pattern": "resident",
+      "breeding_season": "spring",
+      "clutch_size_min": 3,
+      "clutch_size_max": 5,
+      "temp_range_min": -20,
+      "temp_range_max": 30,
+      "elevation_min_m": 0,
+      "elevation_max_m": 2000,
+      "pollinator_effectiveness": 0,
+      "seed_dispersal_effectiveness": 0.8,
+      "pest_control_effectiveness": 0.4,
+      "abundance_category": "common",
+      "conservation_status": "LC",
+      "activity_period": "diurnal",
+      "foraging_time": "[6,7,8,15,16,17]"
     }
   ],
   "pollinators": [
@@ -3559,6 +5249,28 @@
       "foraging_range": 2
     },
     {
+      "id": "small_blue",
+      "name": "Cupido minimus",
+      "common_name": "Small Blue",
+      "pollinator_group": "butterfly",
+      "flight_seasons": "[\"spring\",\"summer\"]",
+      "temp_min": 14,
+      "temp_max": 32,
+      "pollution_tolerance": 0.3,
+      "foraging_range": 1
+    },
+    {
+      "id": "elephant_hawkmoth",
+      "name": "Deilephila elpenor",
+      "common_name": "Elephant Hawk-moth",
+      "pollinator_group": "moth",
+      "flight_seasons": "[\"summer\"]",
+      "temp_min": 9,
+      "temp_max": 30,
+      "pollution_tolerance": 0.5,
+      "foraging_range": 2
+    },
+    {
       "id": "marmalade_hoverfly",
       "name": "Episyrphus balteatus",
       "common_name": "Marmalade Hoverfly",
@@ -3603,6 +5315,17 @@
       "foraging_range": 1
     },
     {
+      "id": "chalkhill_blue",
+      "name": "Lysandra coridon",
+      "common_name": "Chalkhill Blue",
+      "pollinator_group": "butterfly",
+      "flight_seasons": "[\"summer\"]",
+      "temp_min": 15,
+      "temp_max": 32,
+      "pollution_tolerance": 0.3,
+      "foraging_range": 1
+    },
+    {
       "id": "meadow_brown",
       "name": "Maniola jurtina",
       "common_name": "Meadow Brown",
@@ -3611,6 +5334,17 @@
       "temp_min": 13,
       "temp_max": 32,
       "pollution_tolerance": 0.5,
+      "foraging_range": 1
+    },
+    {
+      "id": "marbled_white",
+      "name": "Melanargia galathea",
+      "common_name": "Marbled White",
+      "pollinator_group": "butterfly",
+      "flight_seasons": "[\"summer\"]",
+      "temp_min": 14,
+      "temp_max": 32,
+      "pollution_tolerance": 0.4,
       "foraging_range": 1
     },
     {
@@ -3634,6 +5368,17 @@
       "temp_max": 32,
       "pollution_tolerance": 0.3,
       "foraging_range": 1
+    },
+    {
+      "id": "privet_hawkmoth",
+      "name": "Sphinx ligustri",
+      "common_name": "Privet Hawk-moth",
+      "pollinator_group": "moth",
+      "flight_seasons": "[\"summer\"]",
+      "temp_min": 11,
+      "temp_max": 30,
+      "pollution_tolerance": 0.5,
+      "foraging_range": 2
     },
     {
       "id": "six_spot_burnet",
@@ -3679,6 +5424,30 @@
       "lifestyle": "mycorrhizal",
       "fruiting_seasons": "[\"summer\",\"autumn\"]",
       "description": "Egg-yellow and smelling of apricot, with ridges instead of gills. Partners beech, oak, birch and pine."
+    },
+    {
+      "id": "birch_polypore",
+      "name": "Fomitopsis betulina",
+      "common_name": "Birch Polypore",
+      "lifestyle": "parasite",
+      "fruiting_seasons": "[\"spring\",\"summer\",\"autumn\",\"winter\"]",
+      "description": "Pale hoof-shaped brackets, on birch alone. It enters through wounds, rots the heartwood of weakened trees and fruits on in the dead trunk."
+    },
+    {
+      "id": "slippery_jack",
+      "name": "Suillus luteus",
+      "common_name": "Slippery Jack",
+      "lifestyle": "mycorrhizal",
+      "fruiting_seasons": "[\"autumn\"]",
+      "description": "A brown cap, slimy in wet weather, over yellow pores, with a ring on the stem. It partners pine and nothing else."
+    },
+    {
+      "id": "turkey_tail",
+      "name": "Trametes versicolor",
+      "common_name": "Turkey Tail",
+      "lifestyle": "saprotroph",
+      "fruiting_seasons": "[\"spring\",\"summer\",\"autumn\",\"winter\"]",
+      "description": "Thin fans banded in browns and blues, in tiers on dead hardwood all year. One of the commonest rotters of fallen branches."
     },
     {
       "id": "candlesnuff",
@@ -3757,6 +5526,39 @@
       "notes": null
     },
     {
+      "id": 251,
+      "species_a_id": "beech",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Dead wood"
+    },
+    {
+      "id": 254,
+      "species_a_id": "hazel",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 255,
+      "species_a_id": "silver_birch",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
       "id": 161,
       "species_a_id": "hawthorn",
       "species_a_type": "vegetal",
@@ -3775,6 +5577,72 @@
       "species_b_type": "fungus",
       "interaction_type": "decomposition",
       "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 252,
+      "species_a_id": "english_oak",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 253,
+      "species_a_id": "sessile_oak",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 256,
+      "species_a_id": "downy_birch",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 257,
+      "species_a_id": "hawthorn",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 259,
+      "species_a_id": "alder",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": null
+    },
+    {
+      "id": 258,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "turkey_tail",
+      "species_b_type": "fungus",
+      "interaction_type": "decomposition",
+      "interaction_strength": 0.5,
       "seasonal_modifier": null,
       "notes": null
     },
@@ -4010,6 +5878,61 @@
       "notes": "Insects in thickets"
     },
     {
+      "id": 216,
+      "species_a_id": "upright_brome",
+      "species_a_type": "vegetal",
+      "species_b_id": "skylark",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Seed and insects in tall turf"
+    },
+    {
+      "id": 217,
+      "species_a_id": "common_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "skylark",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 220,
+      "species_a_id": "upright_brome",
+      "species_a_type": "vegetal",
+      "species_b_id": "yellowhammer",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 225,
+      "species_a_id": "common_sorrel",
+      "species_a_type": "vegetal",
+      "species_b_id": "linnet",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Small seeds of herbs"
+    },
+    {
+      "id": 230,
+      "species_a_id": "bramble",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Insects in thickets"
+    },
+    {
       "id": 35,
       "species_a_id": "hawthorn",
       "species_a_type": "vegetal",
@@ -4032,6 +5955,83 @@
       "notes": "Seed in winter"
     },
     {
+      "id": 215,
+      "species_a_id": "quaking_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "skylark",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 221,
+      "species_a_id": "common_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "yellowhammer",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 222,
+      "species_a_id": "quaking_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "yellowhammer",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 226,
+      "species_a_id": "salad_burnet",
+      "species_a_type": "vegetal",
+      "species_b_id": "linnet",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Small seeds of herbs"
+    },
+    {
+      "id": 231,
+      "species_a_id": "hawthorn",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Insects in scrub"
+    },
+    {
+      "id": 232,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Insects in scrub"
+    },
+    {
+      "id": 233,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Insects in scrub"
+    },
+    {
       "id": 122,
       "species_a_id": "meadowsweet",
       "species_a_type": "vegetal",
@@ -4041,6 +6041,39 @@
       "interaction_strength": 0.3,
       "seasonal_modifier": null,
       "notes": "Seed heads in autumn"
+    },
+    {
+      "id": 227,
+      "species_a_id": "quaking_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "linnet",
+      "species_b_type": "bird",
+      "interaction_type": "feeding",
+      "interaction_strength": 0.3,
+      "seasonal_modifier": null,
+      "notes": "Grass seed"
+    },
+    {
+      "id": 208,
+      "species_a_id": "horseshoe_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.95,
+      "seasonal_modifier": null,
+      "notes": "Its only food plant; ants tend the caterpillars"
+    },
+    {
+      "id": 209,
+      "species_a_id": "kidney_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "small_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.95,
+      "seasonal_modifier": null,
+      "notes": "Its only food plant: caterpillars eat the flowers"
     },
     {
       "id": 102,
@@ -4087,6 +6120,17 @@
       "notes": "Its main food plant"
     },
     {
+      "id": 214,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "privet_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.9,
+      "seasonal_modifier": null,
+      "notes": "Named for its food plant"
+    },
+    {
       "id": 100,
       "species_a_id": "cuckooflower",
       "species_a_type": "vegetal",
@@ -4120,6 +6164,28 @@
       "notes": "The preferred food plant"
     },
     {
+      "id": 210,
+      "species_a_id": "common_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.8,
+      "seasonal_modifier": null,
+      "notes": "Red Fescue is a main food plant"
+    },
+    {
+      "id": 213,
+      "species_a_id": "ladys_bedstraw",
+      "species_a_type": "vegetal",
+      "species_b_id": "elephant_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.8,
+      "seasonal_modifier": null,
+      "notes": "Bedstraws and willowherbs"
+    },
+    {
       "id": 99,
       "species_a_id": "common_grass",
       "species_a_type": "vegetal",
@@ -4131,6 +6197,17 @@
       "notes": "Caterpillars eat fine grasses including fescues"
     },
     {
+      "id": 211,
+      "species_a_id": "upright_brome",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Also eats coarser grasses"
+    },
+    {
       "id": 13,
       "species_a_id": "white_clover",
       "species_a_type": "vegetal",
@@ -4140,6 +6217,17 @@
       "interaction_strength": 0.4,
       "seasonal_modifier": null,
       "notes": "Caterpillars eat clovers; bird's-foot trefoil is preferred where present"
+    },
+    {
+      "id": 212,
+      "species_a_id": "quaking_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "meadow_brown",
+      "species_b_type": "pollinator",
+      "interaction_type": "larval_host",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Fine grasses"
     },
     {
       "id": 132,
@@ -4162,6 +6250,17 @@
       "interaction_strength": 0.9,
       "seasonal_modifier": null,
       "notes": null
+    },
+    {
+      "id": 260,
+      "species_a_id": "scots_pine",
+      "species_a_type": "vegetal",
+      "species_b_id": "slippery_jack",
+      "species_b_type": "fungus",
+      "interaction_type": "mycorrhiza",
+      "interaction_strength": 0.9,
+      "seasonal_modifier": null,
+      "notes": "Pine only"
     },
     {
       "id": 134,
@@ -4329,6 +6428,17 @@
       "notes": "Dense thorny branches provide protection"
     },
     {
+      "id": 234,
+      "species_a_id": "bramble",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Nests low in bramble"
+    },
+    {
       "id": 27,
       "species_a_id": "scots_pine",
       "species_a_type": "vegetal",
@@ -4362,6 +6472,17 @@
       "notes": "Nests deep in thickets"
     },
     {
+      "id": 218,
+      "species_a_id": "upright_brome",
+      "species_a_type": "vegetal",
+      "species_b_id": "skylark",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Nests on the ground in grass tussocks"
+    },
+    {
       "id": 23,
       "species_a_id": "silver_birch",
       "species_a_type": "vegetal",
@@ -4384,6 +6505,50 @@
       "notes": "Nests low in fen vegetation"
     },
     {
+      "id": 223,
+      "species_a_id": "hawthorn",
+      "species_a_type": "vegetal",
+      "species_b_id": "yellowhammer",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Nests low in scrub"
+    },
+    {
+      "id": 224,
+      "species_a_id": "bramble",
+      "species_a_type": "vegetal",
+      "species_b_id": "yellowhammer",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Nests low in scrub"
+    },
+    {
+      "id": 228,
+      "species_a_id": "juniper",
+      "species_a_type": "vegetal",
+      "species_b_id": "linnet",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Nests in dense, prickly scrub"
+    },
+    {
+      "id": 229,
+      "species_a_id": "hawthorn",
+      "species_a_type": "vegetal",
+      "species_b_id": "linnet",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Nests in dense, prickly scrub"
+    },
+    {
       "id": 131,
       "species_a_id": "grey_willow",
       "species_a_type": "vegetal",
@@ -4393,6 +6558,61 @@
       "interaction_strength": 0.4,
       "seasonal_modifier": null,
       "notes": "Nests in scrub by water"
+    },
+    {
+      "id": 219,
+      "species_a_id": "quaking_grass",
+      "species_a_type": "vegetal",
+      "species_b_id": "skylark",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Nests in open turf"
+    },
+    {
+      "id": 235,
+      "species_a_id": "common_nettle",
+      "species_a_type": "vegetal",
+      "species_b_id": "whitethroat",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Nests in nettle beds"
+    },
+    {
+      "id": 240,
+      "species_a_id": "yew",
+      "species_a_type": "vegetal",
+      "species_b_id": "mistle_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "nesting",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Nests in a fork"
+    },
+    {
+      "id": 249,
+      "species_a_id": "silver_birch",
+      "species_a_type": "vegetal",
+      "species_b_id": "birch_polypore",
+      "species_b_type": "fungus",
+      "interaction_type": "parasitism",
+      "interaction_strength": 0.8,
+      "seasonal_modifier": null,
+      "notes": "Birch only"
+    },
+    {
+      "id": 250,
+      "species_a_id": "downy_birch",
+      "species_a_type": "vegetal",
+      "species_b_id": "birch_polypore",
+      "species_b_type": "fungus",
+      "interaction_type": "parasitism",
+      "interaction_strength": 0.8,
+      "seasonal_modifier": null,
+      "notes": null
     },
     {
       "id": 145,
@@ -4604,6 +6824,61 @@
       "notes": "Adults nectar on their larval plant"
     },
     {
+      "id": 166,
+      "species_a_id": "kidney_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "small_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Adults rarely stray from their larval plant"
+    },
+    {
+      "id": 187,
+      "species_a_id": "vipers_bugloss",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Nectar refilled through the day"
+    },
+    {
+      "id": 188,
+      "species_a_id": "vipers_bugloss",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Nectar refilled through the day"
+    },
+    {
+      "id": 204,
+      "species_a_id": "honeysuckle",
+      "species_a_type": "vegetal",
+      "species_b_id": "elephant_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Scent strongest at night, for hawk-moths"
+    },
+    {
+      "id": 205,
+      "species_a_id": "honeysuckle",
+      "species_a_type": "vegetal",
+      "species_b_id": "privet_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Scent strongest at night, for hawk-moths"
+    },
+    {
       "id": 5,
       "species_a_id": "pioneer_willow",
       "species_a_type": "vegetal",
@@ -4789,6 +7064,116 @@
       "interaction_strength": 0.6,
       "seasonal_modifier": null,
       "notes": "Queens' first pollen"
+    },
+    {
+      "id": 163,
+      "species_a_id": "horseshoe_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Adults nectar on their larval plant"
+    },
+    {
+      "id": 167,
+      "species_a_id": "kidney_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Long-tongued bumblebees"
+    },
+    {
+      "id": 171,
+      "species_a_id": "wild_thyme",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Short turf full of bees in summer"
+    },
+    {
+      "id": 175,
+      "species_a_id": "marjoram",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "A favourite nectar"
+    },
+    {
+      "id": 177,
+      "species_a_id": "marjoram",
+      "species_a_type": "vegetal",
+      "species_b_id": "meadow_brown",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Summer nectar"
+    },
+    {
+      "id": 189,
+      "species_a_id": "vipers_bugloss",
+      "species_a_type": "vegetal",
+      "species_b_id": "buff_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Summer forage"
+    },
+    {
+      "id": 190,
+      "species_a_id": "pyramidal_orchid",
+      "species_a_type": "vegetal",
+      "species_b_id": "six_spot_burnet",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Pollinia stick to the tongue"
+    },
+    {
+      "id": 193,
+      "species_a_id": "white_campion",
+      "species_a_type": "vegetal",
+      "species_b_id": "elephant_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Opens and scents at night"
+    },
+    {
+      "id": 200,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "privet_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Night nectar on its larval plant"
+    },
+    {
+      "id": 206,
+      "species_a_id": "common_knapweed",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Marbled Whites favour purple flowers"
     },
     {
       "id": 2,
@@ -4998,6 +7383,171 @@
       "interaction_strength": 0.5,
       "seasonal_modifier": null,
       "notes": "Summer forage"
+    },
+    {
+      "id": 164,
+      "species_a_id": "horseshoe_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Bumblebees open the keel"
+    },
+    {
+      "id": 168,
+      "species_a_id": "kidney_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer forage"
+    },
+    {
+      "id": 172,
+      "species_a_id": "wild_thyme",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer forage"
+    },
+    {
+      "id": 173,
+      "species_a_id": "wild_thyme",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Nectar in the short turf"
+    },
+    {
+      "id": 176,
+      "species_a_id": "marjoram",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer nectar"
+    },
+    {
+      "id": 179,
+      "species_a_id": "marjoram",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer forage"
+    },
+    {
+      "id": 180,
+      "species_a_id": "small_scabious",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Late summer nectar"
+    },
+    {
+      "id": 181,
+      "species_a_id": "small_scabious",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer nectar"
+    },
+    {
+      "id": 182,
+      "species_a_id": "small_scabious",
+      "species_a_type": "vegetal",
+      "species_b_id": "six_spot_burnet",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Burnets rest and feed on the heads"
+    },
+    {
+      "id": 183,
+      "species_a_id": "small_scabious",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Summer forage"
+    },
+    {
+      "id": 185,
+      "species_a_id": "ladys_bedstraw",
+      "species_a_type": "vegetal",
+      "species_b_id": "marmalade_hoverfly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Tiny honey-scented flowers"
+    },
+    {
+      "id": 191,
+      "species_a_id": "pyramidal_orchid",
+      "species_a_type": "vegetal",
+      "species_b_id": "elephant_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Visited at dusk"
+    },
+    {
+      "id": 195,
+      "species_a_id": "red_campion",
+      "species_a_type": "vegetal",
+      "species_b_id": "buff_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Long-tongued bumblebees"
+    },
+    {
+      "id": 196,
+      "species_a_id": "red_campion",
+      "species_a_type": "vegetal",
+      "species_b_id": "common_carder_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Long-tongued bumblebees"
+    },
+    {
+      "id": 207,
+      "species_a_id": "common_knapweed",
+      "species_a_type": "vegetal",
+      "species_b_id": "chalkhill_blue",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Late summer nectar"
     },
     {
       "id": 9,
@@ -5242,6 +7792,149 @@
       "notes": "Flowers early enough for mining bees"
     },
     {
+      "id": 165,
+      "species_a_id": "horseshoe_vetch",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Bumblebees open the keel"
+    },
+    {
+      "id": 169,
+      "species_a_id": "common_rock_rose",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Pollen-rich, nectarless flowers"
+    },
+    {
+      "id": 170,
+      "species_a_id": "common_rock_rose",
+      "species_a_type": "vegetal",
+      "species_b_id": "marmalade_hoverfly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Pollen feeder"
+    },
+    {
+      "id": 174,
+      "species_a_id": "wild_thyme",
+      "species_a_type": "vegetal",
+      "species_b_id": "small_copper",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Nectar"
+    },
+    {
+      "id": 178,
+      "species_a_id": "marjoram",
+      "species_a_type": "vegetal",
+      "species_b_id": "peacock",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Summer nectar"
+    },
+    {
+      "id": 184,
+      "species_a_id": "harebell",
+      "species_a_type": "vegetal",
+      "species_b_id": "buff_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Bees crawl into the bells"
+    },
+    {
+      "id": 186,
+      "species_a_id": "ladys_bedstraw",
+      "species_a_type": "vegetal",
+      "species_b_id": "drone_fly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Open flowers"
+    },
+    {
+      "id": 192,
+      "species_a_id": "pyramidal_orchid",
+      "species_a_type": "vegetal",
+      "species_b_id": "marbled_white",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Butterflies carry pollinia too"
+    },
+    {
+      "id": 197,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "drone_fly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Flat heads of small flowers"
+    },
+    {
+      "id": 198,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "marmalade_hoverfly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Flat heads of small flowers"
+    },
+    {
+      "id": 201,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "elephant_hawkmoth",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Scented at night"
+    },
+    {
+      "id": 202,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "drone_fly",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Open flowers"
+    },
+    {
+      "id": 203,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "meadow_brown",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Summer nectar"
+    },
+    {
       "id": 3,
       "species_a_id": "white_clover",
       "species_a_type": "vegetal",
@@ -5284,6 +7977,28 @@
       "interaction_strength": 0.3,
       "seasonal_modifier": null,
       "notes": "Late-flying mining bees on blossom"
+    },
+    {
+      "id": 194,
+      "species_a_id": "white_campion",
+      "species_a_type": "vegetal",
+      "species_b_id": "buff_tailed_bumblebee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.3,
+      "seasonal_modifier": null,
+      "notes": "Day visits"
+    },
+    {
+      "id": 199,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "red_mason_bee",
+      "species_b_type": "pollinator",
+      "interaction_type": "pollination",
+      "interaction_strength": 0.3,
+      "seasonal_modifier": null,
+      "notes": "Late spring forage"
     },
     {
       "id": 17,
@@ -5341,6 +8056,17 @@
       "notes": "Blackberries in late summer"
     },
     {
+      "id": 236,
+      "species_a_id": "yew",
+      "species_a_type": "vegetal",
+      "species_b_id": "mistle_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.8,
+      "seasonal_modifier": null,
+      "notes": "Guards a fruiting yew through winter"
+    },
+    {
       "id": 16,
       "species_a_id": "hawthorn",
       "species_a_type": "vegetal",
@@ -5383,6 +8109,17 @@
       "interaction_strength": 0.7,
       "seasonal_modifier": null,
       "notes": "Caches hazelnuts"
+    },
+    {
+      "id": 237,
+      "species_a_id": "holly",
+      "species_a_type": "vegetal",
+      "species_b_id": "mistle_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.7,
+      "seasonal_modifier": null,
+      "notes": "Guards a fruiting holly through winter"
     },
     {
       "id": 15,
@@ -5440,6 +8177,50 @@
       "notes": "Wedges and caches hazelnuts"
     },
     {
+      "id": 238,
+      "species_a_id": "hawthorn",
+      "species_a_type": "vegetal",
+      "species_b_id": "mistle_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Haws"
+    },
+    {
+      "id": 241,
+      "species_a_id": "yew",
+      "species_a_type": "vegetal",
+      "species_b_id": "blackbird",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "The red arils; the seed passes through unharmed"
+    },
+    {
+      "id": 245,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "blackbird",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Berries ripen red to black"
+    },
+    {
+      "id": 247,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "blackbird",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.6,
+      "seasonal_modifier": null,
+      "notes": "Black berries into winter"
+    },
+    {
       "id": 109,
       "species_a_id": "bramble",
       "species_a_type": "vegetal",
@@ -5471,6 +8252,72 @@
       "interaction_strength": 0.5,
       "seasonal_modifier": null,
       "notes": "Red berries in autumn"
+    },
+    {
+      "id": 239,
+      "species_a_id": "juniper",
+      "species_a_type": "vegetal",
+      "species_b_id": "mistle_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Juniper berries"
+    },
+    {
+      "id": 242,
+      "species_a_id": "yew",
+      "species_a_type": "vegetal",
+      "species_b_id": "song_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.5,
+      "seasonal_modifier": null,
+      "notes": "Arils in autumn"
+    },
+    {
+      "id": 243,
+      "species_a_id": "juniper",
+      "species_a_type": "vegetal",
+      "species_b_id": "song_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Juniper berries"
+    },
+    {
+      "id": 244,
+      "species_a_id": "juniper",
+      "species_a_type": "vegetal",
+      "species_b_id": "blackbird",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Juniper berries"
+    },
+    {
+      "id": 246,
+      "species_a_id": "wayfaring_tree",
+      "species_a_type": "vegetal",
+      "species_b_id": "song_thrush",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Autumn berries"
+    },
+    {
+      "id": 248,
+      "species_a_id": "privet",
+      "species_a_type": "vegetal",
+      "species_b_id": "robin_european",
+      "species_b_type": "bird",
+      "interaction_type": "seed_dispersal",
+      "interaction_strength": 0.4,
+      "seasonal_modifier": null,
+      "notes": "Winter berries"
     }
   ]
 }

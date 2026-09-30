@@ -1,8 +1,7 @@
 <template>
   <Modal :show="show" label="Welcome to EcoSim" size="lg" @close="$emit('close')">
     <header class="flex flex-col items-center text-center">
-      <img :src="nv('logo')" alt="" class="h-20 w-auto" />
-      <h2 class="nv-heading mt-2 text-2xl">Welcome to EcoSim</h2>
+      <h2 class="nv-heading text-3xl">Welcome to EcoSim</h2>
       <img :src="nv('divider')" alt="" class="mt-1 h-4 w-64 max-w-full" />
     </header>
 

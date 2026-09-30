@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
 # Cuts the Art Nouveau UI kit sheet (1448x1086) into the assets used by the nouveau skin.
-# Usage: scripts/extract-ui-kit.sh path/to/ui-kit.webp [path/to/reference-screen.webp]
-# The optional 1536x1024 reference screen supplies the full-height portrait strip.
+# Usage: scripts/extract-ui-kit.sh path/to/ui-kit.webp
 set -euo pipefail
 
-KIT=${1:?usage: extract-ui-kit.sh <ui-kit image> [reference screen]}
-SCREEN=${2:-}
+KIT=${1:?usage: extract-ui-kit.sh <ui-kit image>}
 OUT="$(dirname "$0")/../src/assets/nouveau"
 mkdir -p "$OUT"
-
-# Plain crop.
-crop() { magick "$KIT" -crop "$2" +repage "$OUT/$1.webp"; }
 
 # Crop, then clear the parchment background by flood-filling from the four corners.
 flood() {
@@ -20,7 +15,6 @@ flood() {
     -trim +repage -filter Lanczos -resize 200% -quality 88 "$OUT/$1.webp"
 }
 
-# Crop a pointy-top hex tile and mask everything outside the hexagon.
 # World Overview card with its contents painted over, leaving an empty ornate frame for border-image.
 frame() {
   magick "$KIT" -crop 252x263+1176+321 +repage -fill 'rgb(238,228,204)' \
@@ -37,16 +31,11 @@ glyph() {
     -trim +repage -filter Lanczos -resize 200% -quality 88 "$OUT/$1.webp"
 }
 
-crop scenario 80x84+908+678
 frame card-frame
-flood logo 248x120+20+162 3
 flood seasons 327x100+293+162
 flood btn-journal 74x74+649+175
 flood btn-settings 74x74+729+175
 flood btn-map 74x74+809+175
-flood compass 202x170+456+602
-flood dock-left 267x88+18+884 6
-flood dock-right 312x88+1120+884 6
 flood divider 307x30+405+1016
 
 # Colour icons from the game icon set (row 20) and panels.
@@ -70,7 +59,3 @@ glyph glyph-hydrology 30x34+734+902
 glyph glyph-interactions 36x34+833+902
 glyph glyph-events 38x32+936+903
 glyph glyph-settings 34x34+1043+902
-
-if [[ -n "$SCREEN" ]]; then
-  magick "$SCREEN" -crop 140x900+0+0 +repage "$OUT/portrait-strip.webp"
-fi

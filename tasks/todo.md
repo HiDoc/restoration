@@ -777,6 +777,14 @@ tile in place of the wash over grassland. The painted `hex-*.webp` tiles and the
 `extract-ui-kit.sh` are gone. Checked in the browser at laptop and phone sizes. 186 TS tests pass; vue-tsc is
 clean under both configs. No Rust changes.
 
+### D3b. Cut-outs and type (added on request)
+- [x] Kit cut-outs that were placeholders removed: the cropped logo, the portrait strip, the "Hex world" compass
+      and "Every habitat matters" pill over the map, the masthead quote, the two dock slogans and the stock
+      painting on the site card (now the site's own habitat scene). Their crop lines left `extract-ui-kit.sh`.
+- [x] Type: Federant (Secession display) for the wordmark and headings, Alegreya for reading, both self-hosted
+      through fontsource so the game needs no network.
+- [x] The map takes the freed width and height: the masthead is slimmer, and the portrait column is gone.
+
 ### D4. More species and a fourth site
 - [ ] Catalogue to about 60 plants, 20 birds, 20 pollinators (moths among them, flying at night) and 8 fungi,
       each with real traits, pH ranges and links; balance tests extended to the new species.

@@ -56,18 +56,17 @@
     <div class="nouveau flex min-h-0 flex-1 flex-col">
       <!-- Masthead -->
       <header class="nv-masthead flex flex-shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-3 py-1.5 sm:flex-nowrap sm:px-5">
-        <img :src="nv('logo')" alt="EcoSim — Living systems, brighter tomorrows" class="h-12 w-auto sm:h-24" />
-        <div class="nv-serif leading-tight">
-          <p class="text-2xl text-[#f6eeda] sm:text-3xl">{{ seasonLabel }}</p>
+        <h1 class="nv-wordmark text-3xl sm:text-[2.6rem]">EcoSim</h1>
+        <div class="leading-tight">
+          <p class="nv-display text-2xl text-[#f6eeda] sm:text-[1.7rem]">{{ seasonLabel }}</p>
           <p class="nv-nums whitespace-nowrap text-base text-[#e8d5a3]/85">Year {{ currentYear }} · Day {{ simDays }}</p>
         </div>
         <div class="relative order-last mx-auto sm:order-none" role="img" :aria-label="`Season: ${seasonLabel}`">
-          <img :src="nv('seasons')" alt="" class="h-12 w-auto sm:h-[5.5rem]" />
+          <img :src="nv('seasons')" alt="" class="h-12 w-auto sm:h-16" />
           <span class="nv-season-mark" :style="{ left: `${4.6 + seasonIndex * 22.8}%` }" aria-hidden="true"></span>
         </div>
-        <p class="nv-serif ml-auto hidden text-right text-lg italic leading-tight text-[#e8d5a3]/85 lg:block">“Small changes.<br />Living worlds.”</p>
         <!-- On a phone the dock carries the Codex and Sites -->
-        <div class="ml-auto hidden items-center gap-1.5 sm:flex lg:ml-0">
+        <div class="ml-auto hidden items-center gap-1.5 sm:flex">
           <button type="button" class="research-panel nv-img-btn" title="Codex" aria-label="Open the Codex" @click="openCodex('plant')"><img :src="nv('btn-journal')" alt="" /></button>
           <button type="button" class="nv-img-btn" title="Contemplative view" aria-label="Switch to contemplative view" @click="toggleViewMode"><img :src="nv('btn-settings')" alt="" /></button>
           <button type="button" class="nv-img-btn" title="Restoration sites" aria-label="Restoration sites" @click="showSites = true"><img :src="nv('btn-map')" alt="" /></button>
@@ -75,8 +74,7 @@
       </header>
 
       <!-- Phone: one column, map first. Tablet: the map beside one column of panels. Laptop and up: three columns. -->
-      <main class="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-y-auto p-2 sm:p-3 md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)_18rem] xl:grid-cols-[8.75rem_15rem_minmax(0,1fr)_18rem]">
-        <img :src="nv('portrait-strip')" alt="" class="nv-portrait hidden h-full min-h-0 w-full object-cover object-top xl:block" />
+      <main class="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-y-auto p-2 sm:p-3 md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)_18rem]">
 
         <!-- Workflow, overlays, time, interventions -->
         <aside class="order-2 flex min-h-0 flex-col gap-2 md:order-none md:col-start-2 md:row-start-1 md:overflow-y-auto lg:col-start-auto lg:row-start-auto">
@@ -182,9 +180,6 @@
             class="absolute right-3 top-3 z-20 max-h-[calc(100%-1.5rem)] w-72 sm:right-5 sm:top-5 max-md:fixed max-md:inset-x-2 max-md:bottom-[4.25rem] max-md:top-auto max-md:w-auto max-md:max-h-[55vh]"
             v-on="hexCardEvents"
           />
-
-          <img :src="nv('compass')" alt="Hex world: interconnect, explore, preserve" class="nv-compass absolute bottom-2 left-2 hidden w-36 md:block" />
-          <p class="nv-pill absolute bottom-3 right-3 hidden md:block" aria-hidden="true">Every habitat matters</p>
         </section>
 
         <!-- World overview, events, scenario -->
@@ -224,7 +219,7 @@
               <button type="button" class="nv-link" @click="showSites = true">Sites</button>
             </div>
             <div class="mt-1.5 flex gap-2.5">
-              <img :src="nv('scenario')" alt="" class="h-16 w-16 flex-shrink-0 rounded border border-[#8a6d1f] object-cover" />
+              <img :src="siteScene" alt="" class="h-16 w-16 flex-shrink-0 rounded border border-[#8a6d1f] object-cover" />
               <div class="min-w-0">
                 <p class="font-bold leading-tight">{{ profile.site.name }}</p>
                 <p class="nv-small nv-muted">{{ profile.site.blurb }}</p>
@@ -269,9 +264,7 @@
       </ol>
 
       <footer class="nv-dock-band flex min-w-0 flex-shrink-0 items-end">
-        <img :src="nv('dock-left')" alt="Nature adapts, so can we" class="hidden h-[4.25rem] w-auto flex-shrink-0 xl:block" />
         <BottomDock class="min-w-0 flex-1" :active="dockTab" @select="onDockSelect" />
-        <img :src="nv('dock-right')" alt="A healthy tomorrow takes root today" class="hidden h-[4.25rem] w-auto flex-shrink-0 xl:block" />
       </footer>
 
     <!-- The land emptied: say what the player saw cause it, and let life go on -->
@@ -379,7 +372,7 @@ import { hexMarks } from "@/game/mapMarks";
 import { groupEvents } from "@/game/glance";
 import Sparkline from "@/components/simulation/Sparkline.vue";
 import { useFollow, HOPS } from "@/composables/useFollow";
-import { HABITAT_WORDS, SPRITE_ICON } from "@/components/simulation/habitatLook";
+import { HABITAT_LOOK, HABITAT_WORDS, SPRITE_ICON } from "@/components/simulation/habitatLook";
 import type { Photo } from "@/game/knowledge";
 import { deathNote } from "@/game/journal";
 import type { CodexTab } from "@/game/codex";
@@ -1374,6 +1367,9 @@ const recentEvents = computed(() => {
   const grouped = groupEvents(events.value.slice(-60).map(event => ({ ...event, message: tidy(event.message) })));
   return grouped.slice(showAllEvents.value ? -12 : -5).reverse();
 });
+
+// Site ids name the habitat the site is built around.
+const siteScene = computed(() => HABITAT_LOOK[profile.site.id as keyof typeof HABITAT_LOOK]?.scene ?? HABITAT_LOOK.meadow.scene);
 
 const scenarioGoals = computed(() => {
   const list = goalsStore.activeGoals;

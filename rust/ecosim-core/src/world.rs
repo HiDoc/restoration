@@ -637,7 +637,12 @@ impl World {
                     let id = self.spawn(chunk, species, command.x, command.y, 0.2);
                     let extra = self.seed_record(seed.extra);
                     self.components.organisms.get_mut(&id).unwrap().extra = extra;
-                    self.tag(id, "planted");
+                    // Seed of a cross comes up as that cross's seedling, as if it had fallen; any other is
+                    // followed as planted.
+                    self.count_seedling(id);
+                    if !self.tags.contains_key(&self.components.organisms[&id].id) {
+                        self.tag(id, "planted");
+                    }
                 } else {
                     self.emit("seed_failed", chunk, json!({ "speciesId": species }));
                 }

@@ -37,20 +37,24 @@ function play(siteId: string) {
   pouch.addSeeds(site.starterSeeds)
   const knowledge = useKnowledgeStore()
   const goals = useGoalsStore()
-  goals.initialize(engine, 'normal', () => knowledge.summary)
+  goals.initialize(engine, site.id, () => knowledge.summary)
 
   // A small deterministic stream for the player's choices.
   let seed = 12345
   const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32)
   const hexes = () => [...engine.readChunks().values()] as any[]
-  const act = (hex: any, type: any, data: Record<string, unknown>) => pouch.executeIntervention({ chunkId: hex.id, x: 0.5, y: 0.5, type, data })
+  // As in the game, what the player does is noted for the goals.
+  const act = (hex: any, type: any, data: Record<string, unknown>) => {
+    const done = pouch.executeIntervention({ chunkId: hex.id, x: 0.5, y: 0.5, type, data })
+    if (done) goals.note(type)
+    return done
+  }
 
   let progress: SiteProgress = { stage: 0, heldSeasons: 0 }
   const stageDay: Record<string, number> = {}
   const rewards: string[] = []
   const deaths: Record<string, number> = {}
   const timeline: Array<Record<string, unknown>> = []
-  const completed = new Set<string>()
   let lastTick = 0
 
   for (let day = WEEK; day <= YEARS * 360; day += WEEK) {
@@ -70,6 +74,7 @@ function play(siteId: string) {
     const lively = hexes().sort((a, b) => Object.keys(b.fauna ?? {}).length - Object.keys(a.fauna ?? {}).length)[0]
     if (lively) {
       knowledge.listenedTo(listen(hexes(), lively), engine.getCurrentTick())
+      goals.note('listen')
       for (const [animal, count] of Object.entries((lively.fauna ?? {}) as Record<string, number>)) {
         if (count < 1) continue
         const shot = photograph(lively, animal, rand)
@@ -108,17 +113,19 @@ function play(siteId: string) {
         engine.readChunksDetailed().get(hex.id)?.species.forEach((p: any) => { if (p.phenologyStage === 'flowering') open.push(p) })
         const reg = SpeciesRegistry.getInstance()
         const mother = open.find(p => !p.pollen)
-        const father = mother && open.find(p => p.id !== mother.id && p.speciesId !== mother.speciesId && !crossBarrier(reg.getSpecies(mother.speciesId), reg.getSpecies(p.speciesId)))
+        // Another species of the genus if one is in flower, else another plant of the same species.
+        const crosses = (p: any) => p.id !== mother.id && !crossBarrier(reg.getSpecies(mother.speciesId), reg.getSpecies(p.speciesId))
+        const father = mother && (open.find(p => crosses(p) && p.speciesId !== mother.speciesId) ?? open.find(crosses))
         if (mother && father && act(hex, 'cross', { mother: mother.id, father: father.id, prediction: {} })) break
       }
     }
+    // Trace the water once, in the first month.
+    if (day === 4 * WEEK) goals.note('trace')
     // Goals and their rewards, as the game gives them.
-    for (const result of goals.evaluateGoals(engine.getCurrentTick())) {
-      if (!result.completed || completed.has(result.goal.id)) continue
-      completed.add(result.goal.id)
+    for (const goal of goals.evaluate(engine.getCurrentTick())) {
       const species = rewardSpecies(engine.readChunks().values() as any, pouch.seeds, stageNeed(progress.stage))
       if (species) pouch.addSeeds({ [species]: REWARD_SEEDS })
-      rewards.push(`day ${day}: ${result.goal.title} → ${species}`)
+      rewards.push(`day ${day}: ${goal.title} → ${species}`)
     }
     // The site's stage.
     const survey = surveySite(engine.readChunks().values())
@@ -151,7 +158,7 @@ function play(siteId: string) {
       })
     }
   }
-  return { site: site.id, stageDay, timeline, rewards, deaths, goalsLeft: goals.activeGoalIds }
+  return { site: site.id, stageDay, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
 }
 
 describe('ten-year playthroughs', () => {

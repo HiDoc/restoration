@@ -1455,6 +1455,33 @@ fn the_notebook_keeps_a_cross_its_prediction_and_its_seedlings() {
 }
 
 #[test]
+fn a_crossed_seed_collected_and_sown_joins_its_cross() {
+    let (mut patch, hex) = bluebell_patch(5);
+    patch.step(10).unwrap();
+    cross(&mut patch, &hex, "native", "native").unwrap();
+    let mother = patch.crosses[0].mother.clone();
+    let collect = json!({"type":"collect","chunkId":hex,"data":{"instanceIds":[mother]}});
+    let mut collected = false;
+    for _ in 0..200 {
+        patch.step(1).unwrap();
+        if patch.submit(command(collect.clone())).is_ok() {
+            collected = true;
+            break;
+        }
+    }
+    assert!(collected, "the crossed mother ripened");
+    // One seed per mother, taken at first ripeness: make it come up, since what is tested is the bookkeeping.
+    patch.inventory[0].viability = 1.0;
+    let sow = json!({"type":"plant","chunkId":hex,"data":{"speciesId":"native"}});
+    patch.submit(command(sow)).unwrap();
+    let seedling = patch.crosses[0]
+        .seedlings
+        .last()
+        .expect("the sown seed joined the notebook");
+    assert_eq!(patch.tags[&seedling.id].reason, "crossed");
+}
+
+#[test]
 fn plants_on_soil_outside_their_ph_range_are_limited_by_it() {
     let lime_lover = SpeciesDefinition {
         ph_range: Range { min: 7.0, max: 8.5 },

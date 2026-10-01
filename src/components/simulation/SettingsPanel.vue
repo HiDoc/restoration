@@ -9,6 +9,10 @@
           </span>
         </div>
         <label class="flex items-center justify-between gap-2">
+          <span>Point at the control the current goal needs</span>
+          <input type="checkbox" :checked="pointers" @change="$emit('update:pointers', ($event.target as HTMLInputElement).checked)" />
+        </label>
+        <label class="flex items-center justify-between gap-2">
           <span>Save every {{ autosaveDays }} days while playing</span>
           <input type="checkbox" :checked="autoSave" @change="$emit('update:autoSave', ($event.target as HTMLInputElement).checked)" />
         </label>
@@ -32,8 +36,8 @@
 import Modal from './Modal.vue'
 import { computed } from 'vue'
 
-const props = defineProps<{ show: boolean; autoSave: boolean; autosaveDays: number; tickMs: number; saving: boolean; loading: boolean; notice?: string }>()
-defineEmits<{ close: []; save: []; load: []; slower: []; faster: []; calm: []; 'update:autoSave': [value: boolean] }>()
+const props = defineProps<{ show: boolean; autoSave: boolean; autosaveDays: number; tickMs: number; saving: boolean; loading: boolean; notice?: string; pointers: boolean }>()
+defineEmits<{ close: []; save: []; load: []; slower: []; faster: []; calm: []; 'update:autoSave': [value: boolean]; 'update:pointers': [value: boolean] }>()
 
 const speedWords = computed(() => (props.tickMs >= 1000 ? `${props.tickMs / 1000} s` : `${(props.tickMs / 1000).toFixed(2).replace(/0$/, '')} s`))
 </script>

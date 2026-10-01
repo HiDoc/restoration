@@ -5,7 +5,7 @@
       <img :src="nv('divider')" alt="" class="mt-1 h-4 w-64 max-w-full" />
     </header>
 
-    <p class="mt-3 text-center">A worn-out meadow, a pouch of seed and a notebook. Watch what lives here, sow what might, and bring the land back.</p>
+    <p class="mt-3 text-center">A worn-out meadow, a pouch of seed and a notebook. Watch what lives here, sow what might, and bring the land back. The goal on the map says what to try next; a ring shows the control it needs.</p>
 
     <ol class="mt-4 grid gap-2 sm:grid-cols-3">
       <li v-for="card in CARDS" :key="card.title" class="nv-panel p-3">
@@ -16,8 +16,8 @@
     </ol>
 
     <footer class="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <button type="button" class="nv-link" @click="$emit('skip')">Just play, no hints</button>
-      <button type="button" class="nv-btn px-5 py-2 text-sm font-bold" @click="$emit('start-tutorial')">Begin, with hints</button>
+      <button type="button" class="nv-link" @click="$emit('skip')">Just play, no pointers</button>
+      <button type="button" class="nv-btn px-5 py-2 text-sm font-bold" @click="$emit('start-tutorial')">Begin, with pointers</button>
     </footer>
   </Modal>
 </template>

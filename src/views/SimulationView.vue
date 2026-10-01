@@ -131,6 +131,7 @@
                 type="button"
                 class="nv-btn flex flex-col items-center gap-0.5 px-0.5 py-1.5"
                 :title="action.hint"
+                :data-intervention="action.id"
                 :aria-pressed="interventionStore.selectedIntervention === action.id"
                 @click="toggleIntervention(action.id)"
               >
@@ -173,6 +174,7 @@
             <p class="nv-small">{{ follow.landing.value ? 'Where did it land? Pick the hex.' : 'Watch where it flies…' }} ({{ follow.hops.value }} of {{ HOPS }})</p>
             <button type="button" class="nv-link nv-small mt-1" @click="follow.cancel()">Stop following</button>
           </div>
+          <GoalPin v-else :goal="goalsStore.current" :value="goalsStore.current ? goalsStore.values[goalsStore.current.id] ?? 0 : 0" :told="toTell[0] ?? null" @next="tellNext" />
           <!-- On the map beside the hex; on a phone a sheet above the dock -->
           <HexCard
             v-if="hexCard"
@@ -237,18 +239,18 @@
             <p v-else class="nv-small mt-1 font-bold">Restored.</p>
             <div class="mt-2 flex items-center justify-between border-t border-[#8a6d1f]/30 pt-1.5">
               <h3 class="nv-heading">Goals</h3>
-              <button type="button" class="nv-link" @click="showAllGoals = !showAllGoals">{{ showAllGoals ? 'Less' : 'View All' }}</button>
+              <span class="nv-small nv-muted nv-nums">{{ goalsStore.doneCount }} done</span>
             </div>
-            <ul class="mt-1 grid gap-1">
-              <li v-if="scenarioGoals.length === 0" class="nv-small nv-muted">Every goal is done. The site is yours to tend.</li>
-              <li v-for="goal in scenarioGoals" :key="goal.goal.id" class="nv-row text-[0.8rem]">
-                <span class="flex min-w-0 items-center gap-1.5">
-                  <span class="nv-check" :aria-checked="goal.completed" role="checkbox" aria-readonly="true"></span>
-                  <span class="truncate">{{ goal.goal.title }}</span>
-                </span>
-                <span class="nv-nums flex-shrink-0">{{ formatGoalValue(goal) }}<span v-if="goal.completed" class="text-[#2a5238]"> ✓</span></span>
-              </li>
-            </ul>
+            <p v-if="!goalsStore.current" class="nv-small nv-muted mt-1">Every goal is done. The site is yours to tend.</p>
+            <template v-else>
+              <p class="nv-small mt-1"><span class="font-bold">Now:</span> {{ goalsStore.current.title }}</p>
+              <p v-if="goalsStore.later.length" class="nv-small nv-muted mt-1">Later (choose one to work on it now):</p>
+              <ul class="mt-0.5 grid gap-0.5">
+                <li v-for="goal in goalsStore.later.slice(0, 5)" :key="goal.id">
+                  <button type="button" class="nv-link nv-small text-left" @click="goalsStore.focus(goal.id)">{{ goal.title }}</button>
+                </li>
+              </ul>
+            </template>
           </section>
         </aside>
       </main>
@@ -312,7 +314,9 @@
       :saving="isSaving"
       :loading="isLoadingSnapshot"
       :notice="saveNotice"
+      :pointers="tutorialStore.enabled"
       @update:auto-save="value => (options.autoSave = value)"
+      @update:pointers="tutorialStore.setPointers"
       @save="saveSnapshot"
       @load="loadLatestSnapshot"
       @slower="decreaseSpeed"
@@ -336,8 +340,6 @@
       @skip="skipTutorial"
     />
 
-    <!-- Hints of the first hour, each once, beside what it is about -->
-    <HintCard :hint="tutorialStore.activeTooltip" @next="tutorialStore.completeCurrentStep()" @skip="tutorialStore.skipTutorial()" />
 
     <SiteSelector :show="showSites" @close="showSites = false" @travel="travel" />
 
@@ -347,8 +349,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onBeforeUnmount, reactive, ref, computed, watch, type Ref } from "vue";
-import { isRipe } from "@/game/traits";
+import { onMounted, onBeforeUnmount, reactive, ref, computed, watch, type Ref } from "vue";
 import {
   SimulationEngine,
   type SimulationConfig,
@@ -374,6 +375,7 @@ import Sparkline from "@/components/simulation/Sparkline.vue";
 import { useFollow, HOPS } from "@/composables/useFollow";
 import { HABITAT_LOOK, HABITAT_WORDS, SPRITE_ICON } from "@/components/simulation/habitatLook";
 import type { Photo } from "@/game/knowledge";
+import type { Goal } from "@/simulation/GoalsSystem";
 import { deathNote } from "@/game/journal";
 import type { CodexTab } from "@/game/codex";
 import FloatingControls from "@/components/simulation/FloatingControls.vue";
@@ -393,7 +395,8 @@ import { speciesInfo } from "@/game/speciesInfo";
 import type { Discovery } from "@/game/knowledge";
 import { announcements } from "@/game/announce";
 import WelcomeModal from "@/components/simulation/WelcomeModal.vue";
-import HintCard from "@/components/simulation/HintCard.vue";
+import GoalPin from "@/components/simulation/GoalPin.vue";
+import { usePointer } from "@/composables/usePointer";
 import SiteSelector from "@/components/simulation/SiteSelector.vue";
 
 // Stores and utilities
@@ -596,8 +599,8 @@ function initializeWorld(carriedPouch?: unknown[]) {
   if (profile.arrive(site.id)) interventionStore.addSeeds(site.starterSeeds);
 
   // Initialize goals system
-  goalsStore.reset();
-  goalsStore.initialize(engine.value, gameplay.difficulty, () => knowledgeStore.summary);
+  goalsStore.initialize(engine.value, site.id, () => knowledgeStore.summary);
+  toTell.value = [];
 
   // Initialize tutorial system
   tutorialStore.initializeTutorial();
@@ -617,16 +620,28 @@ function initializeWorld(carriedPouch?: unknown[]) {
  * than inside the engine loop, where reading statistics would pull a full-world snapshot on every tick.
  */
 function evaluateProgress(tick: number) {
-  const alreadyCompleted = new Set(goalsStore.completedGoals.map(goal => goal.goal.id));
-  const done = goalsStore.evaluateGoals(tick).filter(result => result.completed && !alreadyCompleted.has(result.goal.id)).map(result => result.goal.title);
-  if (done.length) rewardGoals(done);
+  const done = goalsStore.evaluate(tick);
+  if (done.length) rewardGoals(done.map(goal => goal.title));
+  // Lessons done for the first time are told, one at a time, on the pin.
+  toTell.value.push(...done.filter(goal => goal.lesson && !tutorialStore.learned.has(goal.id)));
   if (engine.value) reportSite(engine.value);
-  nudgeHints();
 }
+
+// ---- Goals that teach: the pin tells each new lesson learned, and a ring shows the control the goal needs ----
+const toTell = ref<Goal[]>([]);
+/** The player did something: note it and check the goals now, not at the next tick (time may be paused). */
+function noteAction(action: string) {
+  goalsStore.note(action);
+  if (engine.value) evaluateProgress(engine.value.getCurrentTick());
+}
+function tellNext() {
+  const told = toTell.value.shift();
+  if (told) tutorialStore.markLearned(told.id);
+}
+usePointer(computed(() => (tutorialStore.enabled && !toTell.value.length ? goalsStore.current?.lesson?.pointAt ?? null : null)));
 
 /** Completed goals each send seed of a plant the site lacks; goals done together make one line. */
 function rewardGoals(titles: string[]) {
-  goalDone = true;
   const sent = titles.map(giveSeeds).filter((id): id is string => !!id);
   const seeds = sent.length ? `: ${list(sent.map(id => `${REWARD_SEEDS} ${speciesInfo(id).name}`))} seeds arrive` : '';
   notify('icon-plants', `${list(titles)} done${seeds}.`);
@@ -826,7 +841,6 @@ function stepOnce() {
 function onSelectChunk(payload: { x: number; y: number }) {
   if (follow.pick(payload)) return;
   selected.value = payload;
-  nextTick(nudgeHints);
   const armed = interventionStore.selectedIntervention;
   // Planting waits for "Plant here" on the hex card, after the player has seen how the seed would fare.
   if (armed && armed !== 'plant') {
@@ -854,6 +868,7 @@ function applyIntervention(type: InterventionType, at: { x: number; y: number },
   });
   if (success || toastFailure) notify(success ? INTERVENTION_ICONS[type] ?? 'icon-leaf' : 'icon-observe', interventionStore.actionMessage);
   if (success) {
+    noteAction(type);
     updateStats();
     readJournal(engine.value);
   }
@@ -947,7 +962,6 @@ function crossFrom(data: Record<string, unknown>) {
 // Handler for tutorial
 function startTutorial() {
   tutorialStore.startTutorial();
-  nudgeHints();
 }
 
 function skipTutorial() {
@@ -971,7 +985,6 @@ async function saveSnapshot() {
       knowledge: knowledgeStore.exportState(),
       interventions: interventionStore.exportState(),
       goals: goalsStore.exportState(),
-      tutorial: tutorialStore.exportState(),
       gameplay: { ...gameplay },
       options: { ...options },
       extinctionGraceUntilTick,
@@ -1023,12 +1036,11 @@ function applySnapshot(snap: SimSnapshot) {
   if (legacy) {
     interventionStore.reset();
     interventionStore.initialize(engine.value);
-    goalsStore.reset();
-    goalsStore.initialize(engine.value, gameplay.difficulty, () => knowledgeStore.summary);
+    goalsStore.initialize(engine.value, profile.site.id, () => knowledgeStore.summary);
   } else {
     interventionStore.importState(state.interventions);
+    goalsStore.initialize(engine.value, profile.site.id, () => knowledgeStore.summary);
     goalsStore.importState(state.goals);
-    tutorialStore.importState(state.tutorial);
     Object.assign(gameplay, state.gameplay);
     applySavedOptions(state.options);
   }
@@ -1174,7 +1186,6 @@ function sowFrom(line: PouchOption) {
   notify('icon-plants', `Choose a hex to sow ${line.label.split(' ×')[0]}.`);
 }
 const showAllEvents = ref(false);
-const showAllGoals = ref(false);
 const eventsCard = ref<HTMLElement | null>(null);
 const scenarioCard = ref<HTMLElement | null>(null);
 
@@ -1377,18 +1388,6 @@ const recentEvents = computed(() => {
 
 const siteScene = computed(() => HABITAT_LOOK[profile.site.habitat].scene);
 
-const scenarioGoals = computed(() => {
-  const list = goalsStore.activeGoals;
-  return showAllGoals.value ? list : list.slice(0, 4);
-});
-
-function formatGoalValue(goal: { goal: { category: string; targetValue: number }; currentValue: number }): string {
-  const pct = goal.goal.category === 'ecosystem_health' || goal.goal.category === 'pollution';
-  const cur = pct ? `${Math.round(goal.currentValue * 100)}%` : `${Math.round(goal.currentValue)}`;
-  const tgt = pct ? `${Math.round(goal.goal.targetValue * 100)}%` : `${Math.round(goal.goal.targetValue)}`;
-  return `${cur} / ${tgt}`;
-}
-
 // What lives on the map now: kinds of plants and animals, and how many plants.
 const life = computed(() => {
   const plants = new Set<string>(), birds = new Set<string>(), pollinators = new Set<string>();
@@ -1435,22 +1434,6 @@ const trace = ref<Array<{ x: number; y: number }>>([]);
 const traceText = computed(() => (trace.value.length && selected.value && trace.value[0].x === selected.value.x && trace.value[0].y === selected.value.y ? traceWords(trace.value) : ''));
 watch(selected, () => { trace.value = []; });
 
-// ---- Hints of the first hour: offered when their moment first comes in play ----
-let goalDone = false;
-function nudgeHints() {
-  const hexes = [...(engine.value?.readChunks().values() ?? [])] as any[];
-  const any = (test: (plant: any) => boolean) => hexes.some(hex => { let found = false; hex.species.forEach((plant: any) => { found ||= test(plant); }); return found; });
-  tutorialStore.consider({
-    start: true,
-    hexOpened: !!selected.value,
-    seedsInPouch: Object.keys(interventionStore.seeds).length > 0,
-    pollinator: hexes.some(hex => Object.entries(hex.fauna ?? {}).some(([id, n]) => (n as number) >= 1 && speciesInfo(id).kind !== 'bird')),
-    ripe: any(plant => isRipe(plant)),
-    fungi: hexes.some(hex => hex.fruiting?.length),
-    goalDone,
-  });
-}
-
 // ---- Watching: photos, listening, the phenology calendar and following a pollinator ----
 const watchedHexes = () => [...(engine.value?.readChunks().values() ?? [])] as any[];
 const lastPhoto = ref<Photo | null>(null);
@@ -1473,6 +1456,7 @@ function listenHere() {
   if (!selected.value || !engine.value) return;
   const heard = listen(watchedHexes(), selected.value);
   const found = knowledgeStore.listenedTo(heard, engine.value.getCurrentTick());
+  noteAction('listen');
   notify('icon-observe', heard.length
     ? `You hear ${heard.map(id => animalLabel(id, knowledgeStore.knowledge)).filter((name, i, all) => all.indexOf(name) === i).join(', ')}.`
     : 'Only the wind. Nothing calls or hums nearby.');
@@ -1529,6 +1513,7 @@ function traceFromSelected() {
   const sim = engine.value;
   if (!sim || !selected.value) return;
   trace.value = traceWater(sim.readChunks().values(), `chunk_${selected.value.x}_${selected.value.y}`);
+  noteAction('trace');
 }
 
 // The overview's figures week by week (the latest 24), for its trend lines.

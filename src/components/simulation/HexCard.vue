@@ -10,7 +10,7 @@
     <p class="nv-small opacity-85">{{ story.phrase }}</p>
 
     <nav class="mt-2 flex gap-1" role="tablist" aria-label="What is here">
-      <button v-for="t in tabs" :key="t.id" type="button" role="tab" class="hex-card-tab" :aria-selected="tab === t.id" @click="tab = t.id">
+      <button v-for="t in tabs" :key="t.id" type="button" role="tab" :data-tab="t.id" class="hex-card-tab" :aria-selected="tab === t.id" @click="tab = t.id">
         {{ t.label }}<span v-if="t.count !== undefined" class="nv-nums ml-1 opacity-70">{{ t.count }}</span><span v-if="t.dot" class="hex-card-dot" aria-label="sampled"></span>
       </button>
     </nav>
@@ -23,7 +23,7 @@
           <span class="nv-small flex flex-shrink-0 items-center gap-1 opacity-85">
             <span v-if="plant.limit" class="font-bold text-[#f0b48a]">{{ plant.limit }}</span><template v-else>{{ ACTIVITY_WORDS[plant.activity] }}</template>
             <span class="nv-nums">· {{ plant.count }}</span>
-            <RowMenu :open="menu === plant.id" :label="plant.name" :items="plantItems(plant)" @toggle="toggle(plant.id)" @pick="pick" />
+            <RowMenu kind="plant" :open="menu === plant.id" :label="plant.name" :items="plantItems(plant)" @toggle="toggle(plant.id)" @pick="pick" />
           </span>
         </li>
       </ul>
@@ -34,7 +34,7 @@
           <span class="flex min-w-0 items-center gap-2"><img :src="nv(animal.group === 'bird' ? 'icon-birds' : 'icon-pollinators')" alt="" class="h-4 w-4 flex-shrink-0 object-contain" /><span class="truncate first-letter:uppercase">{{ animal.name }}</span></span>
           <span class="nv-small flex flex-shrink-0 items-center gap-1 opacity-85">
             <span class="nv-nums">{{ animal.count }}</span>
-            <RowMenu :open="menu === animal.id" :label="animal.name" :items="animalItems(animal)" @toggle="toggle(animal.id)" @pick="pick" />
+            <RowMenu kind="animal" :open="menu === animal.id" :label="animal.name" :items="animalItems(animal)" @toggle="toggle(animal.id)" @pick="pick" />
           </span>
         </li>
       </ul>
@@ -64,6 +64,7 @@
         :key="action.id"
         type="button"
         class="hex-card-action"
+        :data-action="action.id"
         :class="{ 'hex-card-action--main': action.main }"
         :title="action.hint"
         @click="$emit('act', action.id)"

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { HINTS, useTutorialStore } from '@/stores/tutorialStore'
+import { useTutorialStore } from '@/stores/tutorialStore'
 import { announcements } from '@/game/announce'
 
 const saved = () => JSON.parse(localStorage.getItem('ecosim-tutorial-state') ?? 'null')
@@ -26,39 +26,17 @@ describe('the first hour', () => {
     expect(again.showWelcomeModal).toBe(false)
   })
 
-  it('offers each hint once, when its moment comes, one at a time', () => {
-    store.consider({ start: true })
-    expect(store.activeTooltip).toBeNull() // not over the welcome
-    store.startTutorial()
-    store.consider({ start: true, seedsInPouch: true })
-    expect(store.activeTooltip?.id).toBe('open_hex')
-    store.consider({ start: true, seedsInPouch: true })
-    expect(store.activeTooltip?.id).toBe('open_hex') // one at a time
-    // Opening a hex is what it asked for: it goes by itself, and the next moment's hint follows.
-    store.consider({ start: true, seedsInPouch: true, hexOpened: true })
-    expect(store.activeTooltip?.id).toBe('hex_card')
-    store.completeCurrentStep()
-    store.consider({ start: true, hexOpened: true })
-    store.completeCurrentStep()
-    store.consider({ start: true, hexOpened: true })
-    expect(store.activeTooltip).toBeNull() // nothing new has happened
-    store.consider({ start: true, fungi: true })
-    expect(store.activeTooltip?.id).toBe('fungi')
-    expect(saved().shown).toEqual(['open_hex', 'hex_card'])
-  })
-
-  it('stops for good when the player asks for no more hints', () => {
-    store.startTutorial()
-    store.consider({ start: true })
+  it('tells each lesson once, for every site, and remembers the choice of no pointers', () => {
     store.skipTutorial()
-    expect(store.activeTooltip).toBeNull()
-    store.consider({ start: true, ripe: true })
-    expect(store.activeTooltip).toBeNull()
-    expect(saved().enabled).toBe(false)
-  })
-
-  it('points every hint at a control or the map, in plain words', () => {
-    for (const hint of HINTS) expect(hint.content.length).toBeLessThan(160)
+    store.markLearned('listen_1')
+    expect(saved()).toMatchObject({ enabled: false, learned: ['listen_1'] })
+    setActivePinia(createPinia())
+    const again = useTutorialStore()
+    again.initializeTutorial()
+    expect(again.enabled).toBe(false)
+    expect(again.learned.has('listen_1')).toBe(true)
+    again.setPointers(true)
+    expect(saved().enabled).toBe(true)
   })
 })
 

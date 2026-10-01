@@ -825,19 +825,36 @@ beaver, a keystone species released at the start, reshapes how water flows, and 
 built on the water it leaves.
 
 ### E1. Goals that teach
-- [ ] One current goal, pinned on the map (not buried in the side card): what to do, which control does it
+- [x] One current goal, pinned on the map (not buried in the side card): what to do, which control does it
       (with a pointer to it), and why it matters. The other goals fold into "Later" in the Goals card.
-- [ ] Goal chains rewritten as a lesson plan, each goal teaching one mechanic, in this order:
+- [x] Goal chains rewritten as a lesson plan, each goal teaching one mechanic, in this order:
       open a hex → listen → sample the soil → sow a plant that suits the site (read the preview) → tag it →
       see a pollinator visit → collect ripe seed → sow your own seed → trace the water → cross two plants →
       raise a crossed seedling → reach each stage. Later goals deepen each mechanic (5 samples, 10 interactions…).
-- [ ] Finishing a goal shows a short "What you learned" card: the ecology behind it, one or two sentences.
-- [ ] D3's hints fold into the goals: a goal's pointer does what a hint did, so `HINTS` and `HintCard` go.
+- [x] Finishing a goal shows a short "What you learned" card: the ecology behind it, one or two sentences.
+- [x] D3's hints fold into the goals: a goal's pointer does what a hint did, so `HINTS` and `HintCard` go.
       The welcome's "no hints" choice becomes "no pointers".
-- [ ] Goals per site where the lesson differs: the chalk pit's first goal is to sample the soil and read its pH.
-- [ ] Old saves: goal ids that no longer exist map to the new chain's first unfinished goal (as in D2).
-- [ ] Tests: each goal's check; the order is followable by the harness player; the harness's day-to-Stable
+- [x] Goals per site where the lesson differs: the chalk pit's first goal is to sample the soil and read its pH.
+- [x] Old saves: goal ids that no longer exist map to the new chain's first unfinished goal (as in D2).
+- [x] Tests: each goal's check; the order is followable by the harness player; the harness's day-to-Stable
       does not get worse.
+
+Done. `GoalsSystem.ts` holds the plan: nine lessons (listen, sample, sow, witness a visit, collect, sow your own
+seed, trace, cross, raise a crossed seedling), each with what to do, the controls to point at and what it
+teaches, then twelve deeper goals; `goalsFor('chalk')` begins with the sample. "Tag it" became the deeper goal
+"Following Lives" (every plant that comes up is tagged anyway); stages stay in the Restoration card. The store
+keeps done goals, the chosen focus and the actions the engine does not record (listen, trace, collect), and
+checks goals right after an action as well as each tick. `GoalPin` shows the goal on the map (bottom-left, at the
+top on a phone, taps pass through) and each lesson's "What you learned" once per player; `usePointer` rings
+the control. Hints and `HintCard` are gone; Settings can turn the pointer back on.
+
+Found on the way: a crossed seed that was collected and sown came up tagged "planted", so it never joined its
+cross's notebook and "New Blood" could only be met by seed that fell. Sown seed now goes through the same
+seedling bookkeeping (Rust, with a test). The harness player now crosses within a species when no congener
+flowers, as a player may.
+
+Harness (days to Stable): meadow 721, woodland 1176, wetland 1085, chalk 721, each at least as fast as D4;
+every goal done on every site, the first cross on day 28 and the first crossed seedling by day 140 to 168.
 
 ### E2. Water: beaver, watercourses, strandlines
 - [ ] Soil permeability per site (chalk drains, the hollow's clay holds) in the engine's drainage. Fixes the

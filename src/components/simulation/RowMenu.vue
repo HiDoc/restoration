@@ -4,6 +4,7 @@
       type="button"
       class="hex-card-icon"
       :aria-label="`Actions for ${label}`"
+      :data-row-menu="kind"
       :aria-expanded="open"
       aria-haspopup="menu"
       @click.stop="$emit('toggle')"
@@ -28,7 +29,7 @@ export interface RowMenuItem { id: 'tag' | 'photo' | 'follow'; target: string; i
 <script setup lang="ts">
 import LineIcon from './LineIcon.vue'
 
-defineProps<{ open: boolean; label: string; items: RowMenuItem[] }>()
+defineProps<{ open: boolean; label: string; items: RowMenuItem[]; kind?: 'plant' | 'animal' }>()
 defineEmits<{ toggle: []; pick: [item: RowMenuItem] }>()
 </script>
 

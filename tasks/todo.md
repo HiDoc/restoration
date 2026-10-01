@@ -855,6 +855,8 @@ flowers, as a player may.
 
 Harness (days to Stable): meadow 721, woodland 1176, wetland 1085, chalk 721, each at least as fast as D4;
 every goal done on every site, the first cross on day 28 and the first crossed seedling by day 140 to 168.
+Then, on request: the Guided Workflow panel gave way to `GoalsPanel` (current goal open, four later goals to pick
+from), so the left column holds the one list to follow; the Restoration card keeps the stages only.
 
 ### E2. Water: beaver, watercourses, strandlines
 - [ ] Soil permeability per site (chalk drains, the hollow's clay holds) in the engine's drainage. Fixes the

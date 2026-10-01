@@ -203,7 +203,7 @@
 }
 .nv-row:last-child { border-bottom: none; }
 
-/* Guided workflow steps */
+/* Steps of a list, the current one open (the Goals panel) */
 .nv-step {
   position: relative;
   display: flex;

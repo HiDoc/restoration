@@ -78,19 +78,14 @@
 
         <!-- Workflow, overlays, time, interventions -->
         <aside class="order-2 flex min-h-0 flex-col gap-2 md:order-none md:col-start-2 md:row-start-1 md:overflow-y-auto lg:col-start-auto lg:row-start-auto">
-          <section class="nv-ornate max-md:order-last">
-            <h2 class="nv-heading text-center text-lg">Guided Workflow</h2>
-            <ol class="mt-1.5 grid gap-1">
-              <li v-for="(step, i) in workflowSteps" :key="step.title" class="nv-step" :aria-current="activeStep === i ? 'step' : undefined">
-                <span class="nv-step-num">{{ i + 1 }}</span>
-                <img :src="nv(step.icon)" alt="" class="flex-shrink-0 object-contain" :class="activeStep === i ? 'h-7 w-7' : 'h-5 w-5'" />
-                <div>
-                  <p class="text-[0.95rem] font-bold leading-tight">{{ step.title }}<span v-if="step.done" class="ml-1" aria-label="done">✓</span></p>
-                  <p v-if="activeStep === i" class="nv-small nv-muted">{{ step.text }}</p>
-                </div>
-              </li>
-            </ol>
-          </section>
+          <GoalsPanel
+            class="max-md:order-last"
+            :current="goalsStore.current"
+            :later="goalsStore.later"
+            :value="goalsStore.current ? goalsStore.values[goalsStore.current.id] ?? 0 : 0"
+            :done-count="goalsStore.doneCount"
+            @focus="goalsStore.focus"
+          />
 
           <section class="nv-panel p-3">
             <h3 class="nv-subheading">Time</h3>
@@ -215,7 +210,7 @@
             </ul>
           </section>
 
-          <section ref="scenarioCard" class="goals-panel nv-panel flex-1 p-3">
+          <section ref="scenarioCard" class="nv-panel flex-1 p-3">
             <div class="flex items-center justify-between">
               <h2 class="nv-heading">Restoration site</h2>
               <button type="button" class="nv-link" @click="showSites = true">Sites</button>
@@ -237,20 +232,6 @@
             </ol>
             <p v-if="nextStageGoal" class="nv-small mt-1">Next: {{ nextStageGoal }}</p>
             <p v-else class="nv-small mt-1 font-bold">Restored.</p>
-            <div class="mt-2 flex items-center justify-between border-t border-[#8a6d1f]/30 pt-1.5">
-              <h3 class="nv-heading">Goals</h3>
-              <span class="nv-small nv-muted nv-nums">{{ goalsStore.doneCount }} done</span>
-            </div>
-            <p v-if="!goalsStore.current" class="nv-small nv-muted mt-1">Every goal is done. The site is yours to tend.</p>
-            <template v-else>
-              <p class="nv-small mt-1"><span class="font-bold">Now:</span> {{ goalsStore.current.title }}</p>
-              <p v-if="goalsStore.later.length" class="nv-small nv-muted mt-1">Later (choose one to work on it now):</p>
-              <ul class="mt-0.5 grid gap-0.5">
-                <li v-for="goal in goalsStore.later.slice(0, 5)" :key="goal.id">
-                  <button type="button" class="nv-link nv-small text-left" @click="goalsStore.focus(goal.id)">{{ goal.title }}</button>
-                </li>
-              </ul>
-            </template>
           </section>
         </aside>
       </main>
@@ -396,6 +377,7 @@ import type { Discovery } from "@/game/knowledge";
 import { announcements } from "@/game/announce";
 import WelcomeModal from "@/components/simulation/WelcomeModal.vue";
 import GoalPin from "@/components/simulation/GoalPin.vue";
+import GoalsPanel from "@/components/simulation/GoalsPanel.vue";
 import { usePointer } from "@/composables/usePointer";
 import SiteSelector from "@/components/simulation/SiteSelector.vue";
 
@@ -1318,23 +1300,6 @@ function inspectDigestLine(chunkId: string) {
   onSelectChunk({ x, y });
 }
 
-// The guided workflow: each step is done once the player has done it, and the first step not yet done leads.
-const workflowSteps = computed(() => {
-  void viewVersion.value;
-  const known = knowledgeStore.knowledge;
-  const sim = engine.value;
-  const tags = Object.values(sim?.getTags() ?? {});
-  const sampled = [...(sim?.readChunks().values() ?? [])].some((chunk: any) => chunk.sample);
-  return [
-    { title: 'Explore', text: 'Open a hex: listen, sample the soil, trace the water.', icon: 'icon-observe', done: sampled || Object.keys(known.heard).length > 0 },
-    { title: 'Discover', text: 'Follow, photograph and inspect to learn who lives with whom.', icon: 'icon-species', done: Object.keys(known.interactions).length > 0 },
-    { title: 'Plant', text: 'Sow seed from your pouch where it will thrive.', icon: 'icon-plants', done: tags.some(tag => tag.reason === 'planted') },
-    { title: 'Observe', text: 'Tag plants and note the seasons in your Journal.', icon: 'icon-journal', done: tags.some(tag => tag.reason === 'chosen') || !!known.phenology[profile.currentSite] },
-    { title: 'Hybridize', text: 'Cross plants in flower, and predict their seedlings.', icon: 'icon-modify', done: (sim?.getCrosses().length ?? 0) > 0 },
-    { title: 'Restore', text: 'Bring the site back to a stable, living whole.', icon: 'icon-restore', done: profile.siteProgress.stage === STAGES.length - 1 },
-  ];
-});
-const activeStep = computed(() => workflowSteps.value.findIndex(step => !step.done));
 
 
 const interventionActions = [

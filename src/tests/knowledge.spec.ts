@@ -59,6 +59,21 @@ describe('knowledge', () => {
 })
 
 describe('codex', () => {
+  it('keeps the beaver among the mammals, known once released, its trees learned as it fells them', () => {
+    const k = emptyKnowledge()
+    const beaver = entry(k, 'beaver')
+    expect(beaver.group).toBe('mammal')
+    expect(beaver.known).toBe(false)
+    expect(beaver.partners.map(p => p.id)).toEqual(expect.arrayContaining(['grey_willow', 'silver_birch', 'alder', 'hazel']))
+    expect(beaver.partners.every(p => p.takes === 'bark')).toBe(true)
+    sight(k, 'beaver', 10)
+    witness(k, 'beaver', 'grey_willow', 20)
+    const seen = entry(k, 'beaver')
+    expect(seen.known).toBe(true)
+    expect(seen.partners.find(p => p.id === 'grey_willow')?.known).toBe(true)
+    expect(codexTotals(k).mammal).toEqual({ known: 1, total: 1 })
+  })
+
   it('sets what was seen against the catalogue, leaving the rest as ?', () => {
     const k = emptyKnowledge()
     see(k, ['white_clover'], 0)

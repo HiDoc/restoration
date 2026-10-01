@@ -1,4 +1,4 @@
-import { describe, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { SimulationEngine } from '@/simulation/SimulationEngine'
 import { SpeciesRegistry } from '@/simulation/SpeciesRegistry'
@@ -30,7 +30,11 @@ const RUNNING_WATER = ['brook', 'valley', 'basin']
 const WEEK = 7
 const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
 
-function play(siteId: string) {
+/** Where the scripted player releases the beaver: by the most it eats (as a player reading the banks would), or
+ * at the lowest or highest hex water runs on from, to check that any choice leaves the site restorable. */
+type Lodge = 'food' | 'lowest' | 'highest'
+
+function play(siteId: string, lodgeAt: Lodge = 'food') {
   setActivePinia(createPinia())
   const site = siteById(siteId)!
   const engine = new SimulationEngine({
@@ -130,7 +134,8 @@ function play(siteId: string) {
       const food = (hex: any) => neighbours(hex.x, hex.y).concat([[hex.x, hex.y]])
         .map(([x, y]) => engine.readChunk(x, y)).filter(Boolean)
         .reduce((n, near: any) => { let k = 0; near.species.forEach((p: any) => { if (BEAVER_FOOD.has(p.speciesId)) k++ }); return n + k }, 0)
-      const lodge = hexes().filter(hex => hex.bed).sort((a, b) => food(b) - food(a))[0]
+      const rank = { food: (a: any, b: any) => food(b) - food(a), lowest: (a: any, b: any) => a.elevation - b.elevation, highest: (a: any, b: any) => b.elevation - a.elevation }
+      const lodge = hexes().filter(hex => hex.bed).sort(rank[lodgeAt])[0]
       if (lodge) act(lodge, 'beaver', {})
     }
     // Trace the water once from the highest hex, in the first month; search its strandline each season, taking
@@ -188,5 +193,14 @@ describe('ten-year playthroughs', () => {
   it.each(['meadow', 'woodland', 'wetland', 'chalk'])('%s', siteId => {
     const report = play(siteId)
     console.log(`PLAYTHROUGH ${JSON.stringify(report, null, 1)}`)
+  }, 600_000)
+})
+
+// Restoration as a puzzle: wherever the beaver settles, the site can still be restored.
+describe('a site stays restorable wherever its beaver goes', () => {
+  it.each([['meadow', 'lowest'], ['meadow', 'highest'], ['woodland', 'lowest'], ['woodland', 'highest'], ['wetland', 'lowest'], ['wetland', 'highest']] as const)('%s, beaver at the %s hex', (siteId, lodgeAt) => {
+    const report = play(siteId, lodgeAt)
+    console.log(`LODGE ${siteId} ${lodgeAt} ${JSON.stringify(report.stageDay)}`)
+    expect(report.stageDay.Stable).toBeDefined()
   }, 600_000)
 })

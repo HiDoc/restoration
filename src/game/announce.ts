@@ -14,7 +14,7 @@ const named = (names: string[]) =>
 
 const tabOf = (id: string): CodexTab => {
   const info = speciesInfo(id)
-  return info.kind === 'fungus' ? 'fungus' : !info.animal ? 'plant' : info.kind === 'bird' ? 'bird' : 'pollinator'
+  return info.kind === 'fungus' ? 'fungus' : !info.animal ? 'plant' : info.kind === 'bird' ? 'bird' : info.kind === 'mammal' ? 'mammal' : 'pollinator'
 }
 
 /** What was newly learned, one line per kind of discovery however many came at once. */

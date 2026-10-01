@@ -126,6 +126,7 @@ const TABS: Array<{ id: CodexTab; label: string }> = [
   { id: 'plant', label: 'Plants' },
   { id: 'pollinator', label: 'Pollinators' },
   { id: 'bird', label: 'Birds' },
+  { id: 'mammal', label: 'Mammals' },
   { id: 'fungus', label: 'Fungi' },
   { id: 'interaction', label: 'Interactions' },
   { id: 'mystery', label: 'Mysteries' },
@@ -138,8 +139,9 @@ const TAKES = {
   mycorrhiza: 'partners the roots of',
   parasitism: 'rots the roots of',
   decomposition: 'decays the dead wood of',
+  bark: 'strips the bark of',
 } as const
-const LINK_COLOURS = { nectar: '#b08d2a', fruit: '#a8492f', seed: '#6f5e46', insects: '#4d7f3a', mycorrhiza: '#7a5a8c', parasitism: '#8c3a3a', decomposition: '#5a5a5a' } as const
+const LINK_COLOURS = { nectar: '#b08d2a', fruit: '#a8492f', seed: '#6f5e46', insects: '#4d7f3a', mycorrhiza: '#7a5a8c', parasitism: '#8c3a3a', decomposition: '#5a5a5a', bark: '#7a4b2a' } as const
 
 const store = useKnowledgeStore()
 // Mysteries the player has come across, open ones first.

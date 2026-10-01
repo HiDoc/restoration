@@ -914,7 +914,7 @@ function onHexAction(action: HexAction) {
   else if (action === 'listen') listenHere();
   else if (action === 'trace') traceHere();
   else if (action === 'strandline') searchStrandline();
-  else if (action === 'beaver') applyToSelected('beaver');
+  else if (action === 'beaver' && applyToSelected('beaver') && engine.value) announce(knowledgeStore.sighted('beaver', engine.value.getCurrentTick(), tooltipChunk.value?.id));
   else noteHere();
 }
 
@@ -1106,6 +1106,7 @@ function readJournal(sim: SimulationEngine) {
         ? `In ${from}, ${species.map(id => speciesInfo(id).name).join(', ')} came up.`
         : `Nothing came up in ${from}.`);
     } else if (event.type === EventType.BEAVER_FELLED) {
+      announce(knowledgeStore.witnessed('beaver', event.data.speciesId, event.tick, event.chunkId));
       pushEvent(`The beaver felled a ${name}${where(event.chunkId)}${event.data?.coppiced ? '; it will grow back from the stump' : ''}`, event.tick);
     } else if (event.type === EventType.BEAVER_LEFT) {
       notify('icon-observe', 'The beaver has left: nothing it eats grows near its lodge any more. Untended, its dam will fail within a year.');

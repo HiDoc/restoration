@@ -877,8 +877,8 @@ from), so the left column holds the one list to follow; the Restoration card kee
       The hex card offers Beaver once a site, the lodge or dam has a map badge, Recent Events tell the
       fellings, and a "Keystone" lesson follows "Where the Water Goes" (not on chalk). Harness (releases
       by the most beaver food): Stable meadow 721, woodland 1085, wetland 1085, chalk 812; every goal done.
-- [ ] Codex entry for the beaver and its links (eats willow, birch, alder, hazel; dams water). Not yet: the
-      Codex is built from the catalogue, which has no mammals.
+- [x] Codex entry for the beaver and its links. Done: a Mammals group; its partners are the willows, birches,
+      alders and hazels it strips bark from (the engine's genera), seen on release and learned as it fells them.
 - [x] Traces persist as watercourses drawn on the map, flowing or dry with the season.
 - [x] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
       upstream, now and then a species from beyond the site.
@@ -908,10 +908,14 @@ from), so the left column holds the one list to follow; the Restoration card kee
       (its foot runs in winter: a winterbourne). `site_water.spec.ts` checks the order (chalk driest, hollow
       wettest) and dry upper ground on chalk. Harness: Stable meadow 546 (was 721), woodland 1176, wetland
       1085, chalk 721; meadow drought deaths 285 (was 420); every goal done.
-- [ ] Restoration as a puzzle: each site's water layout (where the beaver goes, where water pools) decides what
+- [x] Restoration as a puzzle: each site's water layout (where the beaver goes, where water pools) decides what
       can grow where; the harness checks every site stays winnable whichever start hex the beaver gets.
-- [ ] Goals and a mystery for water (E1's chain gains "trace the water", "release the beaver", "collect a
-      strandline"); Codex entries for the beaver and its links.
+      Done: the harness also plays each water site with the beaver at the lowest and the highest hex water runs
+      on from; all reach Stable, and the choice matters (woodland 721 or 1085, hollow 721 or 1085).
+- [x] Goals for water: "Where the Water Goes", "Keystone" and "Strandline" lessons (E1's plan).
+- [ ] A water mystery: left out. Every candidate either needed mechanics the game lacks (marsh plants arriving
+      unsown from upstream) or could never be solved (seed spread always puts some plants in the wrong ground).
+      The water lessons teach it instead.
 
 ### E3. File splits (no file over 500 lines)
 - [ ] `SimulationView.vue` (1720): masthead, left column, right column, dialogs and the progress/reward logic

@@ -60,6 +60,9 @@ export const useKnowledgeStore = defineStore('knowledge', () => {
     if (photo.plant) return witness(knowledge.value, photo.subject, photo.plant, photo.tick, chunkId)
     return sight(knowledge.value, photo.subject, photo.tick, chunkId)
   }
+  /** The beaver, seen when released; each tree it fells, a link witnessed. */
+  const sighted = (animal: string, tick: number, chunkId?: string) => sight(knowledge.value, animal, tick, chunkId)
+  const witnessed = (animal: string, plant: string, tick: number, chunkId?: string) => witness(knowledge.value, animal, plant, tick, chunkId)
   const inspectedFungi = (bodies: Array<{ fungus: string; hosts: string[] }>, season: Season, tick: number, chunkId: string) =>
     inspectFungi(knowledge.value, bodies, season, tick, chunkId)
   const noted = (site: string, species: string, year: number, phase: Phase, day: number) => notePhase(knowledge.value, site, species, year, phase, day)
@@ -89,5 +92,5 @@ export const useKnowledgeStore = defineStore('knowledge', () => {
     lastTick.value = state?.lastTick ?? -1
   }
 
-  return { knowledge, summary, totals, observe, investigate, listenedTo, followed, keptUpWith, photographed, inspectedFungi, noted, rename, followWorld, reset, exportState, importState }
+  return { knowledge, summary, totals, observe, investigate, listenedTo, followed, keptUpWith, photographed, sighted, witnessed, inspectedFungi, noted, rename, followWorld, reset, exportState, importState }
 })

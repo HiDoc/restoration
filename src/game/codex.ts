@@ -5,12 +5,14 @@ import { SpeciesRegistry, type Season, type SpeciesDefinition } from '@/simulati
 import { pairKey, type Knowledge } from './knowledge'
 import { MYSTERIES } from './mysteries'
 
-export type CodexGroup = 'plant' | 'pollinator' | 'bird' | 'fungus'
+export type CodexGroup = 'plant' | 'pollinator' | 'bird' | 'mammal' | 'fungus'
 export type CodexTab = CodexGroup | 'interaction' | 'mystery'
 
 /** One fact about a species: the parts the player has seen, and how many are still `?`. */
 export interface CodexFact { label: string; known: string[]; missing: number }
-export interface CodexPartner { id: string; name: string; takes: FaunaLink['takes'] | FungalLink; known: boolean }
+/** What links an animal or fungus to a plant. */
+export type Takes = FaunaLink['takes'] | FungalLink | 'bark'
+export interface CodexPartner { id: string; name: string; takes: Takes; known: boolean }
 
 export interface CodexEntry {
   id: string
@@ -32,15 +34,19 @@ const PLANTS = catalogue.plants as SpeciesDefinition[]
 const ANIMALS = [
   ...catalogue.pollinators.map(p => ({ id: p.id, name: p.common_name ?? p.name, scientificName: p.name, group: 'pollinator' as const })),
   ...catalogue.birds.map(b => ({ id: b.id, name: b.common_name ?? b.name, scientificName: b.name, group: 'bird' as const })),
+  { id: 'beaver', name: 'Eurasian Beaver', scientificName: 'Castor fiber', group: 'mammal' as const },
 ]
+/** What the beaver strips bark from: the engine's beaver eats these genera (beaver.rs, FOOD). */
+const BEAVER_FOOD = new Set(['Salix', 'Betula', 'Populus', 'Alnus', 'Corylus'])
 const FUNGI = catalogue.fungi.map(f => ({ id: f.id, name: f.common_name, scientificName: f.name, group: 'fungus' as const }))
 const FUNGAL_LINK: Record<string, FungalLink> = { mycorrhizal: 'mycorrhiza', parasite: 'parasitism', saprotroph: 'decomposition' }
 const FRUITING = new Map(buildFungusDefinitions(catalogue as any).map(def => [def.id, def]))
 // Every interaction the game can show: the links animals feed by in the engine, and fungi with their hosts.
 // A fungus stands in the `animal` place of its links.
-const LINKS: Array<{ animal: string; plant: string; takes: FaunaLink['takes'] | FungalLink }> = [
+const LINKS: Array<{ animal: string; plant: string; takes: Takes }> = [
   ...buildFaunaDefinitions(catalogue).flatMap(def => def.forage.map(link => ({ animal: def.id, plant: link.plant, takes: link.takes }))),
   ...[...FRUITING.values()].flatMap(def => def.hosts.map(plant => ({ animal: def.id, plant, takes: FUNGAL_LINK[def.lifestyle] }))),
+  ...PLANTS.filter(plant => BEAVER_FOOD.has(plant.genus ?? '')).map(plant => ({ animal: 'beaver', plant: plant.id, takes: 'bark' as const })),
 ]
 /** What each pair (`animal|plant`, or fungus in the animal's place) consists of. */
 export const TAKES_OF = new Map(LINKS.map(link => [pairKey(link.animal, link.plant), link.takes]))
@@ -106,6 +112,7 @@ export function codexTotals(knowledge: Knowledge): Record<CodexTab, Tally> {
     plant: tally('plant'),
     pollinator: tally('pollinator'),
     bird: tally('bird'),
+    mammal: tally('mammal'),
     fungus: tally('fungus'),
     interaction: { known: LINKS.filter(link => pairKey(link.animal, link.plant) in knowledge.interactions).length, total: LINKS.length },
     mystery: { known: MYSTERIES.filter(m => knowledge.mysteries[m.id]?.solved !== undefined).length, total: MYSTERIES.length },

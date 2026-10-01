@@ -835,6 +835,54 @@ fn hex(world: &World, x: i32, y: i32) -> &Biome {
 }
 
 #[test]
+fn floating_seed_rides_the_water_down_to_where_it_stops() {
+    let plant = |seed_dispersal: &str| SpeciesDefinition {
+        seed_dispersal: seed_dispersal.into(),
+        moisture_range: Range { min: 0.2, max: 1.0 },
+        flood_tolerance: 1.0,
+        ..SpeciesDefinition::default()
+    };
+    let drift = |dispersal: &str| {
+        let mut slope = world_with(6, plant(dispersal));
+        let bottom = slope
+            .components
+            .habitats
+            .values()
+            .map(|h| h.y)
+            .max()
+            .unwrap();
+        // The land falls from the top row to the bottom one, wet from the start.
+        shape(&mut slope, |_, y| 1.0 - y as f64 / bottom as f64);
+        for biome in slope.components.biomes.values_mut() {
+            biome.moisture = 0.8;
+        }
+        slope.step(360).unwrap();
+        let rows: Vec<i32> = slope
+            .components
+            .habitats
+            .values()
+            .flat_map(|h| {
+                h.seeds
+                    .iter()
+                    .filter(|s| s.extra.contains_key("drift"))
+                    .map(|_| h.y)
+            })
+            .collect();
+        (rows, bottom)
+    };
+    let (floated, bottom) = drift("water");
+    assert!(!floated.is_empty(), "water-dispersed seed was carried");
+    assert!(
+        floated.iter().all(|&y| y == bottom),
+        "it lodged at the foot: {floated:?}"
+    );
+    assert!(
+        drift("wind").0.is_empty(),
+        "wind-dispersed seed does not float"
+    );
+}
+
+#[test]
 fn water_runs_into_a_hollow_and_pools_on_its_floor() {
     // A level twin with the same seed has the same weather, so the difference is the lie of the land.
     let mut level = World::new(
@@ -1561,7 +1609,7 @@ fn a_sample_reads_the_hex_and_its_tray_shows_the_buried_seed() {
 }
 
 #[test]
-fn water_is_projected_flowing_downhill() {
+fn water_runs_downhill_while_the_ground_is_wet() {
     let mut slope = World::new(
         Config {
             master_seed: 8,
@@ -1575,17 +1623,27 @@ fn water_is_projected_flowing_downhill() {
     )
     .unwrap();
     shape(&mut slope, |x, _| 1.0 - x as f64 * 0.5);
+    let downhill = |w: &World| {
+        let chunks = w.snapshot()["chunks"].clone();
+        (0..3)
+            .map(|x| chunks[x]["downhill"].clone())
+            .collect::<Vec<_>>()
+    };
     for biome in slope.components.biomes.values_mut() {
-        biome.moisture = 0.5;
+        biome.moisture = 0.9;
     }
-    slope.step(1).unwrap();
-    let chunks = slope.snapshot()["chunks"].clone();
-    let outflow = |x: usize| chunks[x]["outflow"].clone();
-    assert!(outflow(0)["chunk_1_0"].as_f64().unwrap() > 0.0);
-    assert!(outflow(1)["chunk_2_0"].as_f64().unwrap() > 0.0);
-    assert!(
-        outflow(2).as_object().unwrap().is_empty(),
-        "the foot of the slope"
+    assert_eq!(
+        downhill(&slope),
+        [json!("chunk_1_0"), json!("chunk_2_0"), Value::Null],
+        "wet ground sheds water down to the foot"
+    );
+    for biome in slope.components.biomes.values_mut() {
+        biome.moisture = 0.3;
+    }
+    assert_eq!(
+        downhill(&slope),
+        vec![Value::Null, Value::Null, Value::Null],
+        "dry ground soaks it up"
     );
 }
 

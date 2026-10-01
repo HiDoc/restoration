@@ -10,6 +10,10 @@ const RUNOFF: f64 = 0.8;
 const PERCOLATION: f64 = 0.08;
 /// Moisture porous ground drains down to: what its soil holds against gravity.
 const DRAINED: f64 = 0.3;
+/// Share of a flow that still moves when it would climb to higher ground: soil water rises only by capillarity.
+const CAPILLARY: f64 = 0.1;
+/// Share of a water-dispersed plant's seed that running water takes.
+const FLOAT_SHARE: f64 = 0.5;
 /// Open water loses more to the air than soil does.
 const OPEN_WATER_EVAPORATION: f64 = 1.6;
 /// Stress per pH unit outside a species' range: a whole unit off is about as hard as moderate drought.
@@ -127,6 +131,22 @@ impl World {
 
     pub(crate) fn hydrology_system(&mut self) {
         let days = self.days();
+        // Where each wet hex sheds its surplus: water runs down the lie of the land.
+        let coordinates = self.coordinates();
+        let routes: BTreeMap<Entity, Entity> = self
+            .components
+            .habitats
+            .keys()
+            .filter_map(|e| self.downhill(*e, &coordinates).map(|to| (*e, to)))
+            .collect();
+        let holding: BTreeSet<Entity> = self
+            .components
+            .habitats
+            .keys()
+            .filter(|e| self.holds_water(**e, &coordinates))
+            .copied()
+            .collect();
+        let mut arriving = BTreeMap::<Entity, f64>::new();
         for (id, biome) in &mut self.components.biomes {
             let climate = &self.components.climates[id];
             let habitat = &mut self.components.habitats.get_mut(id).unwrap();
@@ -148,17 +168,35 @@ impl World {
                     } else {
                         1.0
                     };
-            // Deep drainage: a hollow sits on its own water table and loses little.
+            // Soil water above what the ground holds seeps away, the more the higher the hex.
             let drainage = (biome.moisture - 0.6).max(0.0) * 0.05 * habitat.elevation;
-            // Surface runoff: level or sloping ground sheds a downpour within days; only a hollow holds it.
+            // Surface runoff: level or sloping ground sheds a downpour within days.
             let runoff = biome.standing_water * RUNOFF * habitat.elevation;
             // Porous rock such as chalk lets rain sink away, down to what the thin soil holds.
             let percolation = ((biome.moisture + biome.standing_water - DRAINED).max(0.0))
                 * PERCOLATION
                 * biome.permeability;
+            // Runoff runs on down the course; where it ends it pools if the land holds it there, or flows off
+            // level ground. Seepage sinks to depth.
+            let shed = drainage
+                + match routes.get(id) {
+                    Some(to) => {
+                        *arriving.entry(*to).or_default() += runoff * days;
+                        runoff
+                    }
+                    None if holding.contains(id) => 0.0,
+                    None => runoff,
+                };
             let water = biome.moisture + biome.standing_water + input
-                - (evaporation + drainage + runoff + percolation) * days;
+                - (evaporation + shed + percolation) * days;
             biome.set_water(water);
+        }
+        for (id, water) in arriving {
+            let biome = self.components.biomes.get_mut(&id).unwrap();
+            biome.set_water(biome.moisture + biome.standing_water + water);
+        }
+        for (id, habitat) in &mut self.components.habitats {
+            let biome = &self.components.biomes[id];
             habitat
                 .extra
                 .insert("waterTable".into(), json!(0.15 + biome.moisture * 0.65));
@@ -433,6 +471,7 @@ impl World {
                     (organism.species_id.clone(), organism.id.clone()),
                     def.seed_maturity_ticks,
                     def.dispersal_range,
+                    def.seed_dispersal == "water",
                     organism.extra.clone(),
                     reproduction.pollen.clone(),
                 ));
@@ -447,15 +486,22 @@ impl World {
         for (chunk, species, event) in announcements {
             self.emit(event, chunk, json!({ "speciesId": species }));
         }
-        for (chunk, x, y, (mother, mother_id), maturity, dispersal, extra, pollen) in offspring {
+        for (chunk, x, y, (mother, mother_id), maturity, dispersal, floats, extra, pollen) in
+            offspring
+        {
             let mut target = chunk;
+            // Floating seed rides the current to where the water stops, and lodges there: a strandline.
+            let drifted = floats && self.rng.sample() < FLOAT_SHARE && {
+                target = *self.course(chunk).last().unwrap();
+                target != chunk
+            };
             // Fruit-eating birds carry seed out of the patch.
             let carried = dispersers
                 .get(&(chunk, mother.clone()))
                 .copied()
                 .unwrap_or(0.0)
                 .min(1.0);
-            if dispersal >= 1.0 && self.rng.sample() < 0.25 + 0.5 * carried {
+            if !drifted && dispersal >= 1.0 && self.rng.sample() < 0.25 + 0.5 * carried {
                 let offset = [(1, 0), (-1, 0), (0, 1), (0, -1)][(self.rng.sample() * 4.0) as usize];
                 let h = &self.components.habitats[&chunk];
                 target = coordinates
@@ -468,7 +514,10 @@ impl World {
             }
             let (species, genetics) = self.seed_of(&mother, &mother_id, &extra, pollen.as_ref());
             self.count_seed(&mother_id);
-            let seed_extra = BTreeMap::from([("genetics".to_owned(), genetics)]);
+            let mut seed_extra = BTreeMap::from([("genetics".to_owned(), genetics)]);
+            if drifted {
+                seed_extra.insert("drift".to_owned(), json!(true));
+            }
             self.components
                 .habitats
                 .get_mut(&target)
@@ -631,7 +680,6 @@ impl World {
             .map(|(id, h)| ((h.x, h.y), *id))
             .collect();
         let mut deltas = BTreeMap::<Entity, (f64, f64)>::new();
-        self.flows.clear();
         // Accumulate flux from the previous state, then commit simultaneously.
         for (entity, h) in &self.components.habitats {
             for offset in [(1, 0), (0, 1)] {
@@ -641,15 +689,12 @@ impl World {
                     let (ea, eb) = (h.elevation, self.components.habitats[neighbor].elevation);
                     let water = |biome: &Biome| biome.moisture + biome.standing_water;
                     let head = |biome: &Biome, elevation: f64| water(biome) + elevation * RELIEF;
-                    let moisture = ((head(a, ea) - head(b, eb)) * 0.025 * days)
+                    let flow = (head(a, ea) - head(b, eb)) * 0.025 * days;
+                    // Water runs downhill freely; a wetter foot pushes only a little back up the slope.
+                    let climbs = (flow > 0.0 && eb > ea) || (flow < 0.0 && ea > eb);
+                    let moisture = (flow * if climbs { CAPILLARY } else { 1.0 })
                         .clamp(-water(b) * 0.5, water(a) * 0.5);
                     let pollution = (a.pollution - b.pollution) * 0.01 * days;
-                    let (from, to) = if moisture >= 0.0 {
-                        (*entity, *neighbor)
-                    } else {
-                        (*neighbor, *entity)
-                    };
-                    self.flows.insert((from, to), moisture.abs() / days);
                     let d = deltas.entry(*entity).or_default();
                     d.0 -= moisture;
                     d.1 -= pollution;

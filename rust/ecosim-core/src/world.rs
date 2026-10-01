@@ -75,9 +75,6 @@ pub struct World {
     /// The latest soil and water sample of each hex, by hex id.
     #[serde(default)]
     pub samples: BTreeMap<String, Sample>,
-    /// Water that moved between neighbouring hexes last tick, per day: (from, to) → amount. Recomputed each tick.
-    #[serde(skip)]
-    pub flows: BTreeMap<(Entity, Entity), f64>,
     /// Each species' trait spread when first recorded here.
     #[serde(default)]
     pub baselines: BTreeMap<String, Baseline>,
@@ -119,7 +116,6 @@ impl World {
             next_tag: 0,
             crosses: vec![],
             samples: BTreeMap::new(),
-            flows: BTreeMap::new(),
             baselines: BTreeMap::new(),
             weather: vec![],
             events: vec![],
@@ -336,9 +332,9 @@ impl World {
                 );
                 self.despawn(id);
             }
-            // Flow and samples are the engine's own, projected for reading; copies must not settle into the hex.
+            // Courses and samples are the engine's own, projected for reading; copies must not settle into the hex.
             let mut extra = chunk.extra;
-            extra.remove("outflow");
+            extra.remove("downhill");
             extra.remove("sample");
             extra.remove("fungi");
             extra.remove("fruiting");

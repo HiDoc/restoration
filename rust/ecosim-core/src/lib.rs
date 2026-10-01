@@ -10,6 +10,7 @@ mod projection;
 mod rare_events;
 mod systems;
 mod tags;
+mod water;
 pub mod world;
 
 use model::*;

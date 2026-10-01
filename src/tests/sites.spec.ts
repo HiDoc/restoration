@@ -65,7 +65,12 @@ describe('restoration sites', () => {
     expect(height(0, 0)).toBeCloseTo(1)
     expect([height(2, 2), height(3, 3)]).toEqual([0, 0])
     expect(height(1, 2)).toBeGreaterThan(0)
-    expect(elevationOf(siteById('meadow')!)).toBeUndefined()
+    // The meadow's vale falls east to its brook, and the brook falls south to the corner where it pools.
+    const vale = elevationOf(siteById('meadow')!)!
+    expect(vale(0, 2)).toBeGreaterThan(vale(5, 2))
+    expect(vale(5, 0)).toBeGreaterThan(vale(5, 5))
+    const all = [0, 1, 2, 3, 4, 5].flatMap(x => [0, 1, 2, 3, 4, 5].map(y => vale(x, y)))
+    expect(Math.min(...all)).toBe(vale(5, 5))
 
     const engine = new SimulationEngine({ worldWidth: 5, worldHeight: 5, chunkSize: 32, tickRate: 10, masterSeed: 3, maxActiveChunks: 25 })
     engine.applyScenarioConditions({ biomeStates: { moisture: 0.85 }, elevation: (x, y) => Math.hypot(x - 2, y - 2) / Math.hypot(2, 2) })

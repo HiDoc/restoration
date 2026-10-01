@@ -14,14 +14,6 @@ impl World {
             .collect()
     }
 
-    fn coordinates(&self) -> BTreeMap<(i32, i32), Entity> {
-        self.components
-            .habitats
-            .iter()
-            .map(|(id, h)| ((h.x, h.y), *id))
-            .collect()
-    }
-
     /// Habitat an animal with this foraging range can reach from beyond the map: habitat within range of the
     /// border, and habitat within range of that, and so on. Bare ground wider than the range is a barrier.
     pub(crate) fn reachable_from_border(

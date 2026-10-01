@@ -33,6 +33,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -111,6 +112,7 @@
       "canopyLayer": "canopy",
       "rootDepth": "medium",
       "dispersalRange": 10,
+      "seedDispersal": "water",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -192,6 +194,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -264,6 +267,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "climax",
       "traits": [
@@ -343,6 +347,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -426,6 +431,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "mid",
       "traits": [
@@ -496,6 +502,7 @@
       "canopyLayer": "canopy",
       "rootDepth": "medium",
       "dispersalRange": 8,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -572,6 +579,7 @@
       "canopyLayer": "canopy",
       "rootDepth": "medium",
       "dispersalRange": 8,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -648,6 +656,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -726,6 +735,7 @@
       "canopyLayer": "understory",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "mid",
       "traits": [
@@ -803,6 +813,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 10,
+      "seedDispersal": "water",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -874,6 +885,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -951,6 +963,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 2,
+      "seedDispersal": "ballistic",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -1022,6 +1035,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1094,6 +1108,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -1165,6 +1180,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [],
@@ -1230,6 +1246,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1304,6 +1321,7 @@
       "canopyLayer": "understory",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -1381,6 +1399,7 @@
       "canopyLayer": "emergent",
       "rootDepth": "deep",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "late",
       "traits": [
@@ -1453,6 +1472,7 @@
       "canopyLayer": "herb",
       "rootDepth": "extensive",
       "dispersalRange": 2,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "pioneer",
       "traits": [
@@ -1531,6 +1551,7 @@
       "canopyLayer": "understory",
       "rootDepth": "shallow",
       "dispersalRange": 10,
+      "seedDispersal": "water",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1602,6 +1623,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1674,6 +1696,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1751,6 +1774,7 @@
       "canopyLayer": "herb",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1829,6 +1853,7 @@
       "canopyLayer": "herb",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -1912,6 +1937,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "mid",
       "traits": [],
@@ -1977,6 +2003,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -2056,6 +2083,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -2128,6 +2156,7 @@
       "canopyLayer": "understory",
       "rootDepth": "shallow",
       "dispersalRange": 10,
+      "seedDispersal": "water",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -2201,6 +2230,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "mid",
       "traits": [
@@ -2279,6 +2309,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -2351,6 +2382,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "climax",
       "traits": [
@@ -2424,6 +2456,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -2497,6 +2530,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -2568,6 +2602,7 @@
       "canopyLayer": "herb",
       "rootDepth": "extensive",
       "dispersalRange": 2,
+      "seedDispersal": "ballistic",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -2651,6 +2686,7 @@
       "canopyLayer": "understory",
       "rootDepth": "shallow",
       "dispersalRange": 10,
+      "seedDispersal": "water",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -2722,6 +2758,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "self",
       "succession": "pioneer",
       "traits": [
@@ -2793,6 +2830,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -2870,6 +2908,7 @@
       "canopyLayer": "emergent",
       "rootDepth": "deep",
       "dispersalRange": 8,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "climax",
       "traits": [
@@ -2948,6 +2987,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -3026,6 +3066,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -3097,6 +3138,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "mid",
       "traits": [
@@ -3173,6 +3215,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "early",
       "traits": [
@@ -3241,6 +3284,7 @@
       "canopyLayer": "emergent",
       "rootDepth": "deep",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "mid",
       "traits": [
@@ -3313,6 +3357,7 @@
       "canopyLayer": "emergent",
       "rootDepth": "deep",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "mid",
       "traits": [
@@ -3384,6 +3429,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -3456,6 +3502,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -3528,6 +3575,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -3606,6 +3654,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "pioneer",
       "traits": [
@@ -3678,6 +3727,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -3755,6 +3805,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -3831,6 +3882,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "extensive",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -3908,6 +3960,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -3980,6 +4033,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -4052,6 +4106,7 @@
       "canopyLayer": "shrub",
       "rootDepth": "shallow",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -4125,6 +4180,7 @@
       "canopyLayer": "canopy",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "wind",
       "succession": "climax",
       "traits": [
@@ -4204,6 +4260,7 @@
       "canopyLayer": "herb",
       "rootDepth": "extensive",
       "dispersalRange": 1,
+      "seedDispersal": "gravity",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -4282,6 +4339,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "pioneer",
       "traits": [
@@ -4355,6 +4413,7 @@
       "canopyLayer": "understory",
       "rootDepth": "shallow",
       "dispersalRange": 4,
+      "seedDispersal": "wind",
       "pollination": "wind",
       "succession": "pioneer",
       "traits": [
@@ -4432,6 +4491,7 @@
       "canopyLayer": "understory",
       "rootDepth": "medium",
       "dispersalRange": 6,
+      "seedDispersal": "animal",
       "pollination": "insect",
       "succession": "early",
       "traits": [
@@ -4509,6 +4569,7 @@
       "canopyLayer": "herb",
       "rootDepth": "shallow",
       "dispersalRange": 2,
+      "seedDispersal": "ballistic",
       "pollination": "insect",
       "succession": "mid",
       "traits": [

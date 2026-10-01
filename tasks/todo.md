@@ -879,8 +879,19 @@ from), so the left column holds the one list to follow; the Restoration card kee
 - [ ] Traces persist as watercourses drawn on the map, flowing or dry with the season.
 - [ ] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
       upstream, now and then a species from beyond the site.
-- [ ] Water carries seed: water-dispersed plants (marsh marigold, yellow flag, alder, meadowsweet, loosestrife)
+- [x] Water carries seed: water-dispersed plants (marsh marigold, yellow flag, alder, meadowsweet, loosestrife)
       spread downstream along courses. Rust.
+      Done, with water re-planned on the way (agreed: brook valleys). Courses follow the land, not seepage: from
+      a hex wet enough to shed water (soil and standing ≥ 0.55) to its lowest hex neighbour (`water.rs`, the
+      map's own hex grid), until nothing lies lower; the projection's `downhill` replaces `outflow`, and the
+      trace reads it. Half a water-dispersed plant's seed rides the course and lodges at its end, marked
+      `drift` (for the strandline). Fixed: seepage climbed slopes when the foot was wetter (now 10%, as
+      capillary rise), and runoff vanished (now it runs down the course, pools where the land holds it, and
+      leaves level ground). The meadow has a brook down its east side, the wood a stream down its middle.
+      Harness: Stable meadow 721, woodland 721 (was 1176), wetland 1085, chalk 812 (was 721); every goal done.
+- [ ] Summers dry the soil hard everywhere (meadow and chalk near 0.05 to 0.3 by midsummer) and the brook is
+      not much wetter than the slopes: nothing feeds low ground once the rain stops. A groundwater term (base
+      flow to valley floors and the foot of slopes) would fix both; needs its own calibration.
 - [ ] Restoration as a puzzle: each site's water layout (where the beaver goes, where water pools) decides what
       can grow where; the harness checks every site stays winnable whichever start hex the beaver gets.
 - [ ] Goals and a mystery for water (E1's chain gains "trace the water", "release the beaver", "collect a

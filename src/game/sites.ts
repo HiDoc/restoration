@@ -18,9 +18,8 @@ export interface Site {
   blurb: string
   /** The habitat the site is built around, pictured on its card. */
   habitat: Habitat
-  /** A basin's floor lies in the middle, its rim at the map's edge; a slope falls from the top row to the
-   * bottom; unset is flat ground. */
-  world: { width: number; height: number; seed: number; terrain?: 'basin' | 'slope' }
+  /** The lie of the land (see `elevationOf`); unset is flat ground. */
+  world: { width: number; height: number; seed: number; terrain?: 'basin' | 'slope' | 'brook' | 'valley' }
   /** Starting ground, applied to every hex. */
   conditions?: { moisture?: number; pollution?: number; nutrients?: number; permeability?: number }
   /** The ground's typical soil pH; hexes vary a little around it. */
@@ -39,7 +38,7 @@ export const SITES: Site[] = [
     name: 'The Old Meadow',
     habitat: 'meadow',
     blurb: 'A grazed-out pasture with one surviving patch of grass, clover and bluebells under a few hawthorns.',
-    world: { width: 6, height: 6, seed: 12345 },
+    world: { width: 6, height: 6, seed: 12345, terrain: 'brook' },
     soilPh: 6.5,
     established: STARTING_MEADOW,
     // Loam: drains, but stays damp through winter.
@@ -53,7 +52,7 @@ export const SITES: Site[] = [
     name: 'Felled Wood',
     habitat: 'woodland',
     blurb: 'Clear-felled twenty years ago. Bracken took the ground; a few old oaks and birches still stand.',
-    world: { width: 6, height: 6, seed: 2718 },
+    world: { width: 6, height: 6, seed: 2718, terrain: 'valley' },
     // Light, sandy loam under the oaks: drains, but holds enough for them.
     conditions: { moisture: 0.55, nutrients: 0.4, permeability: 0.3 },
     // Oak and bracken litter over sandy ground keeps it acid.
@@ -94,11 +93,25 @@ export const SITES: Site[] = [
   },
 ]
 
-/** The lie of a site's land, as the engine's elevation of each hex. */
+/**
+ * The lie of a site's land, as the engine's elevation of each hex (0 low, 1 high). Water runs to the lowest hex
+ * around, so the shape decides where it gathers:
+ * - slope: a hillside falling from the top row to the bottom;
+ * - brook: a vale whose brook runs down its east side to the bottom corner;
+ * - valley: a stream down the middle, falling from top to bottom;
+ * - basin: a hollow, its floor in the middle.
+ */
 export function elevationOf(site: Site): ((x: number, y: number) => number) | undefined {
   const { width, height } = site.world
+  // How far down the land is towards its bottom row, 1 at the top.
+  const fall = (y: number) => 1 - y / (height - 1)
   // Porous chalk on a hillside: rain sinks or runs downhill, and even the foot stays above flat ground.
-  if (site.world.terrain === 'slope') return (_, y) => 1 - 0.3 * (y / (height - 1))
+  if (site.world.terrain === 'slope') return (_, y) => 1 - 0.3 * (1 - fall(y))
+  if (site.world.terrain === 'brook') return (x, y) => 0.35 + 0.3 * (1 - x / (width - 1)) + 0.15 * fall(y)
+  if (site.world.terrain === 'valley') {
+    const floor = Math.floor((width - 1) / 2)
+    return (x, y) => 0.35 + 0.3 * Math.abs(x - floor) / Math.max(floor, width - 1 - floor) + 0.15 * fall(y)
+  }
   if (site.world.terrain !== 'basin') return undefined
   const [cx, cy] = [(width - 1) / 2, (height - 1) / 2]
   const distance = (x: number, y: number) => Math.hypot(x - cx, y - cy)

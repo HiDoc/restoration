@@ -53,23 +53,18 @@ export function trayWords(sample: Sample, tick: number, nameOf: (id: string) => 
     : 'Germination tray: nothing came up; the soil holds no live seed.'
 }
 
-interface FlowingHex { id: string; x: number; y: number; outflow?: Record<string, number> }
+interface FlowingHex { id: string; x: number; y: number; downhill?: string | null }
 
-/** Flow slower than this (per day) is seepage, not a current a marker would follow. */
-const CURRENT = 0.0005
-const MAX_STEPS = 12
-
-/** A marker released in a hex follows the strongest outflow on, hex by hex, until the water stops moving. */
+/**
+ * A marker released in a hex goes where the water runs: on to the lowest hex around, as long as the ground is wet
+ * enough to shed water, until it stops. The engine carries floating seed the same way.
+ */
 export function traceWater(hexes: Iterable<FlowingHex>, start: string): FlowingHex[] {
   const byId = new Map<string, FlowingHex>()
   for (const hex of hexes) byId.set(hex.id, hex)
   const path: FlowingHex[] = []
-  let at = byId.get(start)
-  while (at && path.length < MAX_STEPS && !path.includes(at)) {
-    path.push(at)
-    const [next, amount] = Object.entries(at.outflow ?? {}).sort((a, b) => b[1] - a[1])[0] ?? []
-    at = next !== undefined && (amount ?? 0) >= CURRENT ? byId.get(next) : undefined
-  }
+  // Always downhill, so the path cannot loop.
+  for (let at = byId.get(start); at; at = at.downhill ? byId.get(at.downhill) : undefined) path.push(at)
   return path
 }
 

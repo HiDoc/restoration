@@ -19,11 +19,11 @@ describe('fieldwork', () => {
     expect(trayWords(sample, 44, () => 'Common Dog-violet')).toBe('Germination tray: Common Dog-violet came up.')
   })
 
-  it('follows the strongest outflow until the water stops', () => {
-    const hexes: Array<{ id: string; x: number; y: number; outflow: Record<string, number> }> = [
-      { id: 'a', x: 0, y: 0, outflow: { b: 0.004, c: 0.001 } },
-      { id: 'b', x: 1, y: 0, outflow: { c: 0.003 } },
-      { id: 'c', x: 2, y: 0, outflow: { b: 0.0001 } },
+  it('follows where the water runs until it stops', () => {
+    const hexes = [
+      { id: 'a', x: 0, y: 0, downhill: 'b' },
+      { id: 'b', x: 1, y: 0, downhill: 'c' },
+      { id: 'c', x: 2, y: 0, downhill: null },
     ]
     const path = traceWater(hexes, 'a')
     expect(path.map(h => h.id)).toEqual(['a', 'b', 'c'])

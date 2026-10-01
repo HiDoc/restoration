@@ -142,6 +142,7 @@ export class SpeciesDataAdapter {
       dispersalRange: typeof dbSpecies.sim_dispersal_range === 'number'
         ? dbSpecies.sim_dispersal_range
         : this.estimateDispersalRange(dbSpecies),
+      seedDispersal: dbSpecies.seed_dispersal,
       pollination: this.convertPollinationType(dbSpecies.pollination_type),
       succession: this.convertSuccessionStage(dbSpecies.succession_stage),
       traits: this.generateTraits(dbSpecies),

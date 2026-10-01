@@ -252,6 +252,8 @@ pub struct SpeciesDefinition {
     pub light_requirement: f64,
     pub shade_tolerance_max: f64,
     pub dispersal_range: f64,
+    /// How its seed travels: "wind", "animal", "water", "gravity" or "ballistic".
+    pub seed_dispersal: String,
     pub pollination: String,
     /// Age before a plant can flower; 0 means biomass alone decides.
     pub maturity_days: f64,
@@ -299,6 +301,7 @@ impl Default for SpeciesDefinition {
             light_requirement: 0.3,
             shade_tolerance_max: 0.4,
             dispersal_range: 2.0,
+            seed_dispersal: String::new(),
             pollination: "self".into(),
             maturity_days: 0.0,
             clonal_rate: 0.0,

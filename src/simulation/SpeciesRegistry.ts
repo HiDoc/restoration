@@ -48,6 +48,7 @@ export interface SpeciesDefinition {
   canopyLayer: CanopyLayer;     // Which layer this species occupies
   rootDepth: RootDepth;         // How deep roots go
   dispersalRange: number;       // How far seeds can travel
+  seedDispersal?: string;       // How its seed travels: wind, animal, water, gravity or ballistic
   pollination: PollinationType; // How this species is pollinated
   succession: SuccessionStage;  // Early/mid/late successional
   

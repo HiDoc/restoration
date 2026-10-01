@@ -56,8 +56,8 @@ struct Chunk<'a> {
     ritual_residues: &'a [(String, Value)],
     seed_bank: Vec<SeedView<'a>>,
     elevation: f64,
-    /// Water running to each neighbouring hex, per day.
-    outflow: BTreeMap<&'a str, f64>,
+    /// The hex water runs on to, while it runs.
+    downhill: Option<&'a str>,
     /// Mycelium per fungus, and the fungi fruiting here now.
     fungi: Option<&'a BTreeMap<String, f64>>,
     fruiting: Vec<&'a str>,
@@ -160,6 +160,7 @@ impl World {
                 },
             ));
         }
+        let coordinates = self.coordinates();
         let chunks = self
             .components
             .habitats
@@ -185,11 +186,9 @@ impl World {
                     })
                     .collect(),
                 elevation: habitat.elevation,
-                outflow: self
-                    .flows
-                    .range((*entity, 0)..=(*entity, Entity::MAX))
-                    .map(|((_, to), amount)| (self.components.habitats[to].id.as_str(), *amount))
-                    .collect(),
+                downhill: self
+                    .downhill(*entity, &coordinates)
+                    .map(|to| self.components.habitats[&to].id.as_str()),
                 sample: self.samples.get(&habitat.id),
                 fungi: self.fungi.get(entity),
                 fruiting: self.fruiting_in(*entity),

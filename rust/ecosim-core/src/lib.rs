@@ -1,16 +1,22 @@
 //! Authoritative, deterministic ECS kernel. The browser only schedules whole ticks and projects snapshots.
 mod adaptation;
 mod beaver;
+mod commands;
 mod connectivity;
 mod crossing;
+mod definitions;
+mod fauna;
 mod fieldwork;
 mod fungi;
 pub mod genetics;
 pub mod model;
+mod plants;
 mod projection;
 mod rare_events;
+mod sync;
 mod systems;
 mod tags;
+mod validation;
 mod water;
 pub mod world;
 

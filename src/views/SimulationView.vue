@@ -352,27 +352,26 @@ import PhotoCard from "@/components/simulation/PhotoCard.vue";
 import Modal from "@/components/simulation/Modal.vue";
 import HexCard, { type HexAction } from "@/components/simulation/HexCard.vue";
 import { hexMarks } from "@/game/mapMarks";
-import { groupEvents } from "@/game/glance";
 import Sparkline from "@/components/simulation/Sparkline.vue";
-import { useFollow, HOPS } from "@/composables/useFollow";
-import { HABITAT_LOOK, HABITAT_WORDS, SPRITE_ICON } from "@/components/simulation/habitatLook";
-import type { Photo } from "@/game/knowledge";
+import { HOPS } from "@/composables/useFollow";
+import { HABITAT_LOOK } from "@/components/simulation/habitatLook";
 import type { Goal } from "@/simulation/GoalsSystem";
-import { deathNote } from "@/game/journal";
 import type { CodexTab } from "@/game/codex";
 import FloatingControls from "@/components/simulation/FloatingControls.vue";
 import BottomDock from "@/components/simulation/BottomDock.vue";
 import { nv } from "@/components/simulation/nouveauAssets";
-import { buildDigest, type DigestLine } from "@/game/digest";
 import { elevationOf, phOf, siteById, stageNeed, STAGES, surveySite } from "@/game/sites";
 import { sampleReadings, trayWords, type Sample } from "@/game/fieldwork";
 import { useWatercourses } from "@/composables/useWatercourses";
-import { animalLabel, fruitingBodies, listen, photograph, visibleFirsts } from "@/game/watching";
+import { HISTORY, useMapHistory } from "@/composables/useMapHistory";
+import { useToasts } from "@/composables/useToasts";
+import { useOptions } from "@/composables/useOptions";
+import { useWatching } from "@/composables/useWatching";
+import { DIGEST_ICONS, useTimeLapse } from "@/composables/useTimeLapse";
+import { eventIcon, useEventFeed } from "@/composables/useEventFeed";
+import { animalLabel } from "@/game/watching";
 import { habitatFit, pouchOptions, rewardSpecies, REWARD_SEEDS, type PouchOption } from "@/game/seeds";
 import { explainShift, type ShiftCause } from "@/game/shift";
-import { describeRareEvent } from "@/game/rareEvents";
-import { CAUSES, mostCommon } from "@/game/causes";
-import { EventType } from "@/simulation/EventJournal";
 import { describeHex, list } from "@/game/hexDescription";
 import { speciesInfo } from "@/game/speciesInfo";
 import type { Discovery } from "@/game/knowledge";
@@ -390,7 +389,6 @@ import { useInterventionStore } from "@/stores/interventionStore";
 import { useGoalsStore } from "@/stores/goalsStore";
 import { useTutorialStore } from "@/stores/tutorialStore";
 import { useProfileStore } from "@/stores/profileStore";
-import type { VizMode } from "@/components/simulation/types";
 import type { InterventionType } from "@/simulation/InterventionManager";
 
 const engine: Ref<SimulationEngine | null> = ref(null);
@@ -405,9 +403,6 @@ let initializationVersion = 0;
 
 const width = ref(6);
 const height = ref(6);
-type SimulationEventEntry = { id: number; message: string; timeLabel: string; tick: number };
-const events = ref<SimulationEventEntry[]>([]);
-let eventCounter = 0;
 const selected = ref<{ x: number; y: number } | null>(null);
 
 // Year-end seed selection
@@ -420,14 +415,7 @@ const persist = reactive({
 });
 let db: SimDB | null = null;
 
-const options = reactive({
-  worldWidth: 6,
-  worldHeight: 6,
-  tickMs: 100,
-  vizMode: "rgb" as VizMode,
-  showLabels: true,
-  autoSave: false,
-});
+const { options, viewMode, applySaved: applySavedOptions, load: loadOptions, toggleView: toggleViewMode, faster: increaseSpeed, slower: decreaseSpeed } = useOptions();
 
 const isRunning = ref(false);
 const loop = new FixedStepLoop(updateOnce, {
@@ -441,7 +429,6 @@ const loop = new FixedStepLoop(updateOnce, {
 });
 
 // View mode state (contemplative/analytical)
-const viewMode = ref<'contemplative' | 'analytical'>('analytical');
 
 const stats = reactive({
   seasonName: 'spring',
@@ -487,19 +474,9 @@ const chunkGrid = computed(() => {
     .map(chunk => Object.create(chunk));
 });
 
-type HistoryFrame = { tick: number; capturedAt: string; grid: any[] };
-const historyConfig = { captureEvery: 12, maxFrames: 24 };
-const historyFrames = ref<HistoryFrame[]>([]);
-const selectedHistoryIndex = ref<number>(-1);
+// The map's memory, scrubbed from the Time card.
+const { frames: historyFrames, shown: selectedHistoryIndex, grid: displayChunkGrid, capture: captureHistory, scrub: onScrubHistory, clear: clearHistory } = useMapHistory(chunkGrid);
 
-const displayChunkGrid = computed(() => {
-  if (selectedHistoryIndex.value === -1) return chunkGrid.value;
-  const frame = historyFrames.value[selectedHistoryIndex.value];
-  return frame?.grid || chunkGrid.value;
-});
-
-// Species change detection helpers
-const seenWeather: Set<string> = new Set();
 
 async function init() {
   const version = ++initializationVersion;
@@ -552,22 +529,18 @@ function initializeWorld(carriedPouch?: unknown[]) {
   engine.value = new SimulationEngine(config);
   engine.value.applyScenarioConditions({ biomeStates: site.conditions, elevation: elevationOf(site), ph: phOf(site), establishedSpecies: site.established, initialSpecies: site.established });
 
-  historyFrames.value = [];
-  selectedHistoryIndex.value = -1;
+  clearHistory();
 
   // Activate all chunks for EcoSim view
   engine.value.activateAllChunks();
 
-  events.value = [];
+  feed.clear();
   overviewTrend.value = [];
-  eventCounter = 0;
   selectedChunkForInspection.value = null;
   selected.value = null;
   extinctionGraceUntilTick = 50;
   extinction.triggered = extinction.acknowledged = false;
-  rareSeenUntil = -1;
   updateStats();
-  seenWeather.clear();
   if (!db && typeof indexedDB !== "undefined") db = new SimDB();
 
   // Knowledge belongs to the player and grows across sites; only a first game learns its start without fanfare.
@@ -673,8 +646,8 @@ function refreshView() {
   readJournal(engine.value);
   evaluateProgress(refreshedTick);
   updateStats();
-  detectWeatherEvents();
-  if (historyConfig.captureEvery > 0 && reached(historyConfig.captureEvery)) captureHistory(stats.currentTick);
+  feed.readWeather(engine.value);
+  if (reached(HISTORY.captureEvery)) captureHistory(stats.currentTick);
   if (reached(7)) captureTrend();
   if (options.autoSave && db && reached(Math.max(1, persist.interval))) saveSnapshot();
 }
@@ -719,92 +692,6 @@ function updateStats() {
   }
 }
 
-function captureHistory(tick: number) {
-  if (!engine.value) return;
-
-  const frame: HistoryFrame = {
-    tick,
-    capturedAt: new Date().toISOString(),
-    grid: chunkGrid.value.map((chunk: any) => snapshotChunk(chunk)),
-  };
-
-  const viewingLatest = selectedHistoryIndex.value !== -1 && selectedHistoryIndex.value === historyFrames.value.length - 1;
-  historyFrames.value.push(frame);
-  if (historyFrames.value.length > historyConfig.maxFrames) {
-    historyFrames.value.shift();
-    if (selectedHistoryIndex.value !== -1) {
-      selectedHistoryIndex.value = Math.max(0, selectedHistoryIndex.value - 1);
-    }
-  }
-  if (selectedHistoryIndex.value !== -1) {
-    if (!historyFrames.value.length) {
-      selectedHistoryIndex.value = -1;
-    } else if (viewingLatest) {
-      selectedHistoryIndex.value = historyFrames.value.length - 1;
-    } else {
-      selectedHistoryIndex.value = Math.min(selectedHistoryIndex.value, historyFrames.value.length - 1);
-    }
-  }
-}
-
-function snapshotChunk(chunk: any) {
-  const biomeState = chunk?.biomeState ? { ...chunk.biomeState } : {};
-  const birds = (chunk as any).birds ? { ...((chunk as any).birds as Record<string, number>) } : undefined;
-  const speciesLabel = makeSpeciesLabel(chunk);
-  const base: any = {
-    id: chunk.id,
-    x: chunk.x,
-    y: chunk.y,
-    biomeState,
-    pollinatorDensity: (chunk as any).pollinatorDensity ?? 0,
-    birdsActivity: (chunk as any).birdsActivity ?? 0,
-    seedBankCount: ((chunk as any).seedBank?.length) || 0,
-  };
-  if (birds) base.birds = birds;
-  if (speciesLabel) base.speciesLabel = speciesLabel;
-  return base;
-}
-
-function makeSpeciesLabel(chunk: any): string | undefined {
-  try {
-    const reg = SpeciesRegistry.getInstance();
-    const speciesMap: Map<string, any[]> | undefined = chunk.species as Map<string, any[]> | undefined;
-    if (!speciesMap || speciesMap.size === 0) return undefined;
-    const counts = new Map<string, number>();
-    speciesMap.forEach((instances, sid) => {
-      counts.set(sid, (counts.get(sid) || 0) + (instances?.length || 0));
-    });
-    if (!counts.size) return undefined;
-    const labels = Array.from(counts.keys())
-      .slice(0, 3)
-      .map((id) => abbreviate(reg.getSpecies(id)?.name || id));
-    return `${labels.join(',')} (${counts.size})`;
-  } catch {
-    return undefined;
-  }
-}
-
-function abbreviate(name: string): string {
-  if (!name) return '';
-  const parts = name.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  const clean = name.replace(/[^a-zA-Z]/g, '');
-  return clean.slice(0, 3).toUpperCase();
-}
-
-
-function pushEvent(msg: string, tick = stats.currentTick) {
-  const entry: SimulationEventEntry = {
-    id: ++eventCounter,
-    message: msg,
-    timeLabel: `T${tick}`,
-    tick,
-  };
-  events.value.push(entry);
-  if (events.value.length > 200) {
-    events.value.splice(0, events.value.length - 200);
-  }
-}
 
 function start() {
   if (!engine.value || isInitializing.value || extinction.triggered || runtimeError.value) return;
@@ -904,6 +791,21 @@ const hexCard = computed(() => {
     fit: plantFit.value ? { species: speciesInfo(interventionStore.selectedPlantSpecies).name, words: plantFit.value.words } : null,
   };
 });
+// ---- Watching: photos, listening, fungi, the phenology calendar and following a pollinator ----
+const { lastPhoto, takePhoto, listenHere, fungiHere, inspectFungiHere, noteHere, follow, followFlight, startFollow } = useWatching({
+  engine,
+  hex: () => tooltipChunk.value,
+  selected,
+  site: () => profile.currentSite,
+  day: () => simDays.value % 360,
+  year: () => currentYear.value,
+  season: () => (stats.seasonName ?? 'autumn').toLowerCase() as Season,
+  notify: (...args) => notify(...args),
+  announce,
+  noted: noteAction,
+  pause,
+});
+
 const hexCardEvents = { close: clearSelection, act: onHexAction, tag: tagOldest, photo: takePhoto, follow: startFollow };
 function onHexAction(action: HexAction) {
   if (action === 'plant') applyToSelected('plant');
@@ -1042,15 +944,12 @@ function applySnapshot(snap: SimSnapshot) {
   height.value = options.worldHeight = config.worldHeight;
   extinctionGraceUntilTick = legacy ? engine.value.getCurrentTick() + 50 : state.extinctionGraceUntilTick;
   extinction.triggered = extinction.acknowledged = false;
-  rareSeenUntil = -1;
   runtimeError.value = null;
   selectedChunkForInspection.value = null;
   selected.value = null;
-  historyFrames.value = [];
-  selectedHistoryIndex.value = -1;
-  events.value = [];
+  clearHistory();
+  feed.clear();
   overviewTrend.value = [];
-  seenWeather.clear();
   updateStats();
   captureHistory(stats.currentTick);
   pushEvent(`📥 Loaded snapshot #${snap.id} @ tick ${snap.tick}`);
@@ -1077,45 +976,7 @@ async function travel(siteId: string) {
   notify('icon-observe', `You arrive at ${profile.site.name}.`);
 }
 
-// Journal events already read, by tick; a new world or a loaded one starts from its current day.
-let rareSeenUntil = -1;
 
-/**
- * Read what the engine journalled since the last look: births and deaths go to Recent Events (every one, even
- * inside a time-lapse), rare events are announced.
- */
-function readJournal(sim: SimulationEngine) {
-  const tick = sim.getCurrentTick();
-  if (rareSeenUntil < 0) rareSeenUntil = tick;
-  const where = (chunkId?: string) => (chunkId ? ` in (${chunkId.split('_').slice(1).join(',')})` : '');
-  for (const event of sim.getEventJournal().getAllEvents()) {
-    if (event.tick <= rareSeenUntil) continue;
-    const name = event.data?.speciesId ? speciesInfo(event.data.speciesId).name : '';
-    if (event.type === EventType.SPECIES_SPAWN) {
-      pushEvent(`${event.data.speciesId.startsWith('hybrid_') ? `Hybrid ${name}` : name} sprouted${where(event.chunkId)}`, event.tick);
-    } else if (event.type === EventType.SPECIES_DIE) {
-      const cause = CAUSES[event.data?.cause]?.noun;
-      pushEvent(`${name} died${where(event.chunkId)}${cause ? ` of ${cause}` : ''}`, event.tick);
-    } else if (event.type === EventType.TAGGED_DIED) {
-      const tag = sim.getTags()[event.data.instanceId];
-      if (tag) notify('icon-journal', deathNote(tag, speciesInfo(tag.speciesId).name, event.data.cause, event.data.ageDays), 'journal');
-    } else if (event.type === EventType.TRAY_READY) {
-      const species: string[] = event.data?.species ?? [];
-      const from = `the germination tray of soil from (${event.chunkId?.split('_').slice(1).join(', ')})`;
-      notify('icon-plants', species.length
-        ? `In ${from}, ${species.map(id => speciesInfo(id).name).join(', ')} came up.`
-        : `Nothing came up in ${from}.`);
-    } else if (event.type === EventType.BEAVER_FELLED) {
-      announce(knowledgeStore.witnessed('beaver', event.data.speciesId, event.tick, event.chunkId));
-      pushEvent(`The beaver felled a ${name}${where(event.chunkId)}${event.data?.coppiced ? '; it will grow back from the stump' : ''}`, event.tick);
-    } else if (event.type === EventType.BEAVER_LEFT) {
-      notify('icon-observe', 'The beaver has left: nothing it eats grows near its lodge any more. Untended, its dam will fail within a year.');
-    } else if (event.type === EventType.RARE_EVENT) {
-      notify('icon-vitality', describeRareEvent(event.data, id => speciesInfo(id).name));
-    }
-  }
-  rareSeenUntil = tick;
-}
 
 /** Survey the site each displayed tick and tell the player when it reaches a stage. */
 function reportSite(sim: SimulationEngine) {
@@ -1157,20 +1018,8 @@ function toggleRunState() {
   }
 }
 
-function toggleViewMode() {
-  viewMode.value = viewMode.value === 'contemplative' ? 'analytical' : 'contemplative';
-  saveViewModePreference();
-}
 
-function decreaseSpeed() {
-  const speeds = [10, 50, 100, 200, 500, 1000];
-  options.tickMs = speeds.find(speed => speed > options.tickMs) ?? speeds[speeds.length - 1];
-}
 
-function increaseSpeed() {
-  const speeds = [10, 50, 100, 200, 500, 1000];
-  options.tickMs = [...speeds].reverse().find(speed => speed < options.tickMs) ?? speeds[0];
-}
 
 // ---- Nouveau UI state ----
 const dockTab = ref('overview');
@@ -1184,6 +1033,15 @@ function sowFrom(line: PouchOption) {
   notify('icon-plants', `Choose a hex to sow ${line.label.split(' ×')[0]}.`);
 }
 const showAllEvents = ref(false);
+const { toasts, notify } = useToasts();
+const feed = useEventFeed({
+  now: () => stats.currentTick,
+  notify,
+  announce,
+  sawFelling: (plant, tick, chunkId) => knowledgeStore.witnessed('beaver', plant, tick, chunkId),
+  showAll: showAllEvents,
+});
+const { push: pushEvent, read: readJournal, recent: recentEvents } = feed;
 const eventsCard = ref<HTMLElement | null>(null);
 const scenarioCard = ref<HTMLElement | null>(null);
 
@@ -1209,18 +1067,7 @@ function openCodex(tab: CodexTab) {
   codexTab.value = tab;
   showCodex.value = true;
 }
-const toasts = ref<Array<{ id: number; icon: string; text: string; opens?: CodexTab | 'journal' }>>([]);
-let toastId = 0;
-// A few at a time: a burst of discoveries (e.g. after a Season) shouldn't bury the map.
-const MAX_TOASTS = 3;
-const TOAST_MS = 4500;
 
-/** Show a short note; clicking it can open the Journal or the Codex at a tab. */
-function notify(icon: string, text: string, opens?: CodexTab | 'journal') {
-  const toast = { id: ++toastId, icon, text, opens };
-  toasts.value = [...toasts.value, toast].slice(-MAX_TOASTS);
-  setTimeout(() => { toasts.value = toasts.value.filter(t => t.id !== toast.id); }, TOAST_MS);
-}
 
 function openFromToast(opens: CodexTab | 'journal') {
   if (opens === 'journal') showJournal.value = true;
@@ -1232,73 +1079,19 @@ function announce(found: Discovery[]) {
   if (found.some(d => d.kind === 'mystery' && d.solved)) profile.save();
 }
 
-// ---- Advancing time ----
-const advancing = ref<null | 'week' | 'season'>(null);
-const digest = ref<null | { title: string; lines: DigestLine[] }>(null);
-const timeBlocked = computed(() => !!advancing.value || extinction.triggered || !!runtimeError.value);
-const DIGEST_ICONS: Record<DigestLine['icon'], string> = {
-  season: 'icon-leaf',
-  sighting: 'icon-observe',
-  arrival: 'icon-pollinators',
-  interaction: 'icon-diversity',
-  corridor: 'icon-restore',
-  rare: 'icon-vitality',
-  flower: 'icon-plants',
-  seed: 'icon-diversity',
-  spread: 'icon-vitality',
-  decline: 'icon-observe',
-  lost: 'icon-observe',
-  weather: 'icon-moisture',
-  more: 'icon-journal',
-};
-// Ticks advanced per animation frame, so a week or season plays out as a short time-lapse.
-const TICKS_PER_FRAME = { week: 2, season: 6 } as const;
-
-function populationBySpecies(): Map<string, number> {
-  const counts = new Map<string, number>();
-  engine.value?.readChunks().forEach(chunk => chunk.species.forEach(plant => counts.set(plant.speciesId, (counts.get(plant.speciesId) ?? 0) + 1)));
-  return counts;
-}
-
-/** Advance a week, or to the first day of the next season, as a time-lapse, then summarise what changed. */
-function advanceTime(span: 'week' | 'season') {
-  const sim = engine.value;
-  if (!sim || timeBlocked.value) return;
-  pause();
-  const seasonDays = sim.getConfig().seasonLengthTicks ?? 90;
-  const day = Math.floor(stats.simDays);
-  const days = span === 'week' ? 7 : seasonDays - (day % seasonDays);
-  const ticksPerDay = 1440 / (sim.getConfig().timePerTickMinutes ?? 1440);
-  const startTick = sim.getCurrentTick();
-  const targetTick = startTick + days * ticksPerDay;
-  const before = { season: stats.seasonName, population: populationBySpecies() };
-  advancing.value = span;
-
-  const frame = () => {
-    for (let i = 0; i < TICKS_PER_FRAME[span] && sim.getCurrentTick() < targetTick && !runtimeError.value; i++) {
-      sim.update();
-    }
-    refreshView();
-    if (sim.getCurrentTick() < targetTick && !runtimeError.value) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    advancing.value = null;
-    digest.value = {
-      title: span === 'week' ? 'A week passes' : `${seasonLabel.value} arrives`,
-      lines: buildDigest({
-        events: sim.getEventJournal().getAllEvents().filter(event => event.tick > startTick),
-        seasonBefore: before.season,
-        seasonAfter: stats.seasonName,
-        populationBefore: before.population,
-        populationAfter: populationBySpecies(),
-        nameOf: id => speciesInfo(id).name,
-        animalName: id => animalLabel(id, knowledgeStore.knowledge),
-      }),
-    };
-  };
-  requestAnimationFrame(frame);
-}
+// ---- Advancing time: a week or a season as a time-lapse, then a digest ----
+const { advancing, digest, timeBlocked, advanceTime, inspectDigestLine } = useTimeLapse({
+  engine: () => engine.value,
+  halted: () => extinction.triggered || !!runtimeError.value,
+  failed: () => !!runtimeError.value,
+  pause,
+  refresh: () => refreshView(),
+  days: () => stats.simDays,
+  season: () => stats.seasonName,
+  seasonLabel: () => seasonLabel.value,
+  animalName: id => animalLabel(id, knowledgeStore.knowledge),
+  inspect: place => onSelectChunk(place),
+});
 
 function acknowledgeShift() {
   extinction.triggered = false;
@@ -1310,11 +1103,6 @@ function inspectShift(chunkId: string) {
   inspectDigestLine(chunkId);
 }
 
-function inspectDigestLine(chunkId: string) {
-  const [, x, y] = chunkId.split('_').map(Number);
-  digest.value = null;
-  onSelectChunk({ x, y });
-}
 
 
 
@@ -1326,20 +1114,9 @@ const interventionActions = [
 
 interface StatRow { label: string; icon: string; value: string | number; bar?: number; barClass?: string }
 
-function eventIcon(message: string): string {
-  if (/rain|water|drought|moist/i.test(message)) return 'icon-moisture';
-  if (/bird/i.test(message)) return 'icon-birds';
-  if (/pollinat|bee/i.test(message)) return 'icon-pollinators';
-  if (/pollut|died|death|collapse|extinct/i.test(message)) return 'icon-pollution';
-  return 'icon-leaf';
-}
 
 function toggleIntervention(type: (typeof interventionActions)[number]['id']) {
   interventionStore.selectIntervention(interventionStore.selectedIntervention === type ? null : type);
-}
-
-function onScrubHistory(index: number) {
-  selectedHistoryIndex.value = Math.max(-1, Math.min(historyFrames.value.length - 1, index));
 }
 
 function onDockSelect(key: string) {
@@ -1357,15 +1134,6 @@ function fmt01(value: number | undefined): string {
   return (value as number).toFixed(2);
 }
 
-// Engine messages lead with an emoji; the kit icon from eventIcon() replaces it here.
-const recentEvents = computed(() => {
-  const tidy = (message: string) => {
-    const text = message.replace(/^[^\p{L}\p{N}]+/u, '');
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  };
-  const grouped = groupEvents(events.value.slice(-60).map(event => ({ ...event, message: tidy(event.message) })));
-  return grouped.slice(showAllEvents.value ? -12 : -5).reverse();
-});
 
 const siteScene = computed(() => HABITAT_LOOK[profile.site.habitat].scene);
 
@@ -1420,82 +1188,6 @@ const { trace, traceText, courses, strandlines, strandlineHere, beaverHere, trac
   apply: (type, data) => applyToSelected(type, data),
 });
 
-// ---- Watching: photos, listening, the phenology calendar and following a pollinator ----
-const watchedHexes = () => [...(engine.value?.readChunks().values() ?? [])] as any[];
-const lastPhoto = ref<Photo | null>(null);
-function takePhoto(subject: string) {
-  const chunk = tooltipChunk.value;
-  if (!chunk || !engine.value) return;
-  const shot = photograph(chunk, subject, Math.random);
-  const photo: Photo = {
-    subject,
-    ...shot,
-    habitat: describeHex(chunk).habitat,
-    site: profile.currentSite,
-    tick: engine.value.getCurrentTick(),
-    when: `day ${simDays.value % 360} of year ${currentYear.value}`,
-  };
-  announce(knowledgeStore.photographed(photo, chunk.id));
-  lastPhoto.value = photo;
-}
-function listenHere() {
-  if (!selected.value || !engine.value) return;
-  const heard = listen(watchedHexes(), selected.value);
-  const found = knowledgeStore.listenedTo(heard, engine.value.getCurrentTick());
-  noteAction('listen');
-  notify('icon-observe', heard.length
-    ? `You hear ${heard.map(id => animalLabel(id, knowledgeStore.knowledge)).filter((name, i, all) => all.indexOf(name) === i).join(', ')}.`
-    : 'Only the wind. Nothing calls or hums nearby.');
-  announce(found);
-}
-// Fungi fruiting in the selected hex: unnamed until the player has inspected that fungus once.
-const fungiHere = computed(() =>
-  (tooltipChunk.value?.fruiting ?? []).map((id: string) => (knowledgeStore.knowledge.species[id] ? speciesInfo(id).name : 'unfamiliar mushrooms'))
-    .filter((name: string, i: number, all: string[]) => all.indexOf(name) === i)
-);
-function inspectFungiHere() {
-  const chunk = tooltipChunk.value;
-  if (!chunk || !engine.value) return;
-  const bodies = fruitingBodies(chunk);
-  const season = (stats.seasonName ?? 'autumn').toLowerCase() as Season;
-  const found = knowledgeStore.inspectedFungi(bodies, season, engine.value.getCurrentTick(), chunk.id);
-  notify('icon-observe', bodies.map(b => `${speciesInfo(b.fungus).name}${b.hosts.length ? `, with ${b.hosts.map(id => speciesInfo(id).name).join(' and ')}` : ''}`).join('; ') + '.', 'fungus');
-  announce(found);
-}
-const PHASE_WORDS = { flower: 'first flower', fruit: 'first fruit', arrival: 'first arrival' } as const;
-function noteHere() {
-  const chunk = tooltipChunk.value;
-  if (!chunk) return;
-  const day = simDays.value % 360;
-  const noted = visibleFirsts(chunk, knowledgeStore.knowledge)
-    .filter(first => knowledgeStore.noted(profile.currentSite, first.species, currentYear.value, first.phase, day))
-    .map(first => `${PHASE_WORDS[first.phase]} of ${speciesInfo(first.species).name}`);
-  notify('icon-journal', noted.length ? `Noted in the calendar: ${noted.join(', ')}.` : 'Nothing here is new to your calendar this year.', 'journal');
-}
-const follow = useFollow({
-  hexes: watchedHexes,
-  kept: (animal, plant, hex) => announce(knowledgeStore.followed(animal, plant, engine.value?.getCurrentTick() ?? 0, hex.id)),
-  ended: (animal, full, visited, why) => {
-    const name = speciesInfo(animal).name;
-    if (full) {
-      // Where it kept to: the habitat most of its landings were in.
-      const habitats = visited.map(hex => describeHex(hex as any).habitat);
-      const habitat = HABITAT_WORDS[mostCommon(habitats)!];
-      knowledgeStore.keptUpWith(animal, habitat);
-      notify('icon-pollinators', `You kept up with the ${name} to the end. It keeps to ${habitat}; the Codex notes it.`, 'pollinator');
-    } else if (why) {
-      notify('icon-observe', `${why} ${visited.length ? `You saw the ${name} feed ${visited.length} ${visited.length === 1 ? 'time' : 'times'}.` : ''}`.trim());
-    }
-  },
-});
-// The followed insect in flight, drawn with its group's sprite (butterflies as a plain marker).
-const followFlight = computed(() => follow.flight.value && { ...follow.flight.value, icon: SPRITE_ICON[speciesInfo(follow.animal.value!).kind] });
-function startFollow(animal: string) {
-  if (!selected.value) return;
-  pause();
-  follow.start(animal, selected.value);
-}
-
 // The overview's figures week by week (the latest 24), for its trend lines.
 const TREND_WEEKS = 24;
 const overviewTrend = ref<Array<Record<string, number>>>([]);
@@ -1537,20 +1229,7 @@ function clearSelection() {
   selectedChunkForInspection.value = null;
 }
 
-function saveViewModePreference() {
-  try {
-    localStorage.setItem('ecosim-view-mode', viewMode.value);
-  } catch {}
-}
 
-function loadViewModePreference() {
-  try {
-    const saved = localStorage.getItem('ecosim-view-mode');
-    if (saved === 'contemplative' || saved === 'analytical') {
-      viewMode.value = saved;
-    }
-  } catch {}
-}
 
 async function restart() {
   pause();
@@ -1559,58 +1238,8 @@ async function restart() {
   await init();
 }
 
-function detectWeatherEvents() {
-  if (!engine.value) return;
-  const list = engine.value.getActiveWeatherEvents();
-  list.forEach((ev) => {
-    const key = `${ev.type}-${ev.centerX}-${ev.centerY}-${ev.startTick}`;
-    if (!seenWeather.has(key)) {
-      seenWeather.add(key);
-      const emoji =
-        ev.type === "storm"
-          ? "⛈️"
-          : ev.type === "drought"
-          ? "☀️"
-          : ev.type === "heat_wave"
-          ? "🔥"
-          : ev.type === "cold_snap"
-          ? "❄️"
-          : ev.type === "wind_storm"
-          ? "🌬️"
-          : ev.type === "fog"
-          ? "🌫️"
-          : "⛅";
-      pushEvent(
-        `${emoji} ${ev.type.replace(/_/g, " ")} near (${ev.centerX},${
-          ev.centerY
-        })`
-      );
-    }
-  });
-}
 
-// Persist options to localStorage
-const STORAGE_KEY = "simOptionsV1";
-function loadOptions() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    applySavedOptions(saved);
-  } catch {}
-}
 
-function applySavedOptions(saved: Partial<typeof options> | null) {
-  if (!saved || typeof saved !== 'object') return;
-  for (const dimension of ['worldWidth', 'worldHeight'] as const) {
-    const value = Number(saved[dimension]);
-    if (Number.isInteger(value) && value >= 1 && value <= 20) options[dimension] = value;
-  }
-  const tickMs = Number(saved.tickMs);
-  if (Number.isFinite(tickMs)) options.tickMs = Math.max(10, Math.min(1000, tickMs));
-  if (typeof saved.showLabels === 'boolean') options.showLabels = saved.showLabels;
-  if (typeof saved.autoSave === 'boolean') options.autoSave = saved.autoSave;
-}
 
 watch(() => options.tickMs, value => loop.setStepMs(value), { flush: 'sync' });
 
@@ -1618,15 +1247,6 @@ function onVisibilityChange() {
   loop.setSuspended(document.hidden);
 }
 
-watch(
-  options,
-  (val) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(val));
-    } catch {}
-  },
-  { deep: true }
-);
 
 // Expose methods for parent components
 defineExpose({
@@ -1649,7 +1269,6 @@ defineExpose({
 
 onMounted(() => {
   loadOptions();
-  loadViewModePreference();
   profile.load();
   // Ensure grid reflects saved/current world size before creating engine
   width.value = options.worldWidth;

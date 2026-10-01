@@ -349,48 +349,6 @@ export class SpeciesDatabase {
   }
 
   /**
-   * Get vegetal species by succession stage
-   */
-  async getVegetalSpeciesBySuccession(stage: string): Promise<VegetalSpecies[]> {
-    if (!this.db) throw new Error('Database not initialized')
-
-    return new Promise((resolve, reject) => {
-      this.db!.all(
-        'SELECT * FROM vegetal_species WHERE succession_stage = ? ORDER BY name',
-        [stage],
-        (err, rows) => {
-          if (err) {
-            reject(new Error(`Failed to get species by succession: ${err.message}`))
-            return
-          }
-          resolve(rows as VegetalSpecies[])
-        }
-      )
-    })
-  }
-
-  /**
-   * Get bird species by habitat type
-   */
-  async getBirdSpeciesByHabitat(habitat: string): Promise<BirdSpecies[]> {
-    if (!this.db) throw new Error('Database not initialized')
-
-    return new Promise((resolve, reject) => {
-      this.db!.all(
-        'SELECT * FROM bird_species WHERE habitat_type = ? OR habitat_type = "mixed" ORDER BY name',
-        [habitat],
-        (err, rows) => {
-          if (err) {
-            reject(new Error(`Failed to get species by habitat: ${err.message}`))
-            return
-          }
-          resolve(rows as BirdSpecies[])
-        }
-      )
-    })
-  }
-
-  /**
    * Get species interactions by type
    */
   async getSpeciesInteractions(interactionType?: string): Promise<SpeciesInteraction[]> {

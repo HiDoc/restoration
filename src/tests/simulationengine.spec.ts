@@ -11,20 +11,17 @@ const baseConfig: SimulationConfig = {
 }
 
 describe('SimulationEngine', () => {
-  it('initializes world and activates chunks', () => {
+  it('initializes every hex of the world', () => {
     const engine = new SimulationEngine(baseConfig)
     // Total chunks
-    expect(engine.getChunksInArea(0, 0, 2, 2).length).toBe(9)
+    expect(engine.getAllChunks().size).toBe(9)
 
-    engine.activateChunksAroundPoint(1, 1, 1)
-    // Center chunk should be active after activation
     const center = engine.getChunk(1, 1)
     expect(center).not.toBeNull()
   })
 
   it('executes interventions and updates chunk state', () => {
     const engine = new SimulationEngine(baseConfig)
-    engine.activateChunksAroundPoint(1, 1, 0)
     const chunk = engine.getChunk(1, 1)!
     const beforeMoisture = chunk.biomeState.moisture
     const beforePollution = chunk.biomeState.pollution
@@ -52,13 +49,12 @@ describe('SimulationEngine', () => {
 
   it('exports and imports complete state', () => {
     const engine = new SimulationEngine(baseConfig)
-    engine.activateChunksAroundPoint(1, 1, 1)
 
     const state = engine.exportState()
     const engine2 = new SimulationEngine(baseConfig)
     engine2.importState(state)
 
-    expect(engine2.getChunksInArea(0, 0, 2, 2).length).toBe(9)
+    expect(engine2.getAllChunks().size).toBe(9)
     expect(engine2.getStatistics().totalChunks).toBe(engine.getStatistics().totalChunks)
   })
 })

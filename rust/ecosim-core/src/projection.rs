@@ -56,8 +56,14 @@ struct Chunk<'a> {
     ritual_residues: &'a [(String, Value)],
     seed_bank: Vec<SeedView<'a>>,
     elevation: f64,
-    /// The hex water runs on to, while it runs.
-    downhill: Option<&'a str>,
+    /// The hex water runs on to from here, wet or dry (none at the bottom of a course).
+    bed: Option<&'a str>,
+    /// Whether water runs from here now (the ground is wet enough to shed it).
+    running: bool,
+    /// The player traced water from here: its course is charted.
+    charted: bool,
+    /// Seed the water left here, waiting on the strandline.
+    drift: usize,
     /// Mycelium per fungus, and the fungi fruiting here now.
     fungi: Option<&'a BTreeMap<String, f64>>,
     fruiting: Vec<&'a str>,
@@ -186,9 +192,16 @@ impl World {
                     })
                     .collect(),
                 elevation: habitat.elevation,
-                downhill: self
-                    .downhill(*entity, &coordinates)
+                bed: self
+                    .bed(*entity, &coordinates)
                     .map(|to| self.components.habitats[&to].id.as_str()),
+                running: self.runs(*entity),
+                charted: self.charted.contains(&habitat.id),
+                drift: habitat
+                    .seeds
+                    .iter()
+                    .filter(|s| s.extra.contains_key("drift"))
+                    .count(),
                 sample: self.samples.get(&habitat.id),
                 fungi: self.fungi.get(entity),
                 fruiting: self.fruiting_in(*entity),

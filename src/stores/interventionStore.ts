@@ -70,9 +70,14 @@ export const useInterventionStore = defineStore('intervention', () => {
     return `Collected ${gained.join(', ')} seed.`;
   }
 
+  function strandlineMessage(before: Record<string, number>): string {
+    return collectedMessage(before).replace('Collected', 'On the strandline: found');
+  }
+
   /** Why an intervention the engine accepted in principle did not take in that hex. */
   function failureMessage(intervention: PlayerIntervention): string {
     if (intervention.type === 'collect') return 'Nothing ripe to collect here yet.';
+    if (intervention.type === 'strandline') return 'Nothing new on the strandline: the water brings more by next season.';
     if (intervention.type === 'cross') return 'Those two cannot be crossed now: both must be in flower, and the mother not yet pollinated by hand.';
     if (intervention.type === 'plant') {
       return seeds.value[intervention.data?.speciesId] ? 'There is no room for another plant here.' : 'You have no seeds of that species.';
@@ -128,6 +133,8 @@ export const useInterventionStore = defineStore('intervention', () => {
       : intervention.type === 'tag' ? taggedMessage(intervention.data.instanceId)
       : intervention.type === 'sample' ? 'Sampled the soil and water. A tray of the soil will show in two weeks what seed it holds.'
       : intervention.type === 'cross' ? crossedMessage()
+      : intervention.type === 'trace' ? 'Charted the course on your map.'
+      : intervention.type === 'strandline' ? strandlineMessage(before)
       : `${manager.value.getDefinition(intervention.type)?.name ?? 'Intervention'} applied.`;
     return true;
   }

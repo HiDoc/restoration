@@ -2,7 +2,12 @@ import type { Tag } from './journal'
 import type { Cross } from './notebook'
 
 /** What the player has made in a hex, for markers on the map. */
-export interface HexMarks { tagged: number; crossing: boolean }
+export interface HexMarks {
+  tagged: number
+  crossing: boolean
+  /** Seed waiting on the strandline at the end of a charted course. */
+  strandline?: number
+}
 
 /** A cross waits for its seedlings this long before its marker goes, in days. */
 const CROSS_WAIT_DAYS = 360

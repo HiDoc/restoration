@@ -28,16 +28,27 @@ impl World {
             .collect()
     }
 
-    /// The hex water runs on to from `from`: its lowest neighbour, when lower, while the ground here is wet.
+    /// Whether the ground is wet enough to shed water.
+    pub(crate) fn runs(&self, at: Entity) -> bool {
+        let biome = &self.components.biomes[&at];
+        biome.moisture + biome.standing_water >= RUNNING
+    }
+
+    /// The hex water runs on to from `from`, while the ground here is wet.
     pub(crate) fn downhill(
         &self,
         from: Entity,
         coordinates: &BTreeMap<(i32, i32), Entity>,
     ) -> Option<Entity> {
-        let biome = &self.components.biomes[&from];
-        if biome.moisture + biome.standing_water < RUNNING {
-            return None;
-        }
+        self.bed(from, coordinates).filter(|_| self.runs(from))
+    }
+
+    /// The bed water would take from `from`, wet or dry: its lowest neighbour, when lower.
+    pub(crate) fn bed(
+        &self,
+        from: Entity,
+        coordinates: &BTreeMap<(i32, i32), Entity>,
+    ) -> Option<Entity> {
         let here = &self.components.habitats[&from];
         hex_neighbours(here.x, here.y)
             .iter()

@@ -156,6 +156,7 @@
               :engine="engine"
               :selected="selected"
               :trace="trace"
+              :courses="courses"
               :flight="followFlight"
               :marks="mapMarks"
               :season-name="(stats as any).seasonName ?? 'Spring'"
@@ -364,7 +365,8 @@ import BottomDock from "@/components/simulation/BottomDock.vue";
 import { nv } from "@/components/simulation/nouveauAssets";
 import { buildDigest, type DigestLine } from "@/game/digest";
 import { elevationOf, phOf, siteById, stageNeed, STAGES, surveySite } from "@/game/sites";
-import { sampleReadings, traceWater, traceWords, trayWords, type Sample } from "@/game/fieldwork";
+import { sampleReadings, trayWords, type Sample } from "@/game/fieldwork";
+import { useWatercourses } from "@/composables/useWatercourses";
 import { animalLabel, fruitingBodies, listen, photograph, visibleFirsts } from "@/game/watching";
 import { habitatFit, pouchOptions, rewardSpecies, REWARD_SEEDS, type PouchOption } from "@/game/seeds";
 import { explainShift, type ShiftCause } from "@/game/shift";
@@ -876,7 +878,12 @@ const followable = computed(() =>
 const mapMarks = computed(() => {
   void viewVersion.value;
   const sim = engine.value;
-  return sim ? hexMarks(sim.getTags(), sim.getCrosses(), simDays.value) : {};
+  if (!sim) return {};
+  const marks = hexMarks(sim.getTags(), sim.getCrosses(), simDays.value);
+  for (const [id, drift] of Object.entries(strandlines.value)) {
+    if (drift) marks[id] = { ...(marks[id] ?? { tagged: 0, crossing: false }), strandline: drift };
+  }
+  return marks;
 });
 
 // The hex card's data and handlers, shared by the main and the calm view.
@@ -891,6 +898,7 @@ const hexCard = computed(() => {
     followable: followable.value,
     sample: hexSample.value,
     traceText: traceText.value,
+    strandline: strandlineHere.value,
     fungi: fungiHere.value,
     fit: plantFit.value ? { species: speciesInfo(interventionStore.selectedPlantSpecies).name, words: plantFit.value.words } : null,
   };
@@ -903,7 +911,8 @@ function onHexAction(action: HexAction) {
   else if (action === 'fungi') inspectFungiHere();
   else if (action === 'sample') applyToSelected('sample');
   else if (action === 'listen') listenHere();
-  else if (action === 'trace') traceFromSelected();
+  else if (action === 'trace') traceHere();
+  else if (action === 'strandline') searchStrandline();
   else noteHere();
 }
 
@@ -1395,9 +1404,14 @@ const hexSample = computed(() => {
     tray: trayWords(sample, stats.currentTick, id => speciesInfo(id).name, dayTicks),
   };
 });
-const trace = ref<Array<{ x: number; y: number }>>([]);
-const traceText = computed(() => (trace.value.length && selected.value && trace.value[0].x === selected.value.x && trace.value[0].y === selected.value.y ? traceWords(trace.value) : ''));
-watch(selected, () => { trace.value = []; });
+// ---- Water: traces, charted courses and their strandlines ----
+const { trace, traceText, courses, strandlines, strandlineHere, traceHere, searchStrandline } = useWatercourses({
+  hexes: () => (void viewVersion.value, [...(engine.value?.readChunks().values() ?? [])] as any[]),
+  selected,
+  terrain: () => profile.site.world.terrain,
+  pouch: () => interventionStore.seeds,
+  apply: (type, data) => applyToSelected(type, data),
+});
 
 // ---- Watching: photos, listening, the phenology calendar and following a pollinator ----
 const watchedHexes = () => [...(engine.value?.readChunks().values() ?? [])] as any[];
@@ -1473,12 +1487,6 @@ function startFollow(animal: string) {
   if (!selected.value) return;
   pause();
   follow.start(animal, selected.value);
-}
-function traceFromSelected() {
-  const sim = engine.value;
-  if (!sim || !selected.value) return;
-  trace.value = traceWater(sim.readChunks().values(), `chunk_${selected.value.x}_${selected.value.y}`);
-  noteAction('trace');
 }
 
 // The overview's figures week by week (the latest 24), for its trend lines.

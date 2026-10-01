@@ -14,7 +14,7 @@ pub fn seed_viability(reserve: f64) -> f64 {
     0.35 + 0.6 * reserve.min(1.0)
 }
 
-fn pouch_seed(species_id: String, extra: BTreeMap<String, Value>) -> Seed {
+pub(crate) fn pouch_seed(species_id: String, extra: BTreeMap<String, Value>) -> Seed {
     Seed {
         species_id,
         x: 0.5,
@@ -75,6 +75,9 @@ pub struct World {
     /// The latest soil and water sample of each hex, by hex id.
     #[serde(default)]
     pub samples: BTreeMap<String, Sample>,
+    /// Hexes the player traced water from: their courses are charted on the map.
+    #[serde(default)]
+    pub charted: BTreeSet<String>,
     /// Each species' trait spread when first recorded here.
     #[serde(default)]
     pub baselines: BTreeMap<String, Baseline>,
@@ -116,6 +119,7 @@ impl World {
             next_tag: 0,
             crosses: vec![],
             samples: BTreeMap::new(),
+            charted: BTreeSet::new(),
             baselines: BTreeMap::new(),
             weather: vec![],
             events: vec![],
@@ -334,7 +338,9 @@ impl World {
             }
             // Courses and samples are the engine's own, projected for reading; copies must not settle into the hex.
             let mut extra = chunk.extra;
-            extra.remove("downhill");
+            for key in ["bed", "running", "charted", "drift"] {
+                extra.remove(key);
+            }
             extra.remove("sample");
             extra.remove("fungi");
             extra.remove("fruiting");
@@ -569,7 +575,16 @@ impl World {
             return Err("Unknown chunk".into());
         }
         if ![
-            "plant", "collect", "cross", "tag", "sample", "irrigate", "cleanse", "ritual",
+            "plant",
+            "collect",
+            "cross",
+            "tag",
+            "sample",
+            "irrigate",
+            "cleanse",
+            "ritual",
+            "trace",
+            "strandline",
         ]
         .contains(&command.kind.as_str())
         {
@@ -711,6 +726,8 @@ impl World {
             }
             "tag" => self.tag_command(chunk, &command.data)?,
             "sample" => self.sample_command(chunk),
+            "trace" => self.trace_command(chunk),
+            "strandline" => self.strandline_command(chunk, &command.data)?,
             "cross" => self.cross_command(chunk, &command.data)?,
             _ => return Err("Unknown intervention type".into()),
         }

@@ -12,6 +12,8 @@ import { codexTotals } from '@/game/codex'
 import { isRipe } from '@/game/traits'
 import { fruitingBodies, listen, photograph, visibleFirsts } from '@/game/watching'
 import { describeHex } from '@/game/hexDescription'
+import { bedFrom } from '@/game/fieldwork'
+import catalogue from '@/database/catalogue.json'
 import { crossBarrier } from '@/game/hybrids'
 import type { Season } from '@/simulation/SpeciesRegistry'
 
@@ -21,6 +23,7 @@ import type { Season } from '@/simulation/SpeciesRegistry'
  * cross each spring. It reports how the site and the Codex come along, for tuning.
  */
 const YEARS = 10
+const WATER_BORNE = catalogue.plants.filter(plant => plant.seedDispersal === 'water').map(plant => plant.id)
 const WEEK = 7
 const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
 
@@ -119,8 +122,17 @@ function play(siteId: string) {
         if (mother && father && act(hex, 'cross', { mother: mother.id, father: father.id, prediction: {} })) break
       }
     }
-    // Trace the water once, in the first month.
-    if (day === 4 * WEEK) goals.note('trace')
+    // Trace the water once from the highest hex, in the first month; search its strandline each season, taking
+    // a seed from upstream where a stream flows in (the first such kind, where the game picks at random).
+    if (day === 4 * WEEK) act(hexes().sort((a, b) => b.elevation - a.elevation)[0], 'trace', {})
+    if (day % 90 < WEEK) {
+      for (const course of hexes().filter(hex => hex.charted)) {
+        const end = bedFrom(hexes(), course.id).pop()
+        const here = new Set([...Object.keys(pouch.seeds), ...hexes().flatMap(hex => { const ids: string[] = []; hex.species.forEach((p: any) => ids.push(p.speciesId)); return ids })])
+        const beyond = ['brook', 'valley'].includes(site.world.terrain ?? '') ? WATER_BORNE.find(id => !here.has(id)) : undefined
+        if (end) act(end, 'strandline', beyond ? { beyond } : {})
+      }
+    }
     // Goals and their rewards, as the game gives them.
     for (const goal of goals.evaluate(engine.getCurrentTick())) {
       const species = rewardSpecies(engine.readChunks().values() as any, pouch.seeds, stageNeed(progress.stage))

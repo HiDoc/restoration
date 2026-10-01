@@ -876,9 +876,17 @@ from), so the left column holds the one list to follow; the Restoration card kee
       - It leaves if its food runs out, and the dam slowly fails.
       - Rust: a fauna "engineer" with a dam command and a felling system; its effects visible on the map
         (dam mark, pond tint) and in traces.
-- [ ] Traces persist as watercourses drawn on the map, flowing or dry with the season.
-- [ ] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
+- [x] Traces persist as watercourses drawn on the map, flowing or dry with the season.
+- [x] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
       upstream, now and then a species from beyond the site.
+      Done: `trace` and `strandline` are engine commands; the engine keeps charted hexes with the site, and
+      projects each hex's `bed` (wet or dry), whether it is `running`, `charted`, and its `drift` seed.
+      `useWatercourses` (out of SimulationView) draws charted courses (blue where flowing, a dotted dry bed
+      beyond), badges strandlines with seed, and offers Strandline at a course's end: up to five drifted
+      seeds, plus one from upstream on the brook and valley sites, once a season. A "Strandline" lesson
+      follows "Where the Water Goes"; the chalk pit leaves it out (rain sinks, nothing floats). Harness:
+      Stable 721, 1176, 1085, 812; the meadow and wood find their strandline on day 91, the hollow late
+      (day 1715: its floating-seed plants already grow at the bottom).
 - [x] Water carries seed: water-dispersed plants (marsh marigold, yellow flag, alder, meadowsweet, loosestrife)
       spread downstream along courses. Rust.
       Done, with water re-planned on the way (agreed: brook valleys). Courses follow the land, not seepage: from

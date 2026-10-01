@@ -84,7 +84,7 @@ import LineIcon from './LineIcon.vue'
 import RowMenu, { type RowMenuItem } from './RowMenu.vue'
 import { nv } from './nouveauAssets'
 
-export type HexAction = 'plant' | 'collect' | 'cross' | 'fungi' | 'sample' | 'listen' | 'trace' | 'note'
+export type HexAction = 'plant' | 'collect' | 'cross' | 'fungi' | 'sample' | 'listen' | 'trace' | 'strandline' | 'note'
 
 const props = defineProps<{
   story: HexDescription
@@ -98,6 +98,8 @@ const props = defineProps<{
   fungi: string[]
   /** How the seed in hand would fare here, when Plant is armed. */
   fit: { species: string; words: string } | null
+  /** The end of a charted course, with seed to search for. */
+  strandline?: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -152,6 +154,7 @@ const actions = computed(() => {
     { id: 'sample', icon: 'sample', label: props.sample ? 'Resample' : 'Sample', hint: 'Read the soil and water; grow a tray of its seed', when: true },
     { id: 'listen', icon: 'listen', label: 'Listen', hint: 'Hear the birds and insects here and around', when: true },
     { id: 'trace', icon: 'trace', label: 'Trace', hint: 'Follow where the water runs from here', when: true },
+    { id: 'strandline', icon: 'seeds', label: 'Strandline', hint: 'Search where the water left the seed it carried', when: !!props.strandline },
     { id: 'note', icon: 'calendar', label: 'Note', hint: 'Note first flowers, fruit and arrivals in the calendar', when: true },
   ]
   return list.filter(action => action.when)

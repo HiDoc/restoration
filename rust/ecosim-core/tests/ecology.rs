@@ -1623,28 +1623,97 @@ fn water_runs_downhill_while_the_ground_is_wet() {
     )
     .unwrap();
     shape(&mut slope, |x, _| 1.0 - x as f64 * 0.5);
-    let downhill = |w: &World| {
+    let read = |w: &World, key: &str| {
         let chunks = w.snapshot()["chunks"].clone();
-        (0..3)
-            .map(|x| chunks[x]["downhill"].clone())
-            .collect::<Vec<_>>()
+        (0..3).map(|x| chunks[x][key].clone()).collect::<Vec<_>>()
     };
+    let bed = vec![json!("chunk_1_0"), json!("chunk_2_0"), Value::Null];
     for biome in slope.components.biomes.values_mut() {
         biome.moisture = 0.9;
     }
+    assert_eq!(read(&slope, "bed"), bed, "the bed runs down to the foot");
     assert_eq!(
-        downhill(&slope),
-        [json!("chunk_1_0"), json!("chunk_2_0"), Value::Null],
-        "wet ground sheds water down to the foot"
+        read(&slope, "running"),
+        vec![json!(true); 3],
+        "wet ground sheds water"
     );
     for biome in slope.components.biomes.values_mut() {
         biome.moisture = 0.3;
     }
+    assert_eq!(read(&slope, "bed"), bed, "the bed stays when dry");
     assert_eq!(
-        downhill(&slope),
-        vec![Value::Null, Value::Null, Value::Null],
+        read(&slope, "running"),
+        vec![json!(false); 3],
         "dry ground soaks it up"
     );
+}
+
+#[test]
+fn a_traced_course_is_charted_and_its_strandline_searched_once_a_season() {
+    let mut pond = world_with(
+        6,
+        SpeciesDefinition {
+            seed_dispersal: "water".into(),
+            ..SpeciesDefinition::default()
+        },
+    );
+    let species = pond.definitions.keys().next().unwrap().clone();
+    let (entity, hex) = pond
+        .components
+        .habitats
+        .iter()
+        .next()
+        .map(|(e, h)| (*e, h.id.clone()))
+        .unwrap();
+    let run = |w: &mut World, kind: &str, data: Value| {
+        w.submit(command(json!({"type": kind, "chunkId": hex, "data": data})))
+    };
+    run(&mut pond, "trace", json!({})).unwrap();
+    assert!(pond.snapshot()["chunks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["id"] == hex.as_str() && c["charted"] == true));
+
+    assert!(
+        run(&mut pond, "strandline", json!({})).is_err(),
+        "nothing drifted here yet"
+    );
+    let drifted = Seed {
+        species_id: species.clone(),
+        x: 0.2,
+        y: 0.7,
+        viability: 0.8,
+        maturity_ticks: 30,
+        extra: [("drift".to_owned(), json!(true))].into(),
+    };
+    pond.components
+        .habitats
+        .get_mut(&entity)
+        .unwrap()
+        .seeds
+        .extend([drifted.clone(), drifted]);
+    let before = pond.inventory.len();
+    run(&mut pond, "strandline", json!({"beyond": species, })).unwrap();
+    assert_eq!(
+        pond.inventory.len(),
+        before + 3,
+        "two drifted seeds and one from upstream"
+    );
+    assert!(pond
+        .inventory
+        .iter()
+        .all(|s| !s.extra.contains_key("drift")));
+    assert!(pond.components.habitats[&entity]
+        .seeds
+        .iter()
+        .all(|s| !s.extra.contains_key("drift")));
+    assert!(
+        run(&mut pond, "strandline", json!({"beyond": species})).is_err(),
+        "once a season"
+    );
+    pond.step(90).unwrap();
+    assert!(run(&mut pond, "strandline", json!({"beyond": species})).is_ok());
 }
 
 #[test]

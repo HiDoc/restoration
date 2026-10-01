@@ -53,19 +53,26 @@ export function trayWords(sample: Sample, tick: number, nameOf: (id: string) => 
     : 'Germination tray: nothing came up; the soil holds no live seed.'
 }
 
-interface FlowingHex { id: string; x: number; y: number; downhill?: string | null }
+interface FlowingHex { id: string; x: number; y: number; bed?: string | null; running?: boolean }
+
+/** The bed water takes from `start`, wet or dry, hex by hex down to where the land is lowest. */
+export function bedFrom<T extends FlowingHex>(hexes: Iterable<T>, start: string): T[] {
+  const byId = new Map<string, T>()
+  for (const hex of hexes) byId.set(hex.id, hex)
+  const path: T[] = []
+  // Always downhill, so the path cannot loop.
+  for (let at = byId.get(start); at; at = at.bed ? byId.get(at.bed) : undefined) path.push(at)
+  return path
+}
 
 /**
- * A marker released in a hex goes where the water runs: on to the lowest hex around, as long as the ground is wet
- * enough to shed water, until it stops. The engine carries floating seed the same way.
+ * A marker released in a hex goes where the water runs: down its bed, until it reaches ground too dry to shed
+ * water on, where it soaks in. The engine carries floating seed the same way.
  */
-export function traceWater(hexes: Iterable<FlowingHex>, start: string): FlowingHex[] {
-  const byId = new Map<string, FlowingHex>()
-  for (const hex of hexes) byId.set(hex.id, hex)
-  const path: FlowingHex[] = []
-  // Always downhill, so the path cannot loop.
-  for (let at = byId.get(start); at; at = at.downhill ? byId.get(at.downhill) : undefined) path.push(at)
-  return path
+export function traceWater<T extends FlowingHex>(hexes: Iterable<T>, start: string): T[] {
+  const bed = bedFrom(hexes, start)
+  const stop = bed.findIndex(hex => !hex.running)
+  return stop === -1 ? bed : bed.slice(0, stop + 1)
 }
 
 /** Where the marker went, in words. */

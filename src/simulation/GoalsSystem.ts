@@ -86,6 +86,11 @@ export const GOALS: Goal[] = [
     pointAt: ['[data-action="trace"]', MAP],
     learned: 'Water runs downhill from hex to hex and gathers where the ground is lowest. Where it stops the ground stays wet longest; the slopes above it dry first.',
   }),
+  lesson('strandline_1', 'Strandline', 1, (_, __, a) => a.strandline ?? 0, {
+    do: 'Follow a charted course to where it ends and choose Strandline: search what the water left.',
+    pointAt: ['[data-action="strandline"]', '[data-action="trace"]', MAP],
+    learned: 'Water sorts what it carries and drops it where it slows: a line of seed, twigs and leaves. Plants of wet ground spread this way, downstream from hex to hex; a stream also brings seed from beyond the site.',
+  }),
   lesson('cross_1', 'Pollen Carrier', 1, engine => engine.getCrosses().length, {
     do: 'Open a hex with plants in flower and choose Cross: pollen from one, seed on another.',
     pointAt: ['[data-action="cross"]', MAP],
@@ -112,11 +117,14 @@ export const GOALS: Goal[] = [
 
 // A site whose lesson is its soil begins with the sample.
 const FIRST: Record<string, string> = { chalk: 'sample_1' };
+// Lessons a site cannot teach: rain sinks into chalk, so no water carries seed there.
+const UNTAUGHT: Record<string, string[]> = { chalk: ['strandline_1'] };
 
 /** The goals in the order a site teaches them. */
 export function goalsFor(site: string): Goal[] {
-  const first = GOALS.find(goal => goal.id === FIRST[site]);
-  return first ? [first, ...GOALS.filter(goal => goal !== first)] : GOALS;
+  const taught = GOALS.filter(goal => !UNTAUGHT[site]?.includes(goal.id));
+  const first = taught.find(goal => goal.id === FIRST[site]);
+  return first ? [first, ...taught.filter(goal => goal !== first)] : taught;
 }
 
 /** How far the world is towards a goal, 0 to 1. */

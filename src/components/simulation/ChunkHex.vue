@@ -147,6 +147,7 @@ const marks = computed(() => {
   if (chunk.sample) list.push({ icon: 'sample', label: 'Sampled' });
   if (props.playerMarks?.tagged) list.push({ icon: 'tag', label: `${props.playerMarks.tagged} tagged` });
   if (props.playerMarks?.crossing) list.push({ icon: 'cross', label: 'A cross waits for its seedlings' });
+  if (props.playerMarks?.strandline) list.push({ icon: 'seeds', label: `${props.playerMarks.strandline} seeds on the strandline` });
   if (chunk.fruiting?.length) list.push({ icon: 'fungi', label: 'Fungi fruiting' });
   if ((chunk.biomeState?.deadwood ?? 0) > 0.1) list.push({ icon: 'deadwood', label: 'Dead wood' });
   return list;

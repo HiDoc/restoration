@@ -10,6 +10,14 @@
         @unhover="clearHovered"
         @select="$emit('select', $event)"
       />
+      <!-- Charted watercourses, flowing or dry, and the strandline at each end -->
+      <svg v-if="coursePaths.length" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <g v-for="course in coursePaths" :key="course.key">
+          <path v-if="course.dry" :d="course.dry" fill="none" stroke="#c8b98f" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5" opacity="0.8" />
+          <path v-if="course.wet" :d="course.wet" fill="none" stroke="#5fa7cf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85" />
+          <circle :cx="course.end.x" :cy="course.end.y" r="4" fill="#2b2118" stroke="#e2c26a" stroke-width="1.5" />
+        </g>
+      </svg>
       <!-- A traced marker's path along the water's flow -->
       <svg v-if="tracePath" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         <path :d="tracePath.d" fill="none" stroke="#bfe3f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" opacity="0.9" />
@@ -85,6 +93,8 @@ const props = defineProps<{
   tessellated?: boolean;
   /** Hexes a traced marker passes through, in order. */
   trace?: Array<{ x: number; y: number }>;
+  /** Charted watercourses: each bed, and how many of its steps flow now. */
+  courses?: Array<{ key: string; path: Array<{ x: number; y: number }>; flowing: number }>;
   /** Tagged plants and waiting crosses per hex id. */
   marks?: Record<string, HexMarks>;
   /** A followed animal's flight from one hex to the next; a new key restarts it. */
@@ -183,11 +193,23 @@ function centre(hex: { x: number; y: number }) {
   return { x: (hex.x - bounds.value.minX + (row % 2) * 0.5 + 0.5) * w, y: (row * 0.75 + 0.5) * w * TILE_RATIO };
 }
 
+const line = (points: Array<{ x: number; y: number }>) => points.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ');
+// Charted courses: the flowing stretch in water blue, the rest a dry bed.
+const coursePaths = computed(() => (props.courses ?? []).filter(course => course.path.length > 1).map(course => {
+  const points = course.path.map(centre);
+  return {
+    key: course.key,
+    wet: course.flowing > 0 ? line(points.slice(0, course.flowing + 1)) : '',
+    dry: course.flowing < points.length - 1 ? line(points.slice(course.flowing)) : '',
+    end: points[points.length - 1],
+  };
+}));
+
 // The trace as a line through tile centres, one second per hex for the moving marker.
 const tracePath = computed(() => {
   if (!props.trace || props.trace.length < 2) return null;
   const points = props.trace.map(centre);
-  return { d: points.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' '), start: points[0], steps: points.length - 1 };
+  return { d: line(points), start: points[0], steps: points.length - 1 };
 });
 
 const flightPath = computed(() => {

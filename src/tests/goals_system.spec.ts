@@ -20,7 +20,7 @@ describe('goals that teach', () => {
     const lessons = GOALS.filter(goal => goal.lesson);
     expect(GOALS.slice(0, lessons.length)).toEqual(lessons);
     expect(lessons.map(goal => goal.id)).toEqual([
-      'listen_1', 'sample_1', 'planted_1', 'interactions_1', 'collect_1', 'own_seed_1', 'trace_1', 'cross_1', 'seedling_1',
+      'listen_1', 'sample_1', 'planted_1', 'interactions_1', 'collect_1', 'own_seed_1', 'trace_1', 'strandline_1', 'cross_1', 'seedling_1',
     ]);
     for (const { lesson } of lessons) {
       expect(lesson!.do.length).toBeLessThan(120);
@@ -33,7 +33,9 @@ describe('goals that teach', () => {
   it('begin the chalk pit with its soil', () => {
     expect(goalsFor('chalk')[0].id).toBe('sample_1');
     expect(goalsFor('meadow')[0].id).toBe('listen_1');
-    expect(goalsFor('chalk')).toHaveLength(GOALS.length);
+    // Rain sinks into chalk: no strandline to search there.
+    expect(goalsFor('chalk').map(goal => goal.id)).not.toContain('strandline_1');
+    expect(goalsFor('chalk')).toHaveLength(GOALS.length - 1);
   });
 
   it('are done whenever the world meets them, once, and the player can choose which to work on', () => {

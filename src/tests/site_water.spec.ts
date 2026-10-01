@@ -5,8 +5,8 @@ import { elevationOf, phOf, siteById } from '@/game/sites'
 // Moisture marsh plants need (Purple Loosestrife, Meadowsweet, Alder all start near here).
 const WET = 0.6
 
-/** Share of hex-weeks over two years that a site's ground is as wet as a marsh. */
-function wetShare(siteId: string): number {
+/** Share of hex-weeks over two years that a site's ground is as wet as a marsh: everywhere, and on its upper half. */
+function wetShare(siteId: string): { all: number; upper: number } {
   const site = siteById(siteId)!
   const { width, height, seed } = site.world
   const engine = new SimulationEngine({
@@ -14,23 +14,30 @@ function wetShare(siteId: string): number {
     maxActiveChunks: width * height, seasonLengthTicks: 90, timePerTickMinutes: 1440, site: site.id,
   })
   engine.applyScenarioConditions({ biomeStates: site.conditions, elevation: elevationOf(site), ph: phOf(site), establishedSpecies: site.established, initialSpecies: site.established })
-  let wet = 0, total = 0
+  const count = { all: [0, 0], upper: [0, 0] }
   for (let week = 0; week < 104; week++) {
     engine.advance(7)
-    for (const chunk of engine.readChunks().values()) {
-      total += 1
-      if (chunk.biomeState.moisture + (chunk.biomeState.standingWater ?? 0) >= WET) wet += 1
+    const hexes = [...engine.readChunks().values()]
+    const middle = (Math.min(...hexes.map(h => h.elevation)) + Math.max(...hexes.map(h => h.elevation))) / 2
+    for (const chunk of hexes) {
+      const wet = chunk.biomeState.moisture + (chunk.biomeState.standingWater ?? 0) >= WET ? 1 : 0
+      count.all[0] += wet; count.all[1] += 1
+      if (chunk.elevation > middle) { count.upper[0] += wet; count.upper[1] += 1 }
     }
   }
-  return wet / total
+  return { all: count.all[0] / count.all[1], upper: count.upper[0] / count.upper[1] }
 }
 
 describe('the ground of each site', () => {
-  it('drains by its soil: chalk seldom wet, loam wet in winter, the clay hollow wet most of the time', () => {
+  it('drains by its soil, and groundwater wells up in the lowest ground', () => {
     const [chalk, meadow, hollow] = ['chalk', 'meadow', 'wetland'].map(wetShare)
-    expect(chalk).toBeLessThan(0.1)
-    expect(meadow).toBeGreaterThan(0.15)
-    expect(meadow).toBeLessThan(0.5)
-    expect(hollow).toBeGreaterThan(meadow * 1.5)
+    // Chalk driest, the clay hollow wettest.
+    expect(chalk.all).toBeLessThan(meadow.all)
+    expect(meadow.all).toBeLessThan(hollow.all)
+    // Chalk's upper slope almost never wet: only its foot, where the winterbourne rises.
+    expect(chalk.upper).toBeLessThan(0.05)
+    // Loam's upper slopes wet mostly in winter.
+    expect(meadow.upper).toBeGreaterThan(0.1)
+    expect(meadow.upper).toBeLessThan(0.4)
   }, 60_000)
 })

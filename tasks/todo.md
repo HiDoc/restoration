@@ -900,9 +900,14 @@ from), so the left column holds the one list to follow; the Restoration card kee
       capillary rise), and runoff vanished (now it runs down the course, pools where the land holds it, and
       leaves level ground). The meadow has a brook down its east side, the wood a stream down its middle.
       Harness: Stable meadow 721, woodland 721 (was 1176), wetland 1085, chalk 812 (was 721); every goal done.
-- [ ] Summers dry the soil hard everywhere (meadow and chalk near 0.05 to 0.3 by midsummer) and the brook is
-      not much wetter than the slopes: nothing feeds low ground once the rain stops. A groundwater term (base
-      flow to valley floors and the foot of slopes) would fix both; needs its own calibration.
+- [x] Summers dry the soil hard everywhere and the brook is not much wetter than the slopes.
+      Done: groundwater (`water.rs`, with hydrology and seepage moved out of `systems.rs`). Half the water that
+      sinks below the soil recharges a site-wide store, scaled by the ground (clay passes little, chalk is an
+      aquifer); 1.5% a day wells up in the lowest ground (below 70% of the site's relief), the lower the more.
+      Midsummer of year two, low against high ground: meadow 0.97 / 0.38, wood 0.87 / 0.36, chalk 0.49 / 0.26
+      (its foot runs in winter: a winterbourne). `site_water.spec.ts` checks the order (chalk driest, hollow
+      wettest) and dry upper ground on chalk. Harness: Stable meadow 546 (was 721), woodland 1176, wetland
+      1085, chalk 721; meadow drought deaths 285 (was 420); every goal done.
 - [ ] Restoration as a puzzle: each site's water layout (where the beaver goes, where water pools) decides what
       can grow where; the harness checks every site stays winnable whichever start hex the beaver gets.
 - [ ] Goals and a mystery for water (E1's chain gains "trace the water", "release the beaver", "collect a

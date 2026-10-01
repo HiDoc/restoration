@@ -78,6 +78,9 @@ pub struct World {
     /// Hexes the player traced water from: their courses are charted on the map.
     #[serde(default)]
     pub charted: BTreeSet<String>,
+    /// Water below the soil, shared by the site: recharged by what sinks, welling up in the lowest ground.
+    #[serde(default)]
+    pub groundwater: f64,
     /// The site's beaver, once released.
     #[serde(default)]
     pub beaver: Option<crate::beaver::Beaver>,
@@ -124,6 +127,7 @@ impl World {
             samples: BTreeMap::new(),
             charted: BTreeSet::new(),
             beaver: None,
+            groundwater: 0.0,
             baselines: BTreeMap::new(),
             weather: vec![],
             events: vec![],

@@ -54,24 +54,7 @@
     <!-- Analytical View (Original Layout) -->
     <template v-else>
     <div class="nouveau flex min-h-0 flex-1 flex-col">
-      <!-- Masthead -->
-      <header class="nv-masthead flex flex-shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-3 py-1.5 sm:flex-nowrap sm:px-5">
-        <h1 class="nv-wordmark text-3xl sm:text-[2.6rem]">EcoSim</h1>
-        <div class="leading-tight">
-          <p class="nv-display text-2xl text-[#f6eeda] sm:text-[1.7rem]">{{ seasonLabel }}</p>
-          <p class="nv-nums whitespace-nowrap text-base text-[#e8d5a3]/85">Year {{ currentYear }} · Day {{ simDays }}</p>
-        </div>
-        <div class="relative order-last mx-auto sm:order-none" role="img" :aria-label="`Season: ${seasonLabel}`">
-          <img :src="nv('seasons')" alt="" class="h-12 w-auto sm:h-16" />
-          <span class="nv-season-mark" :style="{ left: `${4.6 + seasonIndex * 22.8}%` }" aria-hidden="true"></span>
-        </div>
-        <!-- On a phone the dock carries the Codex and Sites -->
-        <div class="ml-auto hidden items-center gap-1.5 sm:flex">
-          <button type="button" class="research-panel nv-img-btn" title="Codex" aria-label="Open the Codex" @click="openCodex('plant')"><img :src="nv('btn-journal')" alt="" /></button>
-          <button type="button" class="nv-img-btn" title="Contemplative view" aria-label="Switch to contemplative view" @click="toggleViewMode"><img :src="nv('btn-settings')" alt="" /></button>
-          <button type="button" class="nv-img-btn" title="Restoration sites" aria-label="Restoration sites" @click="showSites = true"><img :src="nv('btn-map')" alt="" /></button>
-        </div>
-      </header>
+      <SiteMasthead :season-label="seasonLabel" :season-index="seasonIndex" :year="currentYear" :day="simDays" @codex="openCodex('plant')" @calm="toggleViewMode" @sites="showSites = true" />
 
       <!-- Phone: one column, map first. Tablet: the map beside one column of panels. Laptop and up: three columns. -->
       <main class="grid min-h-0 flex-1 auto-rows-max grid-cols-1 gap-3 overflow-y-auto p-2 sm:p-3 md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)] md:overflow-hidden lg:grid-rows-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)_18rem]">
@@ -87,62 +70,9 @@
             @focus="goalsStore.focus"
           />
 
-          <section class="nv-panel p-3">
-            <h3 class="nv-subheading">Time</h3>
-            <div class="mt-1 grid grid-cols-3 gap-1">
-              <button
-                type="button"
-                class="nv-btn nv-time-btn"
-                :aria-label="isRunning ? 'Pause' : 'Play, one day at a time'"
-                :disabled="timeBlocked"
-                @click="toggleRunState"
-              ><span aria-hidden="true">{{ isRunning ? '❚❚' : '▶' }}</span>{{ isRunning ? 'Pause' : 'Play' }}</button>
-              <button type="button" class="nv-btn nv-time-btn" aria-label="Advance one week" :disabled="timeBlocked" @click="advanceTime('week')">
-                <span aria-hidden="true">▶▶</span>Week
-              </button>
-              <button type="button" class="nv-btn nv-time-btn" aria-label="Advance to the next season" :disabled="timeBlocked" @click="advanceTime('season')">
-                <span aria-hidden="true">▶▶▶</span>Season
-              </button>
-            </div>
-            <p v-if="advancing" class="nv-small nv-muted mt-1 text-center" role="status">Time passes…</p>
-            <input
-              type="range"
-              class="nv-range mt-2"
-              min="-1"
-              :max="historyFrames.length - 1"
-              :value="selectedHistoryIndex"
-              :aria-label="selectedHistoryIndex === -1 ? 'Live view' : `History frame ${selectedHistoryIndex}`"
-              @input="onScrubHistory(($event.target as HTMLInputElement).valueAsNumber)"
-            />
-            <p class="nv-small nv-muted nv-nums text-center">{{ selectedHistoryIndex === -1 ? 'Live' : `Memory, day ${historyFrames[selectedHistoryIndex]?.tick ?? ''}` }}</p>
-          </section>
+          <TimeCard :running="isRunning" :blocked="timeBlocked" :advancing="!!advancing" :frames="historyFrames" :shown="selectedHistoryIndex" @toggle="toggleRunState" @advance="advanceTime" @scrub="onScrubHistory" />
 
-          <section class="intervention-panel nv-panel p-3">
-            <h3 class="nv-subheading">Interventions</h3>
-            <div class="mt-1 grid grid-cols-3 gap-1">
-              <button
-                v-for="action in interventionActions"
-                :key="action.id"
-                type="button"
-                class="nv-btn flex flex-col items-center gap-0.5 px-0.5 py-1.5"
-                :title="action.hint"
-                :data-intervention="action.id"
-                :aria-pressed="interventionStore.selectedIntervention === action.id"
-                @click="toggleIntervention(action.id)"
-              >
-                <img :src="nv(action.icon)" alt="" class="h-6 w-6 object-contain" />
-                <span>{{ action.label }}</span>
-              </button>
-            </div>
-            <template v-if="pouch.length">
-              <label class="nv-small nv-muted mt-1.5 block" for="nv-plant-species">Seeds in your pouch</label>
-              <select id="nv-plant-species" v-model="pouchChoice" class="nv-btn mt-0.5 w-full">
-                <option v-for="seed in pouch" :key="seed.key" :value="seed.key">{{ seed.label }}</option>
-              </select>
-            </template>
-            <p v-else class="nv-small nv-muted mt-1.5">No seeds yet. Collect them from ripe plants.</p>
-            <p v-if="interventionStore.selectedIntervention" class="nv-small mt-1 text-center font-bold">Click a hex to {{ interventionStore.selectedIntervention === 'plant' ? 'see how it would fare' : 'apply' }}</p>
-          </section>
+          <InterventionsCard v-model:choice="pouchChoice" :armed="interventionStore.selectedIntervention" :pouch="pouch" @toggle="toggleIntervention" />
         </aside>
 
         <!-- Hex world map -->
@@ -182,102 +112,23 @@
 
         <!-- World overview, events, scenario -->
         <aside class="order-3 flex min-h-0 flex-col gap-2 md:order-none md:col-start-2 md:row-start-2 md:overflow-y-auto lg:col-start-auto lg:row-start-auto">
-          <section class="nv-ornate">
-            <h2 class="nv-heading">World Overview</h2>
-            <div class="nv-nums mt-1.5 grid gap-1 text-sm">
-              <div v-for="row in overviewRows" :key="row.label" class="nv-row">
-                <span class="flex items-center gap-2"><img :src="nv(row.icon)" alt="" class="h-5 w-5 object-contain" />{{ row.label }}</span>
-                <span class="flex items-center gap-2">
-                  <Sparkline :values="overviewTrend.map(point => point[row.label] ?? 0)" :label="`${row.label} over the last ${overviewTrend.length} weeks`" />
-                  <span v-if="row.bar !== undefined" class="nv-bar inline-block w-20" :class="row.barClass"><span :style="{ width: `${Math.round(row.bar * 100)}%` }"></span></span>
-                  <strong v-if="row.bar === undefined" class="min-w-[2.25rem] text-right text-base font-normal">{{ row.value }}</strong>
-                </span>
-              </div>
-            </div>
-          </section>
+          <WorldOverviewCard :key="worldKey" :chunks="chunkGrid" :vitality="stats.avgVitality" :pollution="stats.avgPollution" :day="stats.currentTick" />
 
-          <section ref="eventsCard" class="event-log-container nv-panel p-3">
-            <div class="flex items-center justify-between">
-              <h2 class="nv-heading">Recent Events</h2>
-              <button type="button" class="nv-link" @click="showAllEvents = !showAllEvents">{{ showAllEvents ? '← Less' : 'See All →' }}</button>
-            </div>
-            <ul class="mt-1.5 grid">
-              <li v-if="recentEvents.length === 0" class="nv-small nv-muted">No events yet. Press play to start the season.</li>
-              <li v-for="event in recentEvents" :key="event.id" class="nv-row items-start py-1 text-[0.8rem]">
-                <img :src="nv(eventIcon(event.message))" alt="" class="mt-0.5 h-5 w-5 flex-shrink-0 object-contain" />
-                <span class="min-w-0 flex-1 leading-snug">{{ event.message }}</span>
-                <span class="nv-muted nv-nums flex-shrink-0">Day {{ event.tick }}</span>
-              </li>
-            </ul>
-          </section>
+          <RecentEventsCard :events="recentEvents" :show-all="showAllEvents" @more="showAllEvents = !showAllEvents" />
 
-          <section ref="scenarioCard" class="nv-panel flex-1 p-3">
-            <div class="flex items-center justify-between">
-              <h2 class="nv-heading">Restoration site</h2>
-              <button type="button" class="nv-link" @click="showSites = true">Sites</button>
-            </div>
-            <div class="mt-1.5 flex gap-2.5">
-              <img :src="siteScene" alt="" class="h-16 w-16 flex-shrink-0 rounded border border-[#8a6d1f] object-cover" />
-              <div class="min-w-0">
-                <p class="font-bold leading-tight">{{ profile.site.name }}</p>
-                <p class="nv-small nv-muted">{{ profile.site.blurb }}</p>
-              </div>
-            </div>
-            <ol class="mt-2 grid gap-0.5" aria-label="Restoration stages">
-              <li v-for="(stage, index) in STAGES.slice(1)" :key="stage.title" class="nv-row text-[0.8rem]">
-                <span class="flex min-w-0 items-center gap-1.5">
-                  <span class="nv-check" :aria-checked="profile.siteProgress.stage > index" role="checkbox" aria-readonly="true"></span>
-                  <span :class="profile.siteProgress.stage === index ? 'font-bold' : ''">{{ stage.title }}</span>
-                </span>
-              </li>
-            </ol>
-            <p v-if="nextStageGoal" class="nv-small mt-1">Next: {{ nextStageGoal }}</p>
-            <p v-else class="nv-small mt-1 font-bold">Restored.</p>
-          </section>
+          <RestorationCard :name="profile.site.name" :blurb="profile.site.blurb" :scene="siteScene" :stage="profile.siteProgress.stage" :next="nextStageGoal" @sites="showSites = true" />
         </aside>
       </main>
 
-      <!-- Discoveries: brief, non-blocking notes as the player learns something new -->
-      <ol class="nouveau-toasts pointer-events-none fixed bottom-24 left-1/2 z-[60] grid -translate-x-1/2 gap-1.5" aria-live="polite">
-        <li v-for="toast in toasts" :key="toast.id" class="nv-panel nv-small text-[#2b2118] shadow-lg">
-          <button v-if="toast.opens" type="button" class="pointer-events-auto flex items-center gap-2 px-3 py-1.5 text-left" :title="toast.opens === 'journal' ? 'Open the Journal' : 'Open the Codex'" @click="openFromToast(toast.opens)">
-            <img :src="nv(toast.icon)" alt="" class="h-5 w-5" />{{ toast.text }}
-          </button>
-          <span v-else class="flex items-center gap-2 px-3 py-1.5"><img :src="nv(toast.icon)" alt="" class="h-5 w-5" />{{ toast.text }}</span>
-        </li>
-      </ol>
+      <ToastList :toasts="toasts" @open="openFromToast" />
 
       <footer class="nv-dock-band flex min-w-0 flex-shrink-0 items-end">
         <BottomDock class="min-w-0 flex-1" :active="dockTab" @select="onDockSelect" />
       </footer>
 
-    <!-- The land emptied: say what the player saw cause it, and let life go on -->
-    <Modal :show="extinction.triggered" title="Ecosystem shift" :subtitle="`Year ${currentYear} · Day ${simDays}`" size="md" centered :closable="false">
-        <p class="nv-small mt-2 text-center">No plants or living seed remain. The land will stay open until something arrives or you sow it.</p>
-        <ul class="mt-3 grid gap-1.5">
-          <li v-if="extinction.causes.length === 0" class="nv-small nv-muted text-center">The last plants faded without a clear cause.</li>
-          <li v-for="cause in extinction.causes" :key="cause.text" class="nv-row text-sm">
-            <span>{{ cause.text }}</span>
-            <button v-if="cause.chunkId" type="button" class="nv-link flex-shrink-0" @click="inspectShift(cause.chunkId)">Inspect</button>
-          </li>
-        </ul>
-        <div class="mt-3 flex justify-center">
-          <button type="button" class="nv-btn px-5 py-1.5 text-sm font-bold" @click="acknowledgeShift">Continue</button>
-        </div>
-    </Modal>
+    <ShiftModal :show="extinction.triggered" :subtitle="`Year ${currentYear} · Day ${simDays}`" :causes="extinction.causes" @inspect="inspectShift" @continue="acknowledgeShift" />
 
-    <Modal :show="!!digest" :title="digest?.title" :subtitle="`Year ${currentYear} · Day ${simDays}`" size="md" centered @close="digest = null">
-        <ul v-if="digest" class="mt-3 grid gap-1.5">
-          <li v-if="digest.lines.length === 0" class="nv-small nv-muted text-center">A quiet stretch: nothing notable changed.</li>
-          <li v-for="line in digest.lines" :key="line.text" class="nv-row text-sm">
-            <span class="flex items-center gap-2"><img :src="nv(DIGEST_ICONS[line.icon])" alt="" class="h-5 w-5 flex-shrink-0 object-contain" />{{ line.text }}</span>
-            <button v-if="line.chunkId" type="button" class="nv-link flex-shrink-0" @click="inspectDigestLine(line.chunkId)">Inspect</button>
-          </li>
-        </ul>
-        <div class="mt-3 flex justify-center">
-          <button type="button" class="nv-btn px-5 py-1.5 text-sm font-bold" @click="digest = null">Continue</button>
-        </div>
-    </Modal>
+    <DigestModal :digest="digest" :subtitle="`Year ${currentYear} · Day ${simDays}`" @close="digest = null" @inspect="inspectDigestLine" />
 
     </div>
     </template>
@@ -352,14 +203,21 @@ import PhotoCard from "@/components/simulation/PhotoCard.vue";
 import Modal from "@/components/simulation/Modal.vue";
 import HexCard, { type HexAction } from "@/components/simulation/HexCard.vue";
 import { hexMarks } from "@/game/mapMarks";
-import Sparkline from "@/components/simulation/Sparkline.vue";
+import WorldOverviewCard from "@/components/simulation/WorldOverviewCard.vue";
+import SiteMasthead from "@/components/simulation/SiteMasthead.vue";
+import TimeCard from "@/components/simulation/TimeCard.vue";
+import InterventionsCard from "@/components/simulation/InterventionsCard.vue";
+import RecentEventsCard from "@/components/simulation/RecentEventsCard.vue";
+import RestorationCard from "@/components/simulation/RestorationCard.vue";
+import ToastList from "@/components/simulation/ToastList.vue";
+import ShiftModal from "@/components/simulation/ShiftModal.vue";
+import DigestModal from "@/components/simulation/DigestModal.vue";
 import { HOPS } from "@/composables/useFollow";
 import { HABITAT_LOOK } from "@/components/simulation/habitatLook";
 import type { Goal } from "@/simulation/GoalsSystem";
 import type { CodexTab } from "@/game/codex";
 import FloatingControls from "@/components/simulation/FloatingControls.vue";
 import BottomDock from "@/components/simulation/BottomDock.vue";
-import { nv } from "@/components/simulation/nouveauAssets";
 import { elevationOf, phOf, siteById, stageNeed, STAGES, surveySite } from "@/game/sites";
 import { sampleReadings, trayWords, type Sample } from "@/game/fieldwork";
 import { useWatercourses } from "@/composables/useWatercourses";
@@ -367,8 +225,8 @@ import { HISTORY, useMapHistory } from "@/composables/useMapHistory";
 import { useToasts } from "@/composables/useToasts";
 import { useOptions } from "@/composables/useOptions";
 import { useWatching } from "@/composables/useWatching";
-import { DIGEST_ICONS, useTimeLapse } from "@/composables/useTimeLapse";
-import { eventIcon, useEventFeed } from "@/composables/useEventFeed";
+import { useTimeLapse } from "@/composables/useTimeLapse";
+import { useEventFeed } from "@/composables/useEventFeed";
 import { animalLabel } from "@/game/watching";
 import { habitatFit, pouchOptions, rewardSpecies, REWARD_SEEDS, type PouchOption } from "@/game/seeds";
 import { explainShift, type ShiftCause } from "@/game/shift";
@@ -463,6 +321,8 @@ const selectedChunkForInspection = ref<any>(null);
 
 // The engine is not reactive; this counter tells the view it has changed (a tick, an action, a load).
 const viewVersion = ref(0);
+/** A new world (founded or loaded): the overview starts its trends afresh. */
+const worldKey = ref(0);
 const chunkGrid = computed(() => {
   void viewVersion.value;
   if (!engine.value) return [] as any[];
@@ -535,7 +395,7 @@ function initializeWorld(carriedPouch?: unknown[]) {
   engine.value.activateAllChunks();
 
   feed.clear();
-  overviewTrend.value = [];
+  worldKey.value++;
   selectedChunkForInspection.value = null;
   selected.value = null;
   extinctionGraceUntilTick = 50;
@@ -648,7 +508,6 @@ function refreshView() {
   updateStats();
   feed.readWeather(engine.value);
   if (reached(HISTORY.captureEvery)) captureHistory(stats.currentTick);
-  if (reached(7)) captureTrend();
   if (options.autoSave && db && reached(Math.max(1, persist.interval))) saveSnapshot();
 }
 
@@ -949,7 +808,7 @@ function applySnapshot(snap: SimSnapshot) {
   selected.value = null;
   clearHistory();
   feed.clear();
-  overviewTrend.value = [];
+  worldKey.value++;
   updateStats();
   captureHistory(stats.currentTick);
   pushEvent(`📥 Loaded snapshot #${snap.id} @ tick ${snap.tick}`);
@@ -1042,8 +901,6 @@ const feed = useEventFeed({
   showAll: showAllEvents,
 });
 const { push: pushEvent, read: readJournal, recent: recentEvents } = feed;
-const eventsCard = ref<HTMLElement | null>(null);
-const scenarioCard = ref<HTMLElement | null>(null);
 
 const seasonIndex = computed(() =>
   Math.max(0, ['spring', 'summer', 'autumn', 'winter'].indexOf(String((stats as any).seasonName ?? 'spring').toLowerCase()))
@@ -1053,7 +910,6 @@ const seasonLabel = computed(() => {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 });
 const simDays = computed(() => Math.floor((stats as any).simDays ?? stats.currentTick));
-const cleanliness = computed(() => Math.max(0, Math.min(1, 1 - (stats.avgPollution || 0))));
 
 // ---- Codex and discoveries ----
 const showCodex = ref(false);
@@ -1106,16 +962,10 @@ function inspectShift(chunkId: string) {
 
 
 
-const interventionActions = [
-  { id: 'plant' as const, label: 'Plant', icon: 'icon-plants', hint: 'Plant the selected species in a hex' },
-  { id: 'irrigate' as const, label: 'Restore', icon: 'icon-restore', hint: 'Restore water to a hex' },
-  { id: 'cleanse' as const, label: 'Clean', icon: 'icon-clean', hint: 'Cleanse pollution from a hex' },
-];
-
-interface StatRow { label: string; icon: string; value: string | number; bar?: number; barClass?: string }
 
 
-function toggleIntervention(type: (typeof interventionActions)[number]['id']) {
+
+function toggleIntervention(type: 'plant' | 'irrigate' | 'cleanse') {
   interventionStore.selectIntervention(interventionStore.selectedIntervention === type ? null : type);
 }
 
@@ -1129,26 +979,10 @@ function onDockSelect(key: string) {
   else if (key === 'settings') showSettings.value = true;
 }
 
-function fmt01(value: number | undefined): string {
-  if (!Number.isFinite(value)) return '—';
-  return (value as number).toFixed(2);
-}
 
 
 const siteScene = computed(() => HABITAT_LOOK[profile.site.habitat].scene);
 
-// What lives on the map now: kinds of plants and animals, and how many plants.
-const life = computed(() => {
-  const plants = new Set<string>(), birds = new Set<string>(), pollinators = new Set<string>();
-  let plantCount = 0;
-  for (const chunk of chunkGrid.value as any[]) {
-    chunk.species?.forEach((plant: { speciesId: string }) => { plants.add(plant.speciesId); plantCount += 1; });
-    for (const [id, count] of Object.entries((chunk.fauna ?? {}) as Record<string, number>)) {
-      if (count >= 1) (speciesInfo(id).kind === 'bird' ? birds : pollinators).add(id);
-    }
-  }
-  return { plantKinds: plants.size, plantCount, birdKinds: birds.size, pollinatorKinds: pollinators.size };
-});
 
 
 // A fresh view of the selected hex each time the world changes, so everything read from it follows.
@@ -1188,22 +1022,6 @@ const { trace, traceText, courses, strandlines, strandlineHere, beaverHere, trac
   apply: (type, data) => applyToSelected(type, data),
 });
 
-// The overview's figures week by week (the latest 24), for its trend lines.
-const TREND_WEEKS = 24;
-const overviewTrend = ref<Array<Record<string, number>>>([]);
-function captureTrend() {
-  const point = Object.fromEntries(overviewRows.value.map(row => [row.label, row.bar ?? Number(row.value)]));
-  overviewTrend.value = [...overviewTrend.value, point].slice(-TREND_WEEKS);
-}
-
-const overviewRows = computed<StatRow[]>(() => [
-  { label: 'Vitality', icon: 'icon-vitality', value: fmt01(stats.avgVitality), bar: stats.avgVitality, barClass: 'nv-bar-leaf' },
-  { label: 'Cleanliness', icon: 'icon-moisture', value: fmt01(cleanliness.value), bar: cleanliness.value, barClass: 'nv-bar-water' },
-  { label: 'Plant species', icon: 'icon-species', value: life.value.plantKinds },
-  { label: 'Plants', icon: 'icon-plants', value: life.value.plantCount },
-  { label: 'Bird species', icon: 'icon-birds', value: life.value.birdKinds },
-  { label: 'Pollinator species', icon: 'icon-pollinators', value: life.value.pollinatorKinds },
-]);
 const pouch = computed(() =>
   pouchOptions(interventionStore.pouchByOrigin, id => knowledgeStore.knowledge.names[id] ?? speciesInfo(id).name, id => siteById(id)?.name ?? id)
 );

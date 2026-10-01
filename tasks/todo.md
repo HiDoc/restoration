@@ -918,12 +918,17 @@ from), so the left column holds the one list to follow; the Restoration card kee
       The water lessons teach it instead.
 
 ### E3. File splits (no file over 500 lines)
-- [ ] `SimulationView.vue` (1720): masthead, left column, right column, dialogs and the progress/reward logic
-      into components and composables.
-- [ ] `SimulationEngine.ts` (1093), `SpeciesDatabase.ts` (532).
-- [ ] Rust: `systems.rs` (992) by system, `world.rs` (934), `model.rs` (580), `tests/ecology.rs` (1783) by topic.
-- [ ] Done alongside E1/E2 where they touch these files; the rest as one pure refactor with no behaviour change,
-      checked by the full suite and an unchanged harness result.
+- [x] `SimulationView.vue` (1720 → 499): cards and modals into components (`WorldOverviewCard`, `SiteMasthead`,
+      `TimeCard`, `InterventionsCard`, `RecentEventsCard`, `RestorationCard`, `ToastList`, `ShiftModal`,
+      `DigestModal`); logic into composables (`useSimulation` engine and loop, `useSiteSession` found/save/load/
+      travel, `useHexSelection`, `useProgress` goals and stages, `useShift`, `usePouch`, `useMapHistory`,
+      `useToasts`, `useEventFeed`, `useOptions`, `useWatching`, `useTimeLapse`). Dead code dropped: the unused
+      `defineExpose`, `gameplay.difficulty`, fade styles.
+- [x] `SimulationEngine.ts` (1093 → 479), `SpeciesDatabase.ts` (532 → 490).
+- [x] Rust: `systems.rs` into `plants.rs`/`fauna.rs`, `world.rs` into `sync.rs`/`commands.rs`/`validation.rs`,
+      `tests/ecology.rs` by topic. Every source file is now under 500 lines.
+- [x] Checked by the full suite, both type checks, the browser (select, Listen goal and reward, Week digest,
+      save/load, calm view) and an unchanged harness result.
 
 ### E decisions (settled 2026-09-30: both recommendations accepted)
 1. Beaver placement: one free choice of hex at the start of a site.

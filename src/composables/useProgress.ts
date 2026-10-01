@@ -1,0 +1,100 @@
+/**
+ * Goals and the site's stages, checked once per displayed tick: completed goals and new stages send seed, each
+ * lesson learned is told once on the goal pin, and a ring points at the control the current goal needs.
+ */
+import { computed, ref, type Ref } from 'vue'
+import type { SimulationEngine } from '@/simulation/SimulationEngine'
+import type { Goal } from '@/simulation/GoalsSystem'
+import type { Discovery } from '@/game/knowledge'
+import { siteById, stageNeed, STAGES, surveySite } from '@/game/sites'
+import { rewardSpecies, REWARD_SEEDS } from '@/game/seeds'
+import { list } from '@/game/hexDescription'
+import { speciesInfo } from '@/game/speciesInfo'
+import { useGoalsStore } from '@/stores/goalsStore'
+import { useTutorialStore } from '@/stores/tutorialStore'
+import { useProfileStore } from '@/stores/profileStore'
+import { useInterventionStore } from '@/stores/interventionStore'
+import { useKnowledgeStore } from '@/stores/knowledgeStore'
+import { usePointer } from './usePointer'
+
+const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
+
+export function useProgress(world: {
+  engine: Ref<SimulationEngine | null>
+  /** Re-read when the world changes. */
+  tick: () => number
+  notify: (icon: string, text: string) => void
+  announce: (found: Discovery[]) => void
+  push: (message: string) => void
+}) {
+  const goals = useGoalsStore()
+  const tutorial = useTutorialStore()
+  const profile = useProfileStore()
+  const interventions = useInterventionStore()
+  const knowledge = useKnowledgeStore()
+
+  /** Lessons done for the first time, told one at a time on the pin. */
+  const toTell = ref<Goal[]>([])
+
+  function evaluate(tick: number) {
+    const done = goals.evaluate(tick)
+    if (done.length) rewardGoals(done.map(goal => goal.title))
+    toTell.value.push(...done.filter(goal => goal.lesson && !tutorial.learned.has(goal.id)))
+    if (world.engine.value) reportSite(world.engine.value)
+  }
+
+  /** The player did something: note it and check the goals now, not at the next tick (time may be paused). */
+  function noteAction(action: string) {
+    goals.note(action)
+    if (world.engine.value) evaluate(world.engine.value.getCurrentTick())
+  }
+
+  function tellNext() {
+    const told = toTell.value.shift()
+    if (told) tutorial.markLearned(told.id)
+  }
+  usePointer(computed(() => (tutorial.enabled && !toTell.value.length ? goals.current?.lesson?.pointAt ?? null : null)))
+
+  /** Put seed of a plant the site lacks, favouring what its next stage needs, into the pouch. */
+  function giveSeeds(): string | null {
+    const sim = world.engine.value
+    const species = sim && rewardSpecies(sim.readChunks().values() as any, interventions.seeds, stageNeed(profile.siteProgress.stage))
+    if (species) interventions.addSeeds({ [species]: REWARD_SEEDS })
+    return species || null
+  }
+
+  /** Completed goals each send seed of a plant the site lacks; goals done together make one line. */
+  function rewardGoals(titles: string[]) {
+    const sent = titles.map(giveSeeds).filter((id): id is string => !!id)
+    const seeds = sent.length ? `: ${list(sent.map(id => `${REWARD_SEEDS} ${speciesInfo(id).name}`))} seeds arrive` : ''
+    world.notify('icon-plants', `${list(titles)} done${seeds}.`)
+  }
+
+  /** Survey the site and tell the player when it reaches a stage. */
+  function reportSite(sim: SimulationEngine) {
+    const config = sim.getConfig()
+    const seasonIndex = Math.floor(sim.getCurrentTick() * (config.timePerTickMinutes ?? 1440) / 1440 / (config.seasonLengthTicks ?? 90))
+    world.announce(knowledge.investigate(profile.currentSite, { season: SEASONS[seasonIndex % 4], chunks: sim.readChunks().values() }, sim.getCurrentTick()))
+    const news = profile.update(surveySite(sim.readChunks().values()), seasonIndex)
+    if (!news.reached) return
+    const text = news.restored ? `${profile.site.name} is restored.` : `${profile.site.name} has reached a new stage: ${news.reached}.`
+    world.notify('icon-diversity', text)
+    world.push(text)
+    if (!news.restored) {
+      const species = giveSeeds()
+      if (species) world.notify('icon-plants', `For ${news.reached}: ${REWARD_SEEDS} ${speciesInfo(species).name} seeds arrive.`)
+    }
+    if (news.unlocked) world.notify('icon-observe', `${siteById(news.unlocked)?.name} is open to you.`)
+    profile.save()
+  }
+
+  const nextStageGoal = computed(() => {
+    const stage = STAGES[profile.siteProgress.stage + 1]
+    const sim = world.engine.value
+    if (!stage || !sim) return null
+    void world.tick()
+    return stage.goal(surveySite(sim.readChunks().values()), profile.site.targets, profile.siteProgress)
+  })
+
+  return { toTell, evaluate, noteAction, tellNext, nextStageGoal }
+}

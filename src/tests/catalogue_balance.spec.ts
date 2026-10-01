@@ -7,7 +7,8 @@ import { elevationOf, siteById } from '@/game/sites'
 // site must draw animals, and no plant may take over.
 const YEARS = 2
 const SITE_ANIMALS: Record<string, string[]> = {
-  meadow: ['buff_tailed_bumblebee', 'common_blue', 'blackbird'],
+  // A thrush on the haws: Song Thrush or Blackbird, whichever the weather brings first (here the Song Thrush).
+  meadow: ['buff_tailed_bumblebee', 'common_blue', 'song_thrush'],
   woodland: ['blue_tit', 'jay'],
   // Short-range spring bees such as the Tawny Mining Bee wait until cover links the hollow to the edge.
   wetland: ['buff_tailed_bumblebee', 'reed_warbler', 'reed_bunting'],

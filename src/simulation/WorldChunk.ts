@@ -28,6 +28,7 @@ export interface BiomeState {
   succession: number;    // [0-1] Ecological succession stage (0=pioneer, 1=climax)
   standingWater?: number; // [0-1] Water standing above saturated ground (pond depth)
   ph?: number; // Soil pH, set by the site's ground
+  permeability?: number; // How freely water sinks through the ground, 0 (clay) to 1 (chalk)
 }
 
 /**

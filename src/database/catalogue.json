@@ -2181,7 +2181,7 @@
       "clonalRate": 0,
       "floodTolerance": 0.1,
       "reproductionThreshold": 0.3,
-      "reproductionNeed": 0.75,
+      "reproductionNeed": 0.6,
       "seedProduction": 60,
       "seedMaturityTicks": 20,
       "temperatureRange": {

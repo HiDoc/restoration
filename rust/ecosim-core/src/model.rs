@@ -72,6 +72,8 @@ pub struct Biome {
     pub ph: f64,
     /// Dead wood lying in the hex [0-1], left by trees and shrubs that died; it rots back into the soil.
     pub deadwood: f64,
+    /// How freely water sinks through the ground beneath [0-1]: 0 for clay and loam, 1 for chalk.
+    pub permeability: f64,
 }
 impl Default for Biome {
     fn default() -> Self {
@@ -87,6 +89,7 @@ impl Default for Biome {
             standing_water: 0.0,
             ph: 6.5,
             deadwood: 0.0,
+            permeability: 0.0,
         }
     }
 }

@@ -22,7 +22,7 @@ export interface Site {
    * bottom; unset is flat ground. */
   world: { width: number; height: number; seed: number; terrain?: 'basin' | 'slope' }
   /** Starting ground, applied to every hex. */
-  conditions?: { moisture?: number; pollution?: number; nutrients?: number }
+  conditions?: { moisture?: number; pollution?: number; nutrients?: number; permeability?: number }
   /** The ground's typical soil pH; hexes vary a little around it. */
   soilPh: number
   /** Plants already growing in the centre when the site is founded. */
@@ -42,6 +42,8 @@ export const SITES: Site[] = [
     world: { width: 6, height: 6, seed: 12345 },
     soilPh: 6.5,
     established: STARTING_MEADOW,
+    // Loam: drains, but stays damp through winter.
+    conditions: { permeability: 0.3 },
     starterSeeds: STARTER_SEEDS,
     targets: { cover: 0.5, plantKinds: 8, pollinatorKinds: 2, birdKinds: 2 },
     unlocks: 'woodland',
@@ -52,7 +54,8 @@ export const SITES: Site[] = [
     habitat: 'woodland',
     blurb: 'Clear-felled twenty years ago. Bracken took the ground; a few old oaks and birches still stand.',
     world: { width: 6, height: 6, seed: 2718 },
-    conditions: { moisture: 0.55, nutrients: 0.4 },
+    // Light, sandy loam under the oaks: drains, but holds enough for them.
+    conditions: { moisture: 0.55, nutrients: 0.4, permeability: 0.3 },
     // Oak and bracken litter over sandy ground keeps it acid.
     soilPh: 5.6,
     established: ['bracken_fern', 'english_oak', 'silver_birch', 'hazel'],
@@ -66,7 +69,8 @@ export const SITES: Site[] = [
     habitat: 'wetland',
     blurb: 'A basin drained for grazing. Ditches choked long ago, and rain gathers on its floor again each winter.',
     world: { width: 6, height: 6, seed: 1618, terrain: 'basin' },
-    conditions: { moisture: 0.35, nutrients: 0.55 },
+    // Clay holds the water that gathers in the hollow.
+    conditions: { moisture: 0.35, nutrients: 0.55, permeability: 0.05 },
     // Groundwater through the basin's clay keeps the floor near neutral.
     soilPh: 6.8,
     established: ['grey_willow', 'downy_birch', 'meadowsweet', 'marsh_marigold', 'common_grass'],
@@ -81,7 +85,7 @@ export const SITES: Site[] = [
     blurb: 'A quarry cut into the side of the downs and left sixty years ago. Thin soil over white chalk; fescue, thyme and a few junipers cling on.',
     world: { width: 6, height: 6, seed: 1414, terrain: 'slope' },
     // Chalk drains fast and holds few nutrients.
-    conditions: { moisture: 0.35, nutrients: 0.2 },
+    conditions: { moisture: 0.35, nutrients: 0.2, permeability: 1 },
     // Calcium carbonate keeps the soil alkaline.
     soilPh: 7.8,
     established: ['common_grass', 'quaking_grass', 'wild_thyme', 'birds_foot_trefoil', 'juniper'],

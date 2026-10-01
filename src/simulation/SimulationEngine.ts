@@ -748,6 +748,8 @@ export class SimulationEngine {
       light?: number;
       nutrients?: number;
       pollution?: number;
+      /** How freely water sinks through the ground, 0 (clay) to 1 (chalk). */
+      permeability?: number;
     };
     clearSpecies?: boolean;
     initialSpecies?: string[];
@@ -780,6 +782,9 @@ export class SimulationEngine {
         }
         if (biomeStates.pollution !== undefined) {
           chunk.biomeState.pollution = biomeStates.pollution;
+        }
+        if (biomeStates.permeability !== undefined) {
+          chunk.biomeState.permeability = biomeStates.permeability;
         }
       });
     }

@@ -6,6 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 const RELIEF: f64 = 0.3;
 /// Share of standing water per day that level ground (elevation 0.5) sheds as runoff, doubled on a rise.
 const RUNOFF: f64 = 0.8;
+/// Share per day of the soil water above `DRAINED` that sinks through fully permeable ground.
+const PERCOLATION: f64 = 0.08;
+/// Moisture porous ground drains down to: what its soil holds against gravity.
+const DRAINED: f64 = 0.3;
 /// Open water loses more to the air than soil does.
 const OPEN_WATER_EVAPORATION: f64 = 1.6;
 /// Stress per pH unit outside a species' range: a whole unit off is about as hard as moderate drought.
@@ -148,8 +152,12 @@ impl World {
             let drainage = (biome.moisture - 0.6).max(0.0) * 0.05 * habitat.elevation;
             // Surface runoff: level or sloping ground sheds a downpour within days; only a hollow holds it.
             let runoff = biome.standing_water * RUNOFF * habitat.elevation;
+            // Porous rock such as chalk lets rain sink away, down to what the thin soil holds.
+            let percolation = ((biome.moisture + biome.standing_water - DRAINED).max(0.0))
+                * PERCOLATION
+                * biome.permeability;
             let water = biome.moisture + biome.standing_water + input
-                - (evaporation + drainage + runoff) * days;
+                - (evaporation + drainage + runoff + percolation) * days;
             biome.set_water(water);
             habitat
                 .extra

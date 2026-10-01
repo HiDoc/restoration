@@ -791,9 +791,7 @@ clean under both configs. No Rust changes.
 - [x] A fourth site: Chalk Pit (pH 7.8, poor soil, a draining slope), unlocked by the Wet Hollow, with the
       `chalk_lime` mystery (plants failing on the wrong soil).
 - [x] Re-run the D2 harness on all four sites.
-- [ ] Chalk still grows wet: rain is the same everywhere and drainage only depends on elevation, so marsh plants
-      suit many chalk hexes by year two (the harness rewards loosestrife there). Needs a soil permeability per site
-      in the engine; best done with the water-tracing work.
+- [x] Chalk still grows wet: fixed in E2 by soil permeability per site.
 
 Done. Found by the harness and fixed: `habitatFit` ignored soil pH (the preview said Wood Anemone likes chalk),
 and poor soil ruled out every plant, so rewards fell back to catalogue order. Poor soil is now a caveat, pH a
@@ -859,8 +857,16 @@ Then, on request: the Guided Workflow panel gave way to `GoalsPanel` (current go
 from), so the left column holds the one list to follow; the Restoration card keeps the stages only.
 
 ### E2. Water: beaver, watercourses, strandlines
-- [ ] Soil permeability per site (chalk drains, the hollow's clay holds) in the engine's drainage. Fixes the
+- [x] Soil permeability per site (chalk drains, the hollow's clay holds) in the engine's drainage. Fixes the
       wet chalk left open in D4. Rust.
+      Done: `Biome.permeability` and a percolation term (water above 0.3 sinks at 0.08/day × permeability).
+      Measuring first showed every site was marsh-wet most of the time (meadow 85% of hex-weeks), so each site
+      got its soil: meadow and wood loam 0.3, hollow clay 0.05, chalk 1. Marsh-wet hex-weeks now: chalk 2%,
+      meadow 29%, the hollow well over that (`site_water.spec.ts`). Harness: Stable on the same days (721,
+      1176, 1085, 721); rewards now fit their site (all downland plants on chalk); waterlogging deaths fell
+      from hundreds to near none outside the hollow. Juniper's reproduction need back to 0.6 (0.75 stopped
+      it seeding on dry chalk). The meadow's two-year bird check is now the Song Thrush: it and the Blackbird
+      share the haws, and which comes first varies.
 - [ ] The beaver (Castor fiber), placed once at the start of a site with running water (meadow, woodland,
       wetland; not the chalk pit, where rain sinks and no stream runs: the Codex says why).
       - It dams the hex it lives in: water backs up into that hex and the ones that drain into it, making a pond

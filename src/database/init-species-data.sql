@@ -811,7 +811,7 @@ INSERT OR REPLACE INTO vegetal_species (
  0.4, 0.4, 0.9, 0.5,  'insect', 'gravity', 'spring-summer', 'summer',  0.0, FALSE, FALSE,  'pink', 'green', 'low'),
 -- Chalk scrub. Juniper seldom regenerates: its seed needs bare ground, and most of it is empty.
 ('juniper', 'Juniperus communis', 'Common Juniper', 'Cupressaceae', 'shrub', 'mid',
- 2.0, 0.05, 200, 10, 0.75,  -30.0, 28.0, 12.0, 0.1, 0.7, 0.35,  0.5, 1.0, 0.9, 0.2,  5.0, 8.5, 7.0, 0.1,
+ 2.0, 0.05, 200, 10, 0.6,  -30.0, 28.0, 12.0, 0.1, 0.7, 0.35,  0.5, 1.0, 0.9, 0.2,  5.0, 8.5, 7.0, 0.1,
  0.4, 0.9, 1.0, 0.9,  'wind', 'animal', 'spring', 'autumn',  0.0, FALSE, TRUE,  'green', 'blue', 'medium'),
 ('wayfaring_tree', 'Viburnum lantana', 'Wayfaring Tree', 'Viburnaceae', 'shrub', 'early',
  3.0, 0.18, 50, 5, 0.45,  -20.0, 30.0, 16.0, 0.15, 0.7, 0.4,  0.3, 1.0, 0.8, 0.5,  6.5, 8.5, 7.6, 0.3,

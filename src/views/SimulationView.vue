@@ -899,6 +899,7 @@ const hexCard = computed(() => {
     sample: hexSample.value,
     traceText: traceText.value,
     strandline: strandlineHere.value,
+    beaver: beaverHere.value,
     fungi: fungiHere.value,
     fit: plantFit.value ? { species: speciesInfo(interventionStore.selectedPlantSpecies).name, words: plantFit.value.words } : null,
   };
@@ -913,6 +914,7 @@ function onHexAction(action: HexAction) {
   else if (action === 'listen') listenHere();
   else if (action === 'trace') traceHere();
   else if (action === 'strandline') searchStrandline();
+  else if (action === 'beaver') applyToSelected('beaver');
   else noteHere();
 }
 
@@ -1103,6 +1105,10 @@ function readJournal(sim: SimulationEngine) {
       notify('icon-plants', species.length
         ? `In ${from}, ${species.map(id => speciesInfo(id).name).join(', ')} came up.`
         : `Nothing came up in ${from}.`);
+    } else if (event.type === EventType.BEAVER_FELLED) {
+      pushEvent(`The beaver felled a ${name}${where(event.chunkId)}${event.data?.coppiced ? '; it will grow back from the stump' : ''}`, event.tick);
+    } else if (event.type === EventType.BEAVER_LEFT) {
+      notify('icon-observe', 'The beaver has left: nothing it eats grows near its lodge any more. Untended, its dam will fail within a year.');
     } else if (event.type === EventType.RARE_EVENT) {
       notify('icon-vitality', describeRareEvent(event.data, id => speciesInfo(id).name));
     }
@@ -1405,7 +1411,7 @@ const hexSample = computed(() => {
   };
 });
 // ---- Water: traces, charted courses and their strandlines ----
-const { trace, traceText, courses, strandlines, strandlineHere, traceHere, searchStrandline } = useWatercourses({
+const { trace, traceText, courses, strandlines, strandlineHere, beaverHere, traceHere, searchStrandline } = useWatercourses({
   hexes: () => (void viewVersion.value, [...(engine.value?.readChunks().values() ?? [])] as any[]),
   selected,
   terrain: () => profile.site.world.terrain,

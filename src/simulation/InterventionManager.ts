@@ -4,7 +4,7 @@
  * by cooldown.
  */
 
-export type InterventionType = 'plant' | 'collect' | 'cross' | 'tag' | 'sample' | 'trace' | 'strandline' | 'irrigate' | 'cleanse' | 'ritual';
+export type InterventionType = 'plant' | 'collect' | 'cross' | 'tag' | 'sample' | 'trace' | 'strandline' | 'beaver' | 'irrigate' | 'cleanse' | 'ritual';
 
 export interface InterventionDefinition {
   id: InterventionType;
@@ -31,6 +31,7 @@ export const INTERVENTION_DEFINITIONS: Record<InterventionType, InterventionDefi
   sample: { id: 'sample', name: 'Sample', description: 'Read the soil and water, and grow on a tray of the soil', cooldownTicks: 0 },
   trace: { id: 'trace', name: 'Trace', description: 'Follow where the water runs, and chart its course', cooldownTicks: 0 },
   strandline: { id: 'strandline', name: 'Strandline', description: 'Gather the seed water left where it stops, once a season', cooldownTicks: 0 },
+  beaver: { id: 'beaver', name: 'Release the beaver', description: 'Let the site’s one beaver go where water runs, to dam it', cooldownTicks: 0 },
   cross: { id: 'cross', name: 'Cross-pollinate', description: 'Carry pollen between two flowering plants of one genus', cooldownTicks: 0 },
   irrigate: { id: 'irrigate', name: 'Irrigate', description: 'Increase moisture level in the selected chunk', cooldownTicks: 5 },
   cleanse: { id: 'cleanse', name: 'Cleanse Pollution', description: 'Reduce pollution level in the selected chunk', cooldownTicks: 8 },

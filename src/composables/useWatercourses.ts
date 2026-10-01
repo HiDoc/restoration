@@ -14,12 +14,15 @@ interface WaterHex {
   running?: boolean
   charted?: boolean
   drift?: number
+  beaver?: string
   species: { forEach(fn: (plant: { speciesId: string }) => void): void }
 }
 type Place = { x: number; y: number }
 
 /** Lands a stream flows into from beyond the site, bringing seed from upstream to the strandline. */
 const FED_FROM_UPSTREAM = new Set(['brook', 'valley'])
+/** Lands with water running at the surface for a beaver to dam; rain sinks into a chalk slope. */
+const RUNNING_WATER = new Set(['brook', 'valley', 'basin'])
 const WATER_BORNE = catalogue.plants.filter(plant => plant.seedDispersal === 'water').map(plant => plant.id)
 
 const place = ({ x, y }: Place): Place => ({ x, y })
@@ -55,6 +58,14 @@ export function useWatercourses(world: {
     return drift !== undefined && drift !== null && (drift > 0 || fedFromUpstream.value)
   })
 
+  /** The site's one beaver may be released here: on land with running water, not yet released, where water runs on. */
+  const beaverHere = computed(() => {
+    const at = world.selected.value
+    const hexes = world.hexes()
+    const here = at && hexes.find(hex => hex.x === at.x && hex.y === at.y)
+    return !!here?.bed && RUNNING_WATER.has(world.terrain() ?? '') && !hexes.some(hex => hex.beaver)
+  })
+
   function traceHere() {
     const at = world.selected.value
     if (at && world.apply('trace')) trace.value = traceWater(world.hexes(), `chunk_${at.x}_${at.y}`).map(place)
@@ -69,5 +80,5 @@ export function useWatercourses(world: {
     world.apply('strandline', beyond ? { beyond } : {})
   }
 
-  return { trace, traceText, courses, strandlines, strandlineHere, traceHere, searchStrandline }
+  return { trace, traceText, courses, strandlines, strandlineHere, beaverHere, traceHere, searchStrandline }
 }

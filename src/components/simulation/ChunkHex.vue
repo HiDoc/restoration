@@ -149,7 +149,8 @@ const marks = computed(() => {
   if (props.playerMarks?.crossing) list.push({ icon: 'cross', label: 'A cross waits for its seedlings' });
   if (props.playerMarks?.strandline) list.push({ icon: 'seeds', label: `${props.playerMarks.strandline} seeds on the strandline` });
   if (chunk.fruiting?.length) list.push({ icon: 'fungi', label: 'Fungi fruiting' });
-  if ((chunk.biomeState?.deadwood ?? 0) > 0.1) list.push({ icon: 'deadwood', label: 'Dead wood' });
+  if (chunk.beaver === 'lodge' || chunk.beaver === 'dam') list.push({ icon: 'deadwood', label: chunk.beaver === 'lodge' ? 'Beaver lodge and dam' : 'An abandoned beaver dam' });
+  else if ((chunk.biomeState?.deadwood ?? 0) > 0.1) list.push({ icon: 'deadwood', label: 'Dead wood' });
   return list;
 });
 const look = computed(() => HABITAT_LOOK[description.value.habitat]);

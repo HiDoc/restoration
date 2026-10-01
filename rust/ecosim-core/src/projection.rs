@@ -64,6 +64,9 @@ struct Chunk<'a> {
     charted: bool,
     /// Seed the water left here, waiting on the strandline.
     drift: usize,
+    /// The beaver here: "lodge", an abandoned "dam", or "gone".
+    #[serde(skip_serializing_if = "Option::is_none")]
+    beaver: Option<&'static str>,
     /// Mycelium per fungus, and the fungi fruiting here now.
     fungi: Option<&'a BTreeMap<String, f64>>,
     fruiting: Vec<&'a str>,
@@ -202,6 +205,7 @@ impl World {
                     .iter()
                     .filter(|s| s.extra.contains_key("drift"))
                     .count(),
+                beaver: self.beaver_at(&habitat.id),
                 sample: self.samples.get(&habitat.id),
                 fungi: self.fungi.get(entity),
                 fruiting: self.fruiting_in(*entity),

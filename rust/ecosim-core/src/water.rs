@@ -40,7 +40,9 @@ impl World {
         from: Entity,
         coordinates: &BTreeMap<(i32, i32), Entity>,
     ) -> Option<Entity> {
-        self.bed(from, coordinates).filter(|_| self.runs(from))
+        // A dam holds back what reaches it.
+        self.bed(from, coordinates)
+            .filter(|_| self.runs(from) && self.dam() != Some(from))
     }
 
     /// The bed water would take from `from`, wet or dry: its lowest neighbour, when lower.
@@ -66,6 +68,9 @@ impl World {
         at: Entity,
         coordinates: &BTreeMap<(i32, i32), Entity>,
     ) -> bool {
+        if self.dam() == Some(at) {
+            return true;
+        }
         let here = &self.components.habitats[&at];
         let around: Vec<f64> = hex_neighbours(here.x, here.y)
             .iter()

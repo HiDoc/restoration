@@ -10,7 +10,7 @@ import { advance, elevationOf, phOf, siteById, stageNeed, STAGES, surveySite, ty
 import { habitatFit, REWARD_SEEDS, rewardSpecies } from '@/game/seeds'
 import { codexTotals } from '@/game/codex'
 import { isRipe } from '@/game/traits'
-import { fruitingBodies, listen, photograph, visibleFirsts } from '@/game/watching'
+import { fruitingBodies, listen, neighbours, photograph, visibleFirsts } from '@/game/watching'
 import { describeHex } from '@/game/hexDescription'
 import { bedFrom } from '@/game/fieldwork'
 import catalogue from '@/database/catalogue.json'
@@ -24,6 +24,9 @@ import type { Season } from '@/simulation/SpeciesRegistry'
  */
 const YEARS = 10
 const WATER_BORNE = catalogue.plants.filter(plant => plant.seedDispersal === 'water').map(plant => plant.id)
+// What a beaver eats, by genus, and the lands with water running to dam.
+const BEAVER_FOOD = new Set(catalogue.plants.filter(plant => ['Salix', 'Betula', 'Alnus', 'Corylus'].includes(plant.genus)).map(plant => plant.id))
+const RUNNING_WATER = ['brook', 'valley', 'basin']
 const WEEK = 7
 const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
 
@@ -121,6 +124,14 @@ function play(siteId: string) {
         const father = mother && (open.find(p => crosses(p) && p.speciesId !== mother.speciesId) ?? open.find(crosses))
         if (mother && father && act(hex, 'cross', { mother: mother.id, father: father.id, prediction: {} })) break
       }
+    }
+    // Release the beaver in the first month where water runs on past the most of what it eats.
+    if (day === 2 * WEEK && RUNNING_WATER.includes(site.world.terrain ?? '')) {
+      const food = (hex: any) => neighbours(hex.x, hex.y).concat([[hex.x, hex.y]])
+        .map(([x, y]) => engine.readChunk(x, y)).filter(Boolean)
+        .reduce((n, near: any) => { let k = 0; near.species.forEach((p: any) => { if (BEAVER_FOOD.has(p.speciesId)) k++ }); return n + k }, 0)
+      const lodge = hexes().filter(hex => hex.bed).sort((a, b) => food(b) - food(a))[0]
+      if (lodge) act(lodge, 'beaver', {})
     }
     // Trace the water once from the highest hex, in the first month; search its strandline each season, taking
     // a seed from upstream where a stream flows in (the first such kind, where the game picks at random).

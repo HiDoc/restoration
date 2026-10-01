@@ -13,6 +13,7 @@ export const CAUSES: Record<string, { noun: string; state: string }> = {
   crowding: { noun: 'crowding', state: 'crowded' },
   no_pollinator: { noun: 'a lack of pollinators', state: 'no pollinator visits' },
   old_age: { noun: 'old age', state: 'ageing' },
+  felled: { noun: 'a beaver’s teeth', state: 'felled' },
   environmental_stress: { noun: 'harsh conditions', state: 'struggling' },
 }
 

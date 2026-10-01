@@ -867,15 +867,18 @@ from), so the left column holds the one list to follow; the Restoration card kee
       from hundreds to near none outside the hollow. Juniper's reproduction need back to 0.6 (0.75 stopped
       it seeding on dry chalk). The meadow's two-year bird check is now the Song Thrush: it and the Blackbird
       share the haws, and which comes first varies.
-- [ ] The beaver (Castor fiber), placed once at the start of a site with running water (meadow, woodland,
-      wetland; not the chalk pit, where rain sinks and no stream runs: the Codex says why).
-      - It dams the hex it lives in: water backs up into that hex and the ones that drain into it, making a pond
-        and wet ground around it; downstream gets less.
-      - It eats and fells willow, birch, aspen and hazel within its range: felled trees become dead wood (fungi)
-        and willow and hazel regrow as coppice.
-      - It leaves if its food runs out, and the dam slowly fails.
-      - Rust: a fauna "engineer" with a dam command and a felling system; its effects visible on the map
-        (dam mark, pond tint) and in traces.
+- [x] The beaver (Castor fiber), placed once at the start of a site with running water (meadow, woodland,
+      wetland; not the chalk pit, where rain sinks and no stream runs).
+      Done (`beaver.rs`): the `beaver` command releases the site's one beaver where water runs on. Its dam holds
+      what reaches it (no drainage, runoff pools), so water ends there: courses, traces and floating seed stop
+      at the dam, whose pond becomes a strandline. In autumn and winter it fells the stoutest willow, birch,
+      alder or hazel within a hex every 15 days: willow, alder and hazel are coppiced (cut to a tenth, they
+      grow back), birch dies as dead wood. With nothing to eat for a year it leaves; the dam fails a year later.
+      The hex card offers Beaver once a site, the lodge or dam has a map badge, Recent Events tell the
+      fellings, and a "Keystone" lesson follows "Where the Water Goes" (not on chalk). Harness (releases
+      by the most beaver food): Stable meadow 721, woodland 1085, wetland 1085, chalk 812; every goal done.
+- [ ] Codex entry for the beaver and its links (eats willow, birch, alder, hazel; dams water). Not yet: the
+      Codex is built from the catalogue, which has no mammals.
 - [x] Traces persist as watercourses drawn on the map, flowing or dry with the season.
 - [x] Strandline: where a traced course ends, drift seed gathers, collectible once a season: seed of plants
       upstream, now and then a species from beyond the site.

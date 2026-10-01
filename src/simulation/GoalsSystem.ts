@@ -86,6 +86,11 @@ export const GOALS: Goal[] = [
     pointAt: ['[data-action="trace"]', MAP],
     learned: 'Water runs downhill from hex to hex and gathers where the ground is lowest. Where it stops the ground stays wet longest; the slopes above it dry first.',
   }),
+  lesson('beaver_1', 'Keystone', 1, engine => Number([...engine.readChunks().values()].some(chunk => (chunk as any).beaver)), {
+    do: 'Release the beaver where a course runs past willow, birch or hazel: open that hex and choose Beaver.',
+    pointAt: ['[data-action="beaver"]', '[data-action="trace"]', MAP],
+    learned: 'A beaver is a keystone species: one animal that remakes the land. Its dam holds water into a pond and wet ground; it fells trees for bark, letting light in, and willow and hazel grow back thicker. Where it settles decides what can grow.',
+  }),
   lesson('strandline_1', 'Strandline', 1, (_, __, a) => a.strandline ?? 0, {
     do: 'Follow a charted course to where it ends and choose Strandline: search what the water left.',
     pointAt: ['[data-action="strandline"]', '[data-action="trace"]', MAP],
@@ -117,8 +122,8 @@ export const GOALS: Goal[] = [
 
 // A site whose lesson is its soil begins with the sample.
 const FIRST: Record<string, string> = { chalk: 'sample_1' };
-// Lessons a site cannot teach: rain sinks into chalk, so no water carries seed there.
-const UNTAUGHT: Record<string, string[]> = { chalk: ['strandline_1'] };
+// Lessons a site cannot teach: rain sinks into chalk, so no water carries seed or holds a beaver there.
+const UNTAUGHT: Record<string, string[]> = { chalk: ['strandline_1', 'beaver_1'] };
 
 /** The goals in the order a site teaches them. */
 export function goalsFor(site: string): Goal[] {

@@ -1935,3 +1935,115 @@ fn a_summary_projection_is_small_and_syncing_it_back_changes_nothing() {
     synced.step(100).unwrap();
     assert_eq!(state(&patch), state(&synced));
 }
+
+/// A three-hex slope (high, middle, foot), with a willow and a birch on the high bank above the middle hex.
+fn beaver_slope(seed: u32, food: bool) -> World {
+    let tree = |id: &str, genus: &str| SpeciesDefinition {
+        id: id.into(),
+        genus: genus.into(),
+        category: "tree".into(),
+        lifespan_ticks: 100_000,
+        ..SpeciesDefinition::default()
+    };
+    let mut world = World::new(
+        Config {
+            master_seed: seed,
+            world_width: 3,
+            world_height: 1,
+            rare_events: false,
+            ..Config::default()
+        },
+        vec![],
+        vec![tree("willow", "Salix"), tree("birch", "Betula")],
+    )
+    .unwrap();
+    shape(&mut world, |x, _| 1.0 - x as f64 * 0.5);
+    for biome in world.components.biomes.values_mut() {
+        biome.moisture = 0.9;
+    }
+    // Only the trees placed here: none, or a willow and a birch on the bank (trees in the pond itself drown).
+    let plants: Vec<_> = world.components.organisms.keys().copied().collect();
+    for plant in plants {
+        world.despawn(plant);
+    }
+    if food {
+        let bank = *world
+            .components
+            .habitats
+            .iter()
+            .find(|(_, h)| (h.x, h.y) == (0, 0))
+            .unwrap()
+            .0;
+        world.spawn(bank, "willow", 0.5, 0.5, 2.0);
+        world.spawn(bank, "birch", 0.5, 0.5, 3.0);
+    }
+    world
+}
+
+fn release(world: &mut World, hex: &str) -> Result<(), String> {
+    world.submit(command(json!({"type":"beaver","chunkId":hex,"data":{}})))
+}
+
+#[test]
+fn a_beaver_dams_the_course_and_fells_birch_while_willow_grows_back() {
+    let mut valley = beaver_slope(5, true);
+    let mut twin = valley.clone();
+    assert!(
+        release(&mut valley, "chunk_2_0").is_err(),
+        "nothing runs on from the foot"
+    );
+    release(&mut valley, "chunk_1_0").unwrap();
+    assert!(
+        release(&mut valley, "chunk_0_0").is_err(),
+        "one beaver a site"
+    );
+
+    let water = |w: &World| {
+        let b = hex(w, 1, 0);
+        b.moisture + b.standing_water
+    };
+    valley.step(60).unwrap();
+    twin.step(60).unwrap();
+    let chunks = valley.snapshot()["chunks"].clone();
+    assert_eq!(chunks[1]["beaver"], "lodge");
+    assert!(chunks[1]["bed"] == "chunk_2_0" && chunks[1]["running"] == true);
+    assert!(water(&valley) > water(&twin), "the dam holds water back");
+
+    // Into autumn and winter, when it lives on bark.
+    valley.step(240).unwrap();
+    let felled: Vec<_> = valley
+        .events
+        .iter()
+        .filter(|e| e.kind == "beaver_felled")
+        .map(|e| (e.data["speciesId"].clone(), e.data["coppiced"].clone()))
+        .collect();
+    assert!(felled.contains(&(json!("birch"), json!(false))));
+    assert!(felled.contains(&(json!("willow"), json!(true))));
+    let alive = |id: &str| {
+        valley
+            .components
+            .organisms
+            .values()
+            .any(|o| o.species_id == id)
+    };
+    assert!(
+        valley.events.iter().any(|e| e.kind == "species_die"
+            && e.data["speciesId"] == "birch"
+            && e.data["cause"] == "felled"),
+        "felled birch dies"
+    );
+    assert!(alive("willow"), "willow grows back from the stump");
+    assert!(hex(&valley, 1, 0).deadwood > 0.0);
+}
+
+#[test]
+fn a_hungry_beaver_leaves_and_its_dam_fails_a_year_later() {
+    let mut bare = beaver_slope(5, false);
+    release(&mut bare, "chunk_1_0").unwrap();
+    let state = |w: &World| w.snapshot()["chunks"][1]["beaver"].clone();
+    bare.step(361).unwrap();
+    assert!(bare.events.iter().any(|e| e.kind == "beaver_left"));
+    assert_eq!(state(&bare), "dam");
+    bare.step(361).unwrap();
+    assert_eq!(state(&bare), "gone");
+}

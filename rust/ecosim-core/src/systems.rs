@@ -20,7 +20,7 @@ const OPEN_WATER_EVAPORATION: f64 = 1.6;
 const PH_STRESS: f64 = 0.3;
 
 impl World {
-    fn days(&self) -> f64 {
+    pub(crate) fn days(&self) -> f64 {
         self.config.time_per_tick_minutes as f64 / 1440.0
     }
 
@@ -146,6 +146,7 @@ impl World {
             .filter(|e| self.holds_water(**e, &coordinates))
             .copied()
             .collect();
+        let dam = self.dam();
         let mut arriving = BTreeMap::<Entity, f64>::new();
         for (id, biome) in &mut self.components.biomes {
             let climate = &self.components.climates[id];
@@ -168,8 +169,13 @@ impl World {
                     } else {
                         1.0
                     };
-            // Soil water above what the ground holds seeps away, the more the higher the hex.
-            let drainage = (biome.moisture - 0.6).max(0.0) * 0.05 * habitat.elevation;
+            // Soil water above what the ground holds seeps away, the more the higher the hex; behind a dam it
+            // stays.
+            let drainage = if dam == Some(*id) {
+                0.0
+            } else {
+                (biome.moisture - 0.6).max(0.0) * 0.05 * habitat.elevation
+            };
             // Surface runoff: level or sloping ground sheds a downpour within days.
             let runoff = biome.standing_water * RUNOFF * habitat.elevation;
             // Porous rock such as chalk lets rain sink away, down to what the thin soil holds.

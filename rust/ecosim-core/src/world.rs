@@ -78,6 +78,9 @@ pub struct World {
     /// Hexes the player traced water from: their courses are charted on the map.
     #[serde(default)]
     pub charted: BTreeSet<String>,
+    /// The site's beaver, once released.
+    #[serde(default)]
+    pub beaver: Option<crate::beaver::Beaver>,
     /// Each species' trait spread when first recorded here.
     #[serde(default)]
     pub baselines: BTreeMap<String, Baseline>,
@@ -120,6 +123,7 @@ impl World {
             crosses: vec![],
             samples: BTreeMap::new(),
             charted: BTreeSet::new(),
+            beaver: None,
             baselines: BTreeMap::new(),
             weather: vec![],
             events: vec![],
@@ -338,7 +342,7 @@ impl World {
             }
             // Courses and samples are the engine's own, projected for reading; copies must not settle into the hex.
             let mut extra = chunk.extra;
-            for key in ["bed", "running", "charted", "drift"] {
+            for key in ["bed", "running", "charted", "drift", "beaver"] {
                 extra.remove(key);
             }
             extra.remove("sample");
@@ -585,6 +589,7 @@ impl World {
             "ritual",
             "trace",
             "strandline",
+            "beaver",
         ]
         .contains(&command.kind.as_str())
         {
@@ -728,6 +733,7 @@ impl World {
             "sample" => self.sample_command(chunk),
             "trace" => self.trace_command(chunk),
             "strandline" => self.strandline_command(chunk, &command.data)?,
+            "beaver" => self.release_beaver_command(chunk)?,
             "cross" => self.cross_command(chunk, &command.data)?,
             _ => return Err("Unknown intervention type".into()),
         }
@@ -800,6 +806,7 @@ impl World {
             self.reproduction_system();
             self.germination_system();
             self.clonal_system();
+            self.beaver_system();
             self.landscape_system();
             self.diffusion_system();
             self.ecosystem_system();

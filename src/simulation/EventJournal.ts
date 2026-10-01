@@ -35,6 +35,8 @@ export enum EventType {
   RARE_EVENT = 'rare_event',
   TAGGED_DIED = 'tagged_died',
   TRAY_READY = 'tray_ready',
+  BEAVER_FELLED = 'beaver_felled',
+  BEAVER_LEFT = 'beaver_left',
   FAUNA_LEFT = 'fauna_left',
   INTERACTION_OBSERVED = 'interaction_observed',
   SEED_SELECTION = 'seed_selection',

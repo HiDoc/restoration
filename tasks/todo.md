@@ -1077,6 +1077,19 @@ hawthorn coppices, the harness answers conflicts and runs each site left alone t
   273. Seeded chance, not the remedies.
 Re-plan proposed to the user before going on.
 
+Re-plan carried out (2026-10-02, all four accepted): shrubs cast shade (`shrub_cover`, twice a tree's per unit
+of biomass, on the ground layer only); coppice cuts shrubs too; the hay cut leaves a fixed stubble (tall plants
+lose most) and takes woody plants under a quarter of full size; scrub is measured by shrub cover and taking over
+by weight; no drought year in a site's first two years. Result, answered vs left alone (year 9):
+- The remedies now work on the conflicts: meadow scrub 0 vs 36 of 36 hexes, chalk 0 vs 26; shade 0 vs 1 and 4.
+- But nothing downstream differs: plant kinds 27 vs 27 (meadow), 26 vs 28 (chalk); Stable never lost in either.
+  Stable asks for 8 plant kinds, 2 pollinators and 2 birds; restored sites hold 26–32 kinds, so scrub over a
+  whole meadow does not threaten it.
+- Days to Stable back to F2: meadow 455, woodland 1176, wetland 1085, chalk 721.
+- The woodland's and wetland's "taking over" (16 and 14 hexes) has no remedy in use.
+Not done: the success bar ("answered sites measurably beat sites left alone; a neglected site can lose Stable")
+is not met. What Stable should ask of a site is the user's call.
+
 Spec (2026-10-02):
 - `game/conflicts.ts`, read from the map like `lacks`:
   - **Scrub** (grassland sites): a hex where trees and shrubs are a third or more of its plants. Remedy: cut

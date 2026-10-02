@@ -85,7 +85,7 @@ fn a_hay_cut_takes_the_sward_back_kills_tree_seedlings_and_carries_nutrients_off
 
     manage(&mut meadow, "hay_cut", "chunk_0_0").unwrap();
     assert!(
-        (biomass_of(&meadow, "knapweed")[0] - sward * 0.3).abs() < 1e-9,
+        (biomass_of(&meadow, "knapweed")[0] - 0.1).abs() < 1e-9 && sward > 0.1,
         "cut to stubble"
     );
     assert!(
@@ -166,4 +166,75 @@ fn a_restored_site_gives_seed_born_there_from_its_seed_bank() {
         "seed from elsewhere stays in the soil"
     );
     assert!(left.contains(&"grass".to_owned()));
+}
+
+#[test]
+fn shrubs_shade_the_herbs_beneath_them_until_coppiced() {
+    let plant = |id: &str, category: &str, genus: &str, max: f64| SpeciesDefinition {
+        id: id.into(),
+        category: category.into(),
+        genus: genus.into(),
+        max_biomass: max,
+        light_requirement: 0.7,
+        lifespan_ticks: 100_000,
+        ..SpeciesDefinition::default()
+    };
+    let mut field = World::new(
+        Config {
+            master_seed: 7,
+            world_width: 2,
+            world_height: 1,
+            rare_events: false,
+            ..Config::default()
+        },
+        vec![],
+        vec![
+            plant("cowslip", "herb", "Primula", 0.3),
+            plant("hawthorn", "shrub", "Crataegus", 4.0),
+        ],
+    )
+    .unwrap();
+    let plants: Vec<_> = field.components.organisms.keys().copied().collect();
+    for plant in plants {
+        field.despawn(plant);
+    }
+    let at = |w: &World, x: i32| {
+        *w.components
+            .habitats
+            .iter()
+            .find(|(_, h)| (h.x, h.y) == (x, 0))
+            .unwrap()
+            .0
+    };
+    let (scrub, open) = (at(&field, 0), at(&field, 1));
+    for _ in 0..12 {
+        field.spawn(scrub, "hawthorn", 0.5, 0.5, 1.0);
+    }
+    field.spawn(scrub, "cowslip", 0.5, 0.5, 0.5);
+    field.spawn(open, "cowslip", 0.5, 0.5, 0.5);
+    field.step(30).unwrap();
+    assert!(hex(&field, 0, 0).shrub_cover > 0.5, "a thicket");
+    assert_eq!(
+        hex(&field, 0, 0).canopy,
+        0.0,
+        "shrubs are not a wood's canopy"
+    );
+    let health = |w: &World, chunk| {
+        w.components
+            .organisms
+            .iter()
+            .find(|(e, o)| o.species_id == "cowslip" && w.components.positions[e].chunk == chunk)
+            .map(|(e, _)| w.components.growth[e].health)
+            .unwrap()
+    };
+    assert!(
+        health(&field, scrub) < health(&field, open),
+        "the cowslip under the thicket suffers"
+    );
+    manage(&mut field, "coppice", "chunk_0_0").unwrap();
+    field.step(1).unwrap();
+    assert!(
+        hex(&field, 0, 0).shrub_cover < 0.2,
+        "coppiced, light reaches the ground"
+    );
 }

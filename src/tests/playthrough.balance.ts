@@ -167,7 +167,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
       const late = (from: number) => day % 360 >= from && day % 360 < from + WEEK
       for (const conflict of conflicts(hexes(), site.habitat)) {
         const remedy = late(161) && opened.has('hay_cut') && grassland && ['scrub', 'taking_over'].includes(conflict.id) ? 'hay_cut'
-          : late(301) && opened.has('coppice') && (conflict.id === 'shade' || conflict.id === 'scrub' || (conflict.id === 'taking_over' && !grassland)) ? 'coppice'
+          : late(301) && opened.has('coppice') && (conflict.id === 'shade' || conflict.id === 'scrub') ? 'coppice'
           : undefined
         for (const id of remedy ? conflict.hexes : []) {
           if (act(hexes().find(hex => hex.id === id), remedy, {})) remedies[remedy!] = (remedies[remedy!] ?? 0) + 1

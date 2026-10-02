@@ -78,6 +78,8 @@ pub struct Biome {
     pub permeability: f64,
     /// A nest box the player put up: a hole to nest in for the birds that take one.
     pub nest_box: bool,
+    /// Shade cast by shrubs [0-0.9] on what grows beneath them: grasses, herbs, ferns and mosses.
+    pub shrub_cover: f64,
 }
 impl Default for Biome {
     fn default() -> Self {
@@ -95,6 +97,7 @@ impl Default for Biome {
             deadwood: 0.0,
             permeability: 0.0,
             nest_box: false,
+            shrub_cover: 0.0,
         }
     }
 }

@@ -51,8 +51,10 @@ impl World {
             // Soil outside the species' pH range, in pH units.
             let soil_ph =
                 (def.ph_range.min - biome.ph).max(0.0) + (biome.ph - def.ph_range.max).max(0.0);
-            let ground_light =
-                climate.light * (1.0 - biome.canopy * (1.0 - def.shade_tolerance_max));
+            // Trees shade everything below them; shrubs shade the ground layer beneath them as well.
+            let understorey = matches!(def.category.as_str(), "grass" | "herb" | "fern" | "moss");
+            let shade = (biome.canopy + if understorey { biome.shrub_cover } else { 0.0 }).min(0.9);
+            let ground_light = climate.light * (1.0 - shade * (1.0 - def.shade_tolerance_max));
             let light_stress = (def.light_requirement - ground_light).max(0.0);
             let density =
                 populations[&position.chunk] as f64 / self.config.max_population_per_chunk as f64;

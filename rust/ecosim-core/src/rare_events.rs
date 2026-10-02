@@ -65,8 +65,10 @@ impl World {
     fn rare_condition(&self, kind: &str) -> Option<Effect> {
         let season = self.season();
         match kind {
-            // Not every rare thing is a gift: a summer without rain dries the whole site for two months.
-            "drought_year" => (season == "summer").then_some(Effect::Drought),
+            // Not every rare thing is a gift: a summer without rain dries the whole site for two months. It
+            // tests a restoration that has taken hold, so not in a site's first two years.
+            "drought_year" => (season == "summer" && self.tick >= 8 * self.ticks_per_season())
+                .then_some(Effect::Drought),
             // A wet winter leaves the soil primed: buried seed wakes in numbers.
             "superbloom" => (season == "spring"
                 && self.mean(|h| self.components.biomes[&h].moisture) >= 0.6)

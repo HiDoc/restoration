@@ -14,14 +14,14 @@ pub(crate) const COPPICE: [&str; 6] = [
 ];
 /// Share of a coppiced stem's biomass left on the stump.
 pub(crate) const STUMP: f64 = 0.1;
-/// Share of a grass or herb left standing after a hay cut; below its flowering size, it flowers again only once
-/// it has grown back.
-const STUBBLE: f64 = 0.3;
+/// Biomass a grass or herb keeps after a hay cut, as a mower leaves stubble at one height: tall plants lose
+/// most, low rosettes nothing. Below its flowering size, a cut plant flowers again only once it has grown back.
+const STUBBLE: f64 = 0.1;
 /// Nutrients carried off the hex with the hay: cutting year after year leaves the poorer ground meadow flowers
 /// hold on to and coarse grasses do not.
 const HAY_NUTRIENTS: f64 = 0.03;
-/// A tree or shrub still below this share of its full size is a seedling the cut takes.
-const SEEDLING: f64 = 0.1;
+/// A tree or shrub still below this share of its full size is young enough for the cut to take.
+const SEEDLING: f64 = 0.25;
 
 impl World {
     fn stems(&self, chunk: Entity, keep: impl Fn(&SpeciesDefinition) -> bool) -> Vec<Entity> {
@@ -39,10 +39,12 @@ impl World {
             .collect()
     }
 
-    /// Cut every stout coppicing stem in the hex to the stump; each grows back, and leaves its wood lying.
+    /// Cut every stout shrub and coppicing tree in the hex to the stump; each grows back, and leaves its wood lying.
     pub(crate) fn coppice_command(&mut self, chunk: Entity) -> Result<(), String> {
         let stems: Vec<Entity> = self
-            .stems(chunk, |def| COPPICE.contains(&def.genus.as_str()))
+            .stems(chunk, |def| {
+                def.category == "shrub" || COPPICE.contains(&def.genus.as_str())
+            })
             .into_iter()
             .filter(|stem| self.components.growth[stem].biomass > 0.2)
             .collect();
@@ -77,7 +79,8 @@ impl World {
             return Err("Nothing here to cut".into());
         }
         for stem in &sward {
-            self.components.growth.get_mut(stem).unwrap().biomass *= STUBBLE;
+            let growth = self.components.growth.get_mut(stem).unwrap();
+            growth.biomass = growth.biomass.min(STUBBLE);
         }
         for seedling in &seedlings {
             let species = self.components.organisms[seedling].species_id.clone();

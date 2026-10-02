@@ -165,6 +165,11 @@ fn a_drought_year_dries_the_whole_site_in_summer() {
         "only in summer"
     );
     land.step(100).unwrap();
+    assert!(
+        land.trigger_rare_event("drought_year").is_err(),
+        "not in a site's first two years"
+    );
+    land.step(720).unwrap();
     let moisture = |w: &World| {
         w.components
             .biomes

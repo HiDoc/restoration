@@ -2,6 +2,9 @@ use crate::{model::*, world::World};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+/// Shade per unit of shrub biomass, against a tree's.
+const SHRUB_SHADE: f64 = 2.0;
+
 impl World {
     pub(crate) fn days(&self) -> f64 {
         self.config.time_per_tick_minutes as f64 / 1440.0
@@ -134,6 +137,7 @@ impl World {
         let days = self.days();
         let mut richness = BTreeMap::<Entity, BTreeMap<String, usize>>::new();
         let mut biomass = BTreeMap::<Entity, (f64, f64, f64)>::new();
+        let mut shrubs = BTreeMap::<Entity, f64>::new();
         for (entity, organism) in &self.components.organisms {
             let chunk = self.components.positions[entity].chunk;
             *richness
@@ -145,12 +149,14 @@ impl World {
             let b = biomass.entry(chunk).or_default();
             b.0 += growth.biomass;
             b.2 += growth.health;
-            if self
+            match self
                 .definitions
                 .get(&organism.species_id)
-                .is_some_and(|d| d.category == "tree")
+                .map(|d| d.category.as_str())
             {
-                b.1 += growth.biomass;
+                Some("tree") => b.1 += growth.biomass,
+                Some("shrub") => *shrubs.entry(chunk).or_default() += growth.biomass,
+                _ => {}
             }
         }
         for (entity, biome) in &mut self.components.biomes {
@@ -159,6 +165,9 @@ impl World {
             let unique = species.map_or(0, BTreeMap::len);
             let (total, trees, health) = biomass.get(entity).copied().unwrap_or_default();
             biome.canopy = (trees / 100.0).clamp(0.0, 0.9);
+            // A shrub is mostly leaf where a tree is mostly trunk: per unit of biomass it shades twice as much.
+            biome.shrub_cover =
+                (shrubs.get(entity).copied().unwrap_or(0.0) * SHRUB_SHADE / 100.0).clamp(0.0, 0.9);
             biome.diversity = (unique as f64 / 5.0).min(1.0);
             biome.pollution = (biome.pollution - (0.00012 + total * 0.000004) * days).max(0.0);
             biome.soil = (biome.soil

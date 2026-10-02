@@ -9,15 +9,15 @@ export interface Conflict { id: 'scrub' | 'taking_over' | 'shade' | 'drowning'; 
 
 interface MappedHex {
   id: string
-  species: { forEach(fn: (plant: { speciesId: string; limit?: string }) => void): void }
+  biomeState?: { shrubCover?: number }
+  species: { forEach(fn: (plant: { speciesId: string; biomass?: number; limit?: string }) => void): void }
 }
 
 const GRASSLAND: Habitat[] = ['meadow', 'dry_grassland']
-const WOODY = new Set(['tree', 'shrub'])
 const SWARD = new Set(['grass', 'herb'])
-// A third of a meadow hex in trees and shrubs is scrub on its way to wood.
-const SCRUB_SHARE = 1 / 3
-// One species holding three quarters of a hex of some size has crowded the rest out.
+// Shrubs shading a third of a grassland hex's ground: scrub on its way to wood.
+const SCRUB_COVER = 1 / 3
+// One species holding three quarters of a hex's grasses and herbs, by weight, has crowded the rest out.
 const TAKEN = 0.75
 const TAKEN_MIN_PLANTS = 8
 const HELD_BACK = 0.5
@@ -31,26 +31,25 @@ export function conflicts(hexes: Iterable<MappedHex>, habitat: Habitat): Conflic
   const takers = new Map<string, number>()
   for (const hex of hexes) {
     let plants = 0
-    let woody = 0
     let sward = 0
+    let swardWeight = 0
     let shaded = 0
     let waterlogged = 0
-    const counts = new Map<string, number>()
+    const weight = new Map<string, number>()
     hex.species.forEach(plant => {
-      const kind = speciesInfo(plant.speciesId).kind
       plants += 1
-      counts.set(plant.speciesId, (counts.get(plant.speciesId) ?? 0) + 1)
-      if (WOODY.has(kind)) woody += 1
-      if (SWARD.has(kind)) {
+      if (SWARD.has(speciesInfo(plant.speciesId).kind)) {
         sward += 1
+        swardWeight += plant.biomass ?? 1
+        weight.set(plant.speciesId, (weight.get(plant.speciesId) ?? 0) + (plant.biomass ?? 1))
         if (plant.limit === 'shade') shaded += 1
       }
       if (plant.limit === 'waterlogging') waterlogged += 1
     })
     if (!plants) continue
-    if (grassland && woody >= SCRUB_SHARE * plants) found.scrub.push(hex.id)
-    const [top, most] = [...counts].sort((a, b) => b[1] - a[1])[0]
-    if (plants >= TAKEN_MIN_PLANTS && most >= TAKEN * plants) {
+    if (grassland && (hex.biomeState?.shrubCover ?? 0) >= SCRUB_COVER) found.scrub.push(hex.id)
+    const [top, most] = [...weight].sort((a, b) => b[1] - a[1])[0] ?? ['', 0]
+    if (sward >= TAKEN_MIN_PLANTS && most >= TAKEN * swardWeight) {
       found.taking_over.push(hex.id)
       takers.set(top, (takers.get(top) ?? 0) + 1)
     }
@@ -59,8 +58,8 @@ export function conflicts(hexes: Iterable<MappedHex>, habitat: Habitat): Conflic
   }
   const taker = [...takers].sort((a, b) => b[1] - a[1])[0]?.[0]
   const text: Record<Conflict['id'], (n: number) => string> = {
-    scrub: n => `Scrub is closing over ${hexWord(n)}: cut hay while the trees and shrubs are seedlings, coppice them once grown.`,
-    taking_over: n => `${taker ? speciesInfo(taker).name : 'One plant'} is taking over ${hexWord(n)}: ${grassland ? 'cut hay to give the others room' : 'coppice to let light in for the others'}.`,
+    scrub: n => `Scrub is shading ${hexWord(n)}: coppice the shrubs, and cut hay to keep their seedlings down.`,
+    taking_over: n => `${taker ? speciesInfo(taker).name : 'One plant'} is taking over ${hexWord(n)}: ${grassland ? 'cut hay, which takes the tallest plants down most' : 'sow other plants of the wood floor among it'}.`,
     shade: n => `Shade is holding back the flowers in ${hexWord(n)}: coppice to let light reach the ground.`,
     drowning: n => `Plants are drowning in ${hexWord(n)}: sow what stands water there, such as yellow flag or marsh marigold.`,
   }

@@ -2,7 +2,7 @@
  * The running world: the engine, the loop that ticks it, and what the screen reads from it after each tick
  * (statistics, the calendar, the hexes). The engine is not reactive; `viewVersion` tells the view it changed.
  */
-import { computed, reactive, ref, type Ref } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import type { SimulationEngine } from '@/simulation/SimulationEngine'
 import { FixedStepLoop } from '@/core/FixedStepLoop'
 
@@ -17,7 +17,7 @@ export function useSimulation(view: {
   /** After each statistics read. */
   measured: (sim: SimulationEngine) => void
 }) {
-  const engine: Ref<SimulationEngine | null> = ref(null)
+  const engine = shallowRef<SimulationEngine | null>(null)
   const isInitializing = ref(true)
   const runtimeError = ref<string | null>(null)
   const isRunning = ref(false)

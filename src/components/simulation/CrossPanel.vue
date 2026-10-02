@@ -81,7 +81,7 @@ const sides = computed(() => {
   )
   return [
     { key: 'mother' as const, legend: 'Seed from', plants: mothers.map(describe), empty: 'Every flower here has already been pollinated by hand.' },
-    { key: 'father' as const, legend: 'Pollen from', plants: fathers.map(describe), empty: 'Nothing flowering here can cross with it.' },
+    { key: 'father' as const, legend: 'Pollen from', plants: fathers.map(describe), empty: 'Nothing flowering here can cross with it. Choose another seed parent.' },
   ]
 })
 // A pick that stops flowering (or can no longer cross with the mother) is dropped.

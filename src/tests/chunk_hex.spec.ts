@@ -115,4 +115,15 @@ describe('ChunkHex', () => {
 
     unmount();
   });
+
+  it('draws every animal once before drawing any twice', async () => {
+    const { container, unmount } = renderHex({ chunk: { ...baseChunk, fauna: { peacock: 9, tawny_mining_bee: 9, skylark: 1 } } as ChunkGridEntry });
+    await nextTick();
+
+    const groups = [...container.querySelectorAll('.hex-sprite')].map(el => el.className.match(/hex-sprite--(\w+)/)?.[1]);
+    expect(groups).toHaveLength(6);
+    expect(groups).toContain('bird');
+
+    unmount();
+  });
 });

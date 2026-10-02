@@ -2,6 +2,7 @@
  * A hex of the world as the browser sees it: the engine's projection, refreshed each tick. Rust owns the ecology.
  */
 
+import { markRaw } from 'vue';
 import { SeededRNG } from './SeededRNG';
 
 /**
@@ -115,6 +116,8 @@ export class WorldChunk {
   private rngSeed: number;
 
   constructor(x: number, y: number, initialSeed: number) {
+    // Raw like the engine: a hex held in view state (the selected hex, a follow target) must not be proxied.
+    markRaw(this);
     this.id = `chunk_${x}_${y}`;
     this.x = x;
     this.y = y;

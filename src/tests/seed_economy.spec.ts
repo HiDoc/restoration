@@ -118,35 +118,36 @@ describe('goal rewards', () => {
   const place = (...ids: string[]) => ({ ...ground, species: ids.map(speciesId => ({ speciesId })) })
   const plants = catalogue.plants as unknown as SpeciesDefinition[]
 
-  it('send a plant neither on the map nor in the pouch, one that would like the ground here', () => {
-    const suits = (id: string | null) => habitatFit(plants.find(plant => plant.id === id)!, ground).good
-    const first = rewardSpecies([place(), place()], {})
-    expect(suits(first)).toBe(true)
+  it('send a plant neither on the map nor in the pouch, one of the site’s habitat that would like the ground here', () => {
+    const def = (id: string | null) => plants.find(plant => plant.id === id)!
+    const first = rewardSpecies([place(), place()], {}, 'meadow')
+    expect(habitatFit(def(first), ground).good).toBe(true)
+    expect(def(first).preferredBiomes).toContain('grassland')
     // Not one already growing, nor one in the pouch.
-    const next = rewardSpecies([place(first!)], {})
+    const next = rewardSpecies([place(first!)], {}, 'meadow')
     expect(next).not.toBe(first)
-    expect(rewardSpecies([place()], { [first!]: 3 })).not.toBe(first)
-    // A plant that likes nowhere here is sent only when nothing else is missing.
-    const unsuited = plants.filter(plant => !habitatFit(plant, ground).good).map(plant => plant.id)
-    expect(unsuited.length).toBeGreaterThan(0)
-    expect(rewardSpecies([place(...plants.map(plant => plant.id).filter(id => id !== unsuited[0]))], {})).toBe(unsuited[0])
-    expect(rewardSpecies([place(...plants.map(plant => plant.id))], {})).toBeNull()
+    expect(rewardSpecies([place()], { [first!]: 3 }, 'meadow')).not.toBe(first)
+    // A meadow keeps its hedges: shrubs belong, trees of the wood do not.
+    expect(def('hazel').category).toBe('shrub')
+    const meadowPlants = plants.filter(plant => plant.preferredBiomes.includes('grassland' as any) || plant.category === 'shrub').map(plant => plant.id)
+    expect(rewardSpecies([place(...meadowPlants)], {}, 'meadow')).toBeNull()
+    expect(rewardSpecies([place(...meadowPlants.filter(id => id !== 'hazel'))], {}, 'meadow')).toBe(habitatFit(def('hazel'), ground).good ? 'hazel' : null)
   })
 
   it('send first what suits most of the site, not one odd hex', () => {
     const chalk = (moisture: number, ph: number) => ({ ...place(), biomeState: { ...ground.biomeState, moisture, ph } })
     // Five dry hexes of chalk and one wet, less alkaline hollow.
     const site = [...Array.from({ length: 5 }, () => chalk(0.3, 7.8)), chalk(0.9, 7.4)]
-    const reward = plants.find(plant => plant.id === rewardSpecies(site, {}))!
+    const reward = plants.find(plant => plant.id === rewardSpecies(site, {}, 'dry_grassland'))!
     expect(reward.pHRange.max).toBeGreaterThanOrEqual(7.8)
     expect(reward.moistureRange.min).toBeLessThanOrEqual(0.3)
   })
 
   it('favour what the next stage needs: flowers for pollinators, food for birds', () => {
     const def = (id: string | null) => plants.find(plant => plant.id === id)!
-    expect(def(rewardSpecies([place()], {}, 'pollinators')).pollination).toBe('insect')
+    expect(def(rewardSpecies([place()], {}, 'meadow', 'pollinators')).pollination).toBe('insect')
     const birdPlants = new Set(catalogue.interactions.filter(link => link.species_b_type === 'bird').map(link => link.species_a_id))
-    expect(birdPlants.has(rewardSpecies([place()], {}, 'birds')!)).toBe(true)
+    expect(birdPlants.has(rewardSpecies([place()], {}, 'meadow', 'birds')!)).toBe(true)
     expect(stageNeed(STAGES.findIndex(stage => stage.title === 'Pioneers'))).toBe('pollinators')
     expect(stageNeed(STAGES.length - 1)).toBeUndefined()
   })

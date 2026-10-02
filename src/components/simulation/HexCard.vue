@@ -21,7 +21,7 @@
         <li v-for="plant in story.plants" :key="plant.id" class="hex-card-row">
           <span class="flex min-w-0 items-center gap-2"><img :src="nv(ACTIVITY_ICONS[plant.activity])" alt="" class="h-4 w-4 flex-shrink-0 object-contain" /><span class="truncate">{{ plant.name }}</span></span>
           <span class="nv-small flex flex-shrink-0 items-center gap-1 opacity-85">
-            <span v-if="plant.limit" class="font-bold text-[#f0b48a]">{{ plant.limit }}</span><template v-else>{{ ACTIVITY_WORDS[plant.activity] }}</template>
+            <span v-if="plant.limit" class="font-bold text-[#f0b48a]">{{ plant.limit }}</span><template v-else>{{ activityWords(plant) }}</template>
             <span class="nv-nums">· {{ plant.count }}</span>
             <RowMenu kind="plant" :open="menu === plant.id" :label="plant.name" :items="plantItems(plant)" @toggle="toggle(plant.id)" @pick="pick" />
           </span>
@@ -83,8 +83,10 @@ import type { LineIconName } from './lineIcons'
 import LineIcon from './LineIcon.vue'
 import RowMenu, { type RowMenuItem } from './RowMenu.vue'
 import { nv } from './nouveauAssets'
+import type { Tool } from '@/game/tools'
+import { useProfileStore } from '@/stores/profileStore'
 
-export type HexAction = 'plant' | 'collect' | 'cross' | 'fungi' | 'sample' | 'listen' | 'trace' | 'strandline' | 'beaver' | 'note'
+export type HexAction = 'plant' | 'collect' | 'cross' | 'fungi' | 'sample' | 'listen' | 'trace' | 'strandline' | 'beaver' | 'note' | Tool
 
 const props = defineProps<{
   story: HexDescription
@@ -111,7 +113,9 @@ const emit = defineEmits<{
   follow: [id: string]
 }>()
 
-const ACTIVITY_WORDS: Record<PlantActivity, string> = { flowering: 'in flower', fruiting: 'fruiting', dormant: 'resting', growing: 'growing' }
+const ACTIVITY_WORDS: Record<PlantActivity, string> = { flowering: 'in flower', fruiting: 'ripening', dormant: 'resting', growing: 'growing' }
+// Collect is offered once seed is ripe; until then the row says the fruit is still ripening.
+const activityWords = (plant: HexPlant) => (plant.activity === 'fruiting' && plant.ripe ? 'seed ripe' : ACTIVITY_WORDS[plant.activity])
 const ACTIVITY_ICONS: Record<PlantActivity, string> = { flowering: 'icon-plants', fruiting: 'icon-diversity', dormant: 'icon-leaf', growing: 'icon-vitality' }
 
 type Tab = 'plants' | 'animals' | 'ground'
@@ -145,12 +149,16 @@ const animalItems = (animal: HexAnimal): RowMenuItem[] => [
   ...(props.followable.includes(animal.id) ? [{ id: 'follow' as const, target: animal.id, icon: 'follow' as const, label: 'Follow from flower to flower' }] : []),
 ]
 
+// Actions the stages of restoration have opened, on any site.
+const profile = useProfileStore()
+
 /** The actions that apply in this hex now; planting leads when a seed is in hand. */
 const actions = computed(() => {
   const stages = new Set(props.story.plants.map(p => p.activity))
+  const tools = new Set(profile.tools)
   const list: Array<{ id: HexAction; icon: LineIconName; label: string; hint: string; main?: boolean; when: boolean }> = [
     { id: 'plant', icon: 'plant', label: 'Plant', hint: 'Sow the seed in hand here', main: true, when: !!props.fit },
-    { id: 'collect', icon: 'collect', label: 'Collect', hint: 'Take seed from ripe plants', when: stages.has('fruiting') },
+    { id: 'collect', icon: 'collect', label: 'Collect', hint: 'Take seed from ripe plants', when: props.story.plants.some(p => p.ripe > 0) },
     { id: 'cross', icon: 'cross', label: 'Cross', hint: 'Carry pollen between plants in flower', when: stages.has('flowering') },
     { id: 'fungi', icon: 'fungi', label: 'Fungi', hint: 'Look closely at the fruiting bodies', when: props.fungi.length > 0 },
     { id: 'sample', icon: 'sample', label: props.sample ? 'Resample' : 'Sample', hint: 'Read the soil and water; grow a tray of its seed', when: true },
@@ -159,6 +167,11 @@ const actions = computed(() => {
     { id: 'beaver', icon: 'deadwood', label: 'Beaver', hint: 'Release the site’s one beaver here, to dam the water', when: !!props.beaver },
     { id: 'strandline', icon: 'seeds', label: 'Strandline', hint: 'Search where the water left the seed it carried', when: !!props.strandline },
     { id: 'note', icon: 'calendar', label: 'Note', hint: 'Note first flowers, fruit and arrivals in the calendar', when: true },
+    // Opened by the stages of restoration.
+    { id: 'coppice', icon: 'coppice', label: 'Coppice', hint: 'Cut willow, alder, hazel, oak and ash to the stump; they grow back', when: tools.has('coppice') },
+    { id: 'hay_cut', icon: 'scythe', label: 'Cut hay', hint: 'Cut the sward after its seed has set, and carry the hay off', when: tools.has('hay_cut') },
+    { id: 'moth_trap', icon: 'trap', label: 'Moth trap', hint: 'Leave a trap out overnight: see the moths of this hex and around', when: tools.has('moth_trap') },
+    { id: 'nest_box', icon: 'nestbox', label: 'Nest box', hint: 'Put up a box for tits and nuthatches, which nest in holes', when: tools.has('nest_box') },
   ]
   return list.filter(action => action.when)
 })

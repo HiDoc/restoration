@@ -28,7 +28,13 @@ describe('player profile', () => {
     expect(profile.arrive(meadow.id)).toBe(true)
     expect(profile.arrive(meadow.id)).toBe(false)
     expect(profile.unlocked).toEqual([meadow.id])
-    expect(profile.update(thriving, 0).reached).toBe('Birds')
+    // One stage per survey, each told in turn, with the actions it opens.
+    expect([0, 0, 0].map(season => profile.update(thriving, season))).toEqual([
+      { reached: 'Pioneers', restored: false, tools: ['coppice', 'hay_cut'] },
+      { reached: 'Pollinators', restored: false, tools: ['moth_trap'] },
+      { reached: 'Birds', restored: false, tools: ['nest_box'] },
+    ])
+    expect(profile.tools).toEqual(['coppice', 'hay_cut', 'moth_trap', 'nest_box'])
     let news = {}
     for (let season = 1; season <= 4; season++) news = profile.update(thriving, season)
     expect(news).toEqual({ reached: 'Stable', restored: true, unlocked: woodland.id })
@@ -40,7 +46,7 @@ describe('player profile', () => {
     const profile = useProfileStore()
     const knowledge = useKnowledgeStore()
     profile.arrive(woodland.id)
-    profile.update(thriving, 0)
+    for (let survey = 0; survey < 3; survey++) profile.update(thriving, 0)
     knowledge.knowledge.species.english_oak = { firstSeen: 3, flowering: ['spring'], fruiting: [], spreads: false }
     profile.save()
 
@@ -50,6 +56,8 @@ describe('player profile', () => {
     expect(restored.currentSite).toBe(woodland.id)
     expect(restored.founded).toEqual([woodland.id])
     expect(restored.siteProgress.stage).toBe(STABLE - 1)
+    // Tools follow from the stages reached, so a save made before tools existed has them too.
+    expect(restored.tools).toContain('nest_box')
     expect(useKnowledgeStore().knowledge.species.english_oak?.flowering).toEqual(['spring'])
   })
 })

@@ -115,11 +115,11 @@ impl World {
                 };
                 let own = forage(*habitat);
                 let food = own + if own > 0.0 { 0.5 } else { 0.1 } * nearby_food;
+                let around = || std::iter::once(habitat).chain(nearby.iter());
                 let host_nearby = def.hosts.iter().any(|plant| {
-                    std::iter::once(habitat)
-                        .chain(nearby.iter())
-                        .any(|n| offer.get(&(*n, plant.clone())).is_some_and(|o| o.2 > 0.0))
-                });
+                    around().any(|n| offer.get(&(*n, plant.clone())).is_some_and(|o| o.2 > 0.0))
+                }) || (def.nests_in_boxes
+                    && around().any(|n| self.components.biomes[n].nest_box));
                 let breeding = match (def.needs_host, host_nearby) {
                     (true, false) => 0.2,
                     (false, true) => 1.3,

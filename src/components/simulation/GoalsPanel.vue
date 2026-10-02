@@ -14,21 +14,21 @@
           <p v-if="current.targetValue > 1" class="nv-small nv-nums">{{ Math.min(Math.round(value), current.targetValue) }} / {{ current.targetValue }}</p>
         </div>
       </li>
-      <li v-for="(goal, i) in later.slice(0, SHOWN)" :key="goal.id" class="nv-step">
+      <li v-for="(goal, i) in later.slice(0, LATER_SHOWN)" :key="goal.id" class="nv-step">
         <span class="nv-step-num">{{ i + 2 }}</span>
         <button type="button" class="text-left text-[0.9rem] leading-tight" title="Work on this now" @click="$emit('focus', goal.id)">{{ goal.title }}</button>
       </li>
     </ol>
-    <p v-if="later.length > SHOWN" class="nv-small nv-muted mt-1 text-center">and {{ later.length - SHOWN }} more</p>
+    <p v-if="later.length > LATER_SHOWN" class="nv-small nv-muted mt-1 text-center">and {{ later.length - LATER_SHOWN }} more</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { Goal } from '@/simulation/GoalsSystem'
+import { LATER_SHOWN } from '@/stores/goalsStore'
 
 defineProps<{ current: Goal | null; later: Goal[]; value: number; doneCount: number }>()
 defineEmits<{ focus: [id: string] }>()
 
 // Later goals listed; the rest are counted.
-const SHOWN = 4
 </script>

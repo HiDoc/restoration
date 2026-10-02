@@ -109,7 +109,7 @@
         <aside class="order-3 flex min-h-0 flex-col gap-2 md:order-none md:col-start-2 md:row-start-2 md:overflow-y-auto lg:col-start-auto lg:row-start-auto">
           <WorldOverviewCard :key="worldKey" :chunks="chunkGrid" :vitality="stats.avgVitality" :pollution="stats.avgPollution" :day="stats.currentTick" />
           <RecentEventsCard :events="recentEvents" :show-all="showAllEvents" @more="showAllEvents = !showAllEvents" />
-          <RestorationCard :name="profile.site.name" :blurb="profile.site.blurb" :scene="siteScene" :stage="profile.siteProgress.stage" :next="nextStageGoal" @sites="showSites = true" />
+          <RestorationCard :name="profile.site.name" :blurb="profile.site.blurb" :scene="siteScene" :stage="profile.siteProgress.stage" :next="nextStageGoal" :lacks="lacking" @sites="showSites = true" />
         </aside>
       </main>
 
@@ -229,7 +229,7 @@ const profile = useProfileStore();
 
 const settings = useOptions();
 const { options, viewMode, toggleView: toggleViewMode, faster: increaseSpeed, slower: decreaseSpeed } = settings;
-const { toasts, notify } = useToasts();
+const { toasts, notify, reward } = useToasts();
 const showAllEvents = ref(false);
 const feed = useEventFeed({
   now: () => stats.currentTick,
@@ -261,8 +261,8 @@ const worldKey = ref(0);
 // The map's memory, scrubbed from the Time card.
 const { frames: historyFrames, shown: selectedHistoryIndex, grid: displayChunkGrid, capture: captureHistory, scrub: onScrubHistory, clear: clearHistory } = useMapHistory(chunkGrid);
 
-const progress = useProgress({ engine, tick: () => stats.currentTick, notify, announce, push: pushEvent });
-const { toTell, noteAction, tellNext, nextStageGoal } = progress;
+const progress = useProgress({ engine, tick: () => stats.currentTick, reward, announce, push: pushEvent });
+const { toTell, noteAction, tellNext, nextStageGoal, lacking } = progress;
 
 const session = useSiteSession({
   sim,
@@ -307,7 +307,7 @@ async function restart() {
 }
 
 // ---- The selected hex and what the player does there ----
-const INTERVENTION_ICONS: Partial<Record<InterventionType, string>> = { plant: 'icon-plants', collect: 'icon-plants', tag: 'icon-journal', sample: 'icon-moisture', cross: 'icon-modify', irrigate: 'icon-moisture', cleanse: 'icon-clean' };
+const INTERVENTION_ICONS: Partial<Record<InterventionType, string>> = { plant: 'icon-plants', collect: 'icon-plants', tag: 'icon-journal', sample: 'icon-moisture', cross: 'icon-modify', coppice: 'icon-modify', hay_cut: 'icon-modify', nest_box: 'icon-modify', irrigate: 'icon-moisture', cleanse: 'icon-clean' };
 
 /** Applies an intervention and says how it went; a caller that shows its own failure can keep the toast back. */
 function applyIntervention(type: InterventionType, at: { x: number; y: number }, data?: Record<string, unknown>, toastFailure = true): boolean {
@@ -345,7 +345,7 @@ function onSelectChunk(place: { x: number; y: number }) {
 }
 
 // ---- Watching: photos, listening, fungi, the phenology calendar and following a pollinator ----
-const { lastPhoto, takePhoto, listenHere, fungiHere, inspectFungiHere, noteHere, follow, followFlight, startFollow } = useWatching({
+const { lastPhoto, takePhoto, listenHere, trapHere, fungiHere, inspectFungiHere, noteHere, follow, followFlight, startFollow } = useWatching({
   engine,
   hex: () => tooltipChunk.value,
   selected,
@@ -404,8 +404,9 @@ function onHexAction(action: HexAction) {
   else if (action === 'collect') showCollect.value = true;
   else if (action === 'cross') showCross.value = true;
   else if (action === 'fungi') inspectFungiHere();
-  else if (action === 'sample') applyHere('sample');
+  else if (action === 'sample' || action === 'coppice' || action === 'hay_cut' || action === 'nest_box') applyHere(action);
   else if (action === 'listen') listenHere();
+  else if (action === 'moth_trap') trapHere();
   else if (action === 'trace') traceHere();
   else if (action === 'strandline') searchStrandline();
   else if (action === 'beaver' && applyHere('beaver') && engine.value) announce(knowledgeStore.sighted('beaver', engine.value.getCurrentTick(), tooltipChunk.value?.id));

@@ -1,8 +1,9 @@
 /**
  * The goals, in the order they teach the game. The first are lessons, each about one thing the player can do:
- * what to do, which control does it, and what it shows about the land once done. Deeper goals follow. The
- * player works on one at a time (the first unfinished, or one they choose), but any goal is done whenever the
- * world meets it, so a goal that waits on a season never blocks the rest.
+ * what to do, which control does it, and what it shows about the land once done. Deeper goals follow, some
+ * waiting on a plant's own cycle (its seed, its seedlings, its first year). The player works on one at a time
+ * (the first unfinished, or one they choose); goals are done one at a time, offered ones first (see the goals
+ * store), so a goal that waits on a season never blocks the rest.
  */
 import type { SimulationEngine } from './SimulationEngine';
 import type { KnowledgeSummary } from '@/game/codex';
@@ -31,6 +32,12 @@ export interface Goal {
 
 const tags = (engine: SimulationEngine) => Object.values(engine.getTags());
 const planted = (engine: SimulationEngine) => tags(engine).filter(tag => tag.reason === 'planted');
+const crossed = (engine: SimulationEngine) => tags(engine).filter(tag => tag.reason === 'hybrid' || tag.reason === 'crossed');
+/** Plants you sowed still alive a year after they came up. */
+const yearOld = (engine: SimulationEngine) => {
+  const dayTicks = 1440 / (engine.getConfig().timePerTickMinutes ?? 1440);
+  return planted(engine).filter(tag => !tag.died && engine.getCurrentTick() - tag.taggedTick >= 365 * dayTicks).length;
+};
 const sampled = (engine: SimulationEngine) => [...engine.readChunks().values()].filter(chunk => (chunk as any).sample).length;
 const animalKinds = (engine: SimulationEngine, bird: boolean) => {
   const kinds = new Set<string>();
@@ -101,19 +108,24 @@ export const GOALS: Goal[] = [
     pointAt: ['[data-action="cross"]', MAP],
     learned: 'Pollen fertilises plants of its own species or genus. The seedlings mix their parents’ traits, and some fall outside both: your prediction is tested in the notebook.',
   }),
-  lesson('seedling_1', 'New Blood', 1, engine => tags(engine).filter(tag => tag.reason === 'hybrid' || tag.reason === 'crossed').length, {
+  lesson('seedling_1', 'New Blood', 1, engine => crossed(engine).length, {
     do: 'Collect the seed of your cross when it is ripe and sow it, or let it fall and come up.',
     pointAt: ['[data-action="collect"]', MAP],
     learned: 'A crossed seedling is new: it may be stronger than its parents, weaker, or suited to ground neither could hold. The land decides which of your plants go on.',
   }),
   goal('planted_3', 'Green Fingers', 'Plant 3 seeds that come up', 3, engine => planted(engine).length),
   goal('tagged_3', 'Following Lives', 'Follow 3 plants in your Journal', 3, engine => tags(engine).length),
+  // A plant's own cycle: seed, seedlings, a year, a second generation.
+  goal('seeds_set_1', 'Full Circle', 'A plant you sowed sets seed', 1, engine => planted(engine).filter(tag => tag.seedsSet > 0).length),
+  goal('descendants_1', 'Next Generation', 'A plant you follow has a seedling', 1, engine => tags(engine).filter(tag => tag.descendants > 0).length),
   goal('sample_5', 'Soil Surveyor', 'Sample 5 hexes', 5, sampled),
+  goal('year_1', 'A Year On', 'A plant you sowed is alive a year after it came up', 1, yearOld),
   goal('interactions_10', 'Web Watcher', 'Witness 10 plant–animal interactions', 10, (_, k) => k.interactions),
   goal('noted_5', 'Phenologist', 'Note 5 firsts in your calendar', 5, (_, k) => k.noted),
   goal('kinds_12', 'Growing Diversity', 'Grow 12 kinds of plant', 12, engine => engine.getStatistics().uniqueSpecies),
   goal('pollinators_3', 'Buzzing', 'Have 3 kinds of pollinator visiting at once', 3, engine => animalKinds(engine, false)),
   goal('birds_3', 'Birdsong', 'Have 3 kinds of bird living here at once', 3, engine => animalKinds(engine, true)),
+  goal('crossed_seed_1', 'Second Generation', 'A seedling of your cross sets seed of its own', 1, engine => crossed(engine).filter(tag => tag.seedsSet > 0).length),
   goal('interactions_25', 'Naturalist', 'Witness 25 interactions', 25, (_, k) => k.interactions),
   goal('complete_3', 'Deep Understanding', 'Complete 3 Codex entries (every fact and partner seen)', 3, (_, k) => k.completeEntries),
   goal('kinds_18', 'Biodiversity Haven', 'Grow 18 kinds of plant', 18, engine => engine.getStatistics().uniqueSpecies),

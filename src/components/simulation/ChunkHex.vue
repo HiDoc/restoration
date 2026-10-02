@@ -27,8 +27,7 @@
     </span>
     <!-- Animals present, drawn by tessellated maps (see ChunkGrid .hex-map) -->
     <span v-for="sprite in sprites" :key="sprite.key" class="hex-sprite pointer-events-none" :class="`hex-sprite--${sprite.group}`" :style="sprite.style" aria-hidden="true">
-      <img v-if="sprite.icon" :src="sprite.icon" alt="" />
-      <svg v-else viewBox="0 0 20 16"><path d="M10 8C6 1 1 1 1.5 5.5 2 9 6 10 10 8Zm0 0c4-7 9-7 8.5-2.5C18 9 14 10 10 8Z" /><path d="M10 8C7 11 4 14 6 15s3-3 4-7Zm0 0c3 3 6 6 4 7s-3-3-4-7Z" opacity=".8" /></svg>
+      <img :src="sprite.icon" alt="" />
     </span>
 
     <!-- Analytical View Badges -->
@@ -157,15 +156,19 @@ const look = computed(() => HABITAT_LOOK[description.value.habitat]);
 
 const sprites = computed(() =>
   description.value.animals
+    .filter(animal => SPRITE_ICON[animal.group])
     .flatMap(animal => Array.from({ length: Math.min(3, Math.ceil(animal.count / 3)) }, (_, i) => {
       const h = hash(`${props.chunk.x},${props.chunk.y}:${animal.id}:${i}`);
       return {
         key: `${animal.id}-${i}`,
+        round: i,
         group: animal.group,
         icon: SPRITE_ICON[animal.group],
         style: { left: `${18 + (h % 60)}%`, top: `${22 + ((h >>> 8) % 52)}%`, animationDelay: `${-((h >>> 16) % 3000) / 1000}s` },
       };
     }))
+    // Every animal here is drawn once before any is drawn twice, so a pair of birds is not crowded out by bees.
+    .sort((a, b) => a.round - b.round)
     .slice(0, MAX_SPRITES)
 );
 

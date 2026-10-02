@@ -23,6 +23,8 @@ export interface FaunaDefinition {
   capacityPerForage: number
   forage: FaunaLink[]
   hosts: string[]
+  /** Nests in holes, so a nest box serves it as a host plant would. */
+  nestsInBoxes?: boolean
   needsHost: boolean
 }
 
@@ -31,6 +33,9 @@ const ALL_YEAR: Season[] = ['spring', 'summer', 'autumn', 'winter']
 const CAPACITY_PER_FORAGE = { pollinator: 0.6, bird: 0.35 }
 // The bird table has no pollution tolerance; assume a middling one until it does.
 const BIRD_POLLUTION_TOLERANCE = 0.5
+
+// Birds of the catalogue that nest in tree holes, and so in nest boxes.
+const HOLE_NESTERS = new Set(['blue_tit', 'great_tit', 'nuthatch'])
 
 /** Turns the catalogue's animals and their plant interactions into engine fauna definitions. */
 export function buildFaunaDefinitions(catalogue: Catalogue): FaunaDefinition[] {
@@ -76,6 +81,7 @@ export function buildFaunaDefinitions(catalogue: Catalogue): FaunaDefinition[] {
     }),
     hosts: linksOf(b.id, ['nesting']).map(link => link.species_a_id),
     needsHost: false,
+    nestsInBoxes: HOLE_NESTERS.has(b.id),
   }))
 
   return [...pollinators, ...birds]

@@ -10,6 +10,8 @@ import type { KnowledgeSummary } from '@/game/codex';
 
 const NO_KNOWLEDGE = (): KnowledgeSummary => ({ knownSpecies: 0, completeEntries: 0, interactions: 0, noted: 0 });
 const known = (id: string) => GOALS.some(goal => goal.id === id);
+/** Later goals shown beside the current one; these and the current goal are done before any other. */
+export const LATER_SHOWN = 4;
 
 export const useGoalsStore = defineStore('goals', () => {
   const engine = shallowRef<SimulationEngine | null>(null);
@@ -26,6 +28,7 @@ export const useGoalsStore = defineStore('goals', () => {
   const open = computed(() => goalsFor(site.value).filter(goal => !(goal.id in completed.value)));
   const current = computed<Goal | null>(() => open.value.find(goal => goal.id === focusId.value) ?? open.value[0] ?? null);
   const later = computed(() => open.value.filter(goal => goal !== current.value));
+  const offered = computed(() => [current.value, ...later.value.slice(0, LATER_SHOWN)].filter((goal): goal is Goal => !!goal));
   const doneCount = computed(() => Object.keys(completed.value).length);
 
   function initialize(sim: SimulationEngine, siteId: string, summary: () => KnowledgeSummary = NO_KNOWLEDGE) {
@@ -38,18 +41,20 @@ export const useGoalsStore = defineStore('goals', () => {
     focusId.value = null;
   }
 
-  /** Check every open goal against the world; returns those just done. */
+  /**
+   * Read every open goal's progress; complete at most one goal per check, so goals met together are told one at
+   * a time rather than in a burst. Offered goals go first, the current one before the rest; a goal met before it
+   * is offered comes when none of them is ready, so slow offered goals never hold back the others.
+   */
   function evaluate(tick: number): Goal[] {
     if (!engine.value) return [];
     const summary = knowledge();
-    const done: Goal[] = [];
-    for (const goal of open.value) {
-      const value = goal.evaluator(engine.value, summary, actions.value);
-      values.value[goal.id] = value;
-      if (progressOf(goal, value) >= 1) done.push(goal);
-    }
-    for (const goal of done) completed.value[goal.id] = tick;
-    return done;
+    for (const goal of open.value) values.value[goal.id] = goal.evaluator(engine.value, summary, actions.value);
+    const met = (goal: Goal) => progressOf(goal, values.value[goal.id]) >= 1;
+    const done = offered.value.find(met) ?? open.value.find(met);
+    if (!done) return [];
+    completed.value[done.id] = tick;
+    return [done];
   }
 
   /** The player did something the engine does not record. */

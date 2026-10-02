@@ -3,14 +3,14 @@
  */
 
 import { defineStore } from 'pinia';
-import { ref, type Ref } from 'vue';
+import { ref, shallowRef, type Ref } from 'vue';
 import { InterventionManager, type InterventionType } from '@/simulation/InterventionManager';
 import type { SimulationEngine, PlayerIntervention } from '@/simulation/SimulationEngine';
 import { speciesInfo } from '@/game/speciesInfo';
 
 export const useInterventionStore = defineStore('intervention', () => {
   const manager: Ref<InterventionManager | null> = ref(null);
-  const engine: Ref<SimulationEngine | null> = ref(null);
+  const engine = shallowRef<SimulationEngine | null>(null);
 
   /** Seeds in hand per species, mirrored from the engine after every change. */
   const seeds = ref<Record<string, number>>({});
@@ -63,6 +63,14 @@ export const useInterventionStore = defineStore('intervention', () => {
     refreshSeeds();
   }
 
+  /** A restored site's keepsake: seed it set itself, of its commonest kinds; returns the names it brought. */
+  function saveSeed(kinds: number, perKind: number): string[] {
+    const before = seeds.value;
+    engine.value?.saveSeed(kinds, perKind);
+    refreshSeeds();
+    return Object.keys(seeds.value).filter(id => seeds.value[id] > (before[id] ?? 0)).map(id => speciesInfo(id).name);
+  }
+
   function collectedMessage(before: Record<string, number>): string {
     const gained = Object.entries(seeds.value)
       .filter(([id, count]) => count > (before[id] ?? 0))
@@ -79,6 +87,9 @@ export const useInterventionStore = defineStore('intervention', () => {
     if (intervention.type === 'collect') return 'Nothing ripe to collect here yet.';
     if (intervention.type === 'beaver') return 'A beaver needs water running on from its hex to dam, and a site has only one.';
     if (intervention.type === 'strandline') return 'Nothing new on the strandline: the water brings more by next season.';
+    if (intervention.type === 'coppice') return 'Nothing here grows back from the stump: coppice willow, alder, hazel, oak or ash once it has grown stout.';
+    if (intervention.type === 'hay_cut') return 'Nothing here to cut for hay.';
+    if (intervention.type === 'nest_box') return 'This hex already has its nest box.';
     if (intervention.type === 'cross') return 'Those two cannot be crossed now: both must be in flower, and the mother not yet pollinated by hand.';
     if (intervention.type === 'plant') {
       return seeds.value[intervention.data?.speciesId] ? 'There is no room for another plant here.' : 'You have no seeds of that species.';
@@ -137,6 +148,9 @@ export const useInterventionStore = defineStore('intervention', () => {
       : intervention.type === 'trace' ? 'Charted the course on your map.'
       : intervention.type === 'beaver' ? 'The beaver slips into the water. Watch the dam hold it back, and what it eats on the banks.'
       : intervention.type === 'strandline' ? strandlineMessage(before)
+      : intervention.type === 'coppice' ? 'Cut to the stump. Light reaches the ground again; the stools grow back in a few years, and the cut wood lies for fungi and beetles.'
+      : intervention.type === 'hay_cut' ? 'Cut for hay and carried off. Cut after the seed has set, the meadow keeps its flowers; the poorer ground suits them better than coarse grass.'
+      : intervention.type === 'nest_box' ? 'A nest box is up. Tits and nuthatches nest in holes; where old trees are few, a box serves instead.'
       : `${manager.value.getDefinition(intervention.type)?.name ?? 'Intervention'} applied.`;
     return true;
   }
@@ -181,6 +195,7 @@ export const useInterventionStore = defineStore('intervention', () => {
     getRemainingCooldown,
     initialize,
     addSeeds,
+    saveSeed,
     carryPouch,
     executeIntervention,
     selectIntervention,

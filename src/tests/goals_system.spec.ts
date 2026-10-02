@@ -39,14 +39,14 @@ describe('goals that teach', () => {
     expect(goalsFor('chalk')).toHaveLength(GOALS.length - 2);
   });
 
-  it('are done whenever the world meets them, once, and the player can choose which to work on', () => {
+  it('are done once offered, one at a time, and the player can choose which to work on', () => {
     const engine = world();
     const store = useGoalsStore();
     const pouch = useInterventionStore();
     store.initialize(engine, 'meadow');
     pouch.initialize(engine);
     expect(store.current?.id).toBe('listen_1');
-    // Sampling before listening still counts: the goal waiting on it is done, the current one stays.
+    // Sampling before listening still counts: the offered goal waiting on it is done, the current one stays.
     pouch.executeIntervention({ chunkId: 'chunk_1_1', type: 'sample', x: 0.5, y: 0.5, data: {} });
     expect(store.evaluate(1).map(goal => goal.id)).toEqual(['sample_1']);
     expect(store.evaluate(2)).toEqual([]);
@@ -59,10 +59,38 @@ describe('goals that teach', () => {
     expect(store.later[0].id).toBe('planted_1');
   });
 
+  it('come one per check when several are met together, offered goals first', () => {
+    const engine = world();
+    const store = useGoalsStore();
+    store.initialize(engine, 'meadow');
+    // Tracing water is a later lesson, not yet offered; listening is the current one.
+    store.note('trace');
+    store.note('listen');
+    expect(store.evaluate(1).map(goal => goal.id)).toEqual(['listen_1']);
+    // With no offered goal ready, a goal met before its turn comes next rather than waiting.
+    expect(store.evaluate(2).map(goal => goal.id)).toEqual(['trace_1']);
+    expect(store.evaluate(3)).toEqual([]);
+  });
+
+  it('follow a plant through its cycle: seed, seedlings, a year, a second generation', () => {
+    const tag = (reason: string, extra: object = {}) => ({ label: '', speciesId: 'red_fescue', taggedTick: 0, reason, seedsSet: 0, descendants: 0, ...extra });
+    const at = (tick: number, tagged: object[]) => ({
+      getTags: () => Object.fromEntries(tagged.map((t, i) => [`p${i}`, t])),
+      getConfig: () => ({ timePerTickMinutes: 1440 }),
+      getCurrentTick: () => tick,
+    }) as unknown as SimulationEngine;
+    const value = (id: string, engine: SimulationEngine) => GOALS.find(goal => goal.id === id)!.evaluator(engine, {} as any, {});
+    const young = at(100, [tag('planted', { seedsSet: 2 }), tag('crossed'), tag('chosen', { descendants: 1 })]);
+    expect([value('seeds_set_1', young), value('descendants_1', young), value('year_1', young), value('crossed_seed_1', young)]).toEqual([1, 1, 0, 0]);
+    const older = at(400, [tag('planted'), tag('planted', { died: { tick: 300, cause: 'drought', ageDays: 300 } }), tag('hybrid', { seedsSet: 1 })]);
+    expect([value('year_1', older), value('crossed_seed_1', older)]).toEqual([1, 1]);
+  });
+
   it('keep what was done across save and load, and read a save from before the lesson plan', () => {
     const engine = world();
     const store = useGoalsStore();
     store.initialize(engine, 'meadow');
+    store.focus('trace_1');
     store.note('trace');
     store.evaluate(5);
     store.focus('cross_1');

@@ -120,6 +120,8 @@ pub struct FaunaDefinition {
     pub hosts: Vec<String>,
     /// Without a host in range the population cannot breed (e.g. butterflies without larval food plants).
     pub needs_host: bool,
+    /// Nests in holes, so a nest box serves it as a host plant would (tits, nuthatch).
+    pub nests_in_boxes: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

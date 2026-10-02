@@ -1,6 +1,6 @@
 import catalogue from '@/database/catalogue.json'
 import type { SpeciesDefinition } from '@/simulation/SpeciesRegistry'
-import { list } from './hexDescription'
+import { list, type Habitat } from './hexDescription'
 
 /** A new game's pouch: two plants the starting meadow lacks, each feeding animals the meadow cannot. */
 export const STARTER_SEEDS: Record<string, number> = { pioneer_willow: 3, silver_birch: 3 }
@@ -14,25 +14,37 @@ interface Place { species: { forEach(fn: (plant: { speciesId: string }) => void)
 export type StageNeed = 'pollinators' | 'birds'
 
 // Plants some bird feeds on or nests in, from the catalogue's links.
-const BIRD_PLANTS = new Set(catalogue.interactions.filter(link => link.species_b_type === 'bird').map(link => link.species_a_id))
+export const BIRD_PLANTS = new Set(catalogue.interactions.filter(link => link.species_b_type === 'bird').map(link => link.species_a_id))
 const OFFERS: Record<StageNeed, (plant: SpeciesDefinition) => boolean> = {
   pollinators: plant => plant.pollination === 'insect',
   birds: plant => BIRD_PLANTS.has(plant.id),
 }
 
+// The catalogue's biomes for each site's habitat: a reward must be a plant of that kind of place. A wet hollow
+// holds wet grassland around its fen and carr; the ground decides which of those suit which hex.
+const BIOMES: Partial<Record<Habitat, string[]>> = {
+  meadow: ['grassland'], dry_grassland: ['grassland'], woodland: ['temperate_forest'], wetland: ['wetland', 'grassland'],
+}
+// Grassland keeps its hedges and scrub: shrubs belong there, where trees of the wood do not.
+const HEDGED: Habitat[] = ['meadow', 'dry_grassland']
+
 /**
  * A catalogue plant neither growing on the map nor in the pouch, so each reward brings a new species in: of those
- * that would like some hex here, the one suited to the most hexes that offers what the next stage needs, then the
- * one suited to the most hexes, else the first at all.
+ * native to the site's habitat that would like some hex here, the one suited to the most hexes that offers what
+ * the next stage needs, then the one suited to the most hexes. None when nothing belongs: a pine sent to a meadow
+ * is no reward.
  */
-export function rewardSpecies(chunks: Iterable<Place & HexConditions>, pouch: Record<string, number>, need?: StageNeed): string | null {
+export function rewardSpecies(chunks: Iterable<Place & HexConditions>, pouch: Record<string, number>, habitat: Habitat, need?: StageNeed): string | null {
   const hexes = [...chunks]
   const have = new Set(Object.keys(pouch))
   for (const chunk of hexes) chunk.species.forEach(plant => have.add(plant.speciesId))
-  const missing = (catalogue.plants as SpeciesDefinition[]).filter(plant => !have.has(plant.id))
+  const biomes = BIOMES[habitat]
+  const belongs = (plant: SpeciesDefinition) =>
+    !biomes || (plant.preferredBiomes as string[]).some(biome => biomes.includes(biome)) || (HEDGED.includes(habitat) && plant.category === 'shrub')
+  const missing = (catalogue.plants as SpeciesDefinition[]).filter(plant => !have.has(plant.id) && belongs(plant))
   const fits = new Map(missing.map(plant => [plant, hexes.filter(hex => habitatFit(plant, hex).good).length]))
   const suited = missing.filter(plant => fits.get(plant)! > 0).sort((a, b) => fits.get(b)! - fits.get(a)!)
-  return ((need && suited.find(OFFERS[need])) ?? suited[0] ?? missing[0])?.id ?? null
+  return ((need && suited.find(OFFERS[need])) ?? suited[0])?.id ?? null
 }
 
 export interface HexConditions {

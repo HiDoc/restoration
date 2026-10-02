@@ -110,5 +110,15 @@ export function useWatching(world: {
     follow.start(animal, world.selected.value)
   }
 
-  return { lastPhoto, takePhoto, listenHere, fungiHere, inspectFungiHere, noteHere, follow, followFlight, startFollow }
+  /** A moth trap left out overnight: the moths of the hex and around, seen at last in the morning. */
+  function trapHere() {
+    if (!world.selected.value || !world.engine.value) return
+    const caught = listen(hexes(), world.selected.value).filter(id => speciesInfo(id).kind === 'moth')
+    world.notify('icon-pollinators', caught.length
+      ? `In the trap by morning: ${caught.map(id => speciesInfo(id).name).join(', ')}. Moths carry pollen by night; let them go where you found them.`
+      : 'The trap is empty by morning. Moths come to night-scented flowers, from late spring to autumn.', 'pollinator')
+    world.announce(caught.flatMap(id => knowledge.sighted(id, now(), world.hex()?.id)))
+  }
+
+  return { lastPhoto, takePhoto, listenHere, trapHere, fungiHere, inspectFungiHere, noteHere, follow, followFlight, startFollow }
 }

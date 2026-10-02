@@ -14,6 +14,14 @@ describe('traits in words', () => {
 })
 
 describe('adaptation', () => {
+  it('shows only how plants vary before a baseline is recorded', () => {
+    const rows = adaptation(undefined, [{ drought_tolerance: 0.15 }, { drought_tolerance: 0.85 }])
+    const drought = rows.find(r => r.trait === 'drought_tolerance')!
+    expect(drought.now[1] + drought.now[8]).toBe(2)
+    expect(drought.then.every(n => n === 0)).toBe(true)
+    expect(rows.every(r => r.words === undefined)).toBe(true)
+  })
+
   it('bins trait values over [0, 1]', () => {
     expect(spread([0, 0.05, 0.55, 1])).toEqual([2, 0, 0, 0, 0, 1, 0, 0, 0, 1])
     expect(mean(spread([0.55, 0.55]))).toBeCloseTo(0.55)

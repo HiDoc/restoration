@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { advance, siteById, SITES, STABLE, STAGES, type SiteProgress, type SiteSurvey } from '@/game/sites'
+import { toolsAt, type Tool } from '@/game/tools'
 import { useKnowledgeStore } from './knowledgeStore'
 
 const STORAGE_KEY = 'ecosim-profile'
@@ -8,7 +9,7 @@ const FIRST_SITE = SITES[0].id
 const fresh = (): SiteProgress => ({ stage: 0, heldSeasons: 0 })
 
 /** What happened at a site since the last check, for the player to hear about. */
-export interface SiteNews { reached?: string; restored?: boolean; unlocked?: string }
+export interface SiteNews { reached?: string; restored?: boolean; unlocked?: string; tools?: Tool[] }
 
 /**
  * The player's journey across sites: where they are, how far each site has come, and the Codex, which
@@ -24,6 +25,8 @@ export const useProfileStore = defineStore('profile', () => {
 
   const site = computed(() => siteById(currentSite.value) ?? SITES[0])
   const siteProgress = computed(() => progress.value[currentSite.value] ?? fresh())
+  /** The actions the stages reached on any site have opened. */
+  const tools = computed(() => [...new Set(Object.values(progress.value).flatMap(p => toolsAt(p.stage)))])
   const unlocked = computed(() =>
     SITES.filter(s => s.id === FIRST_SITE || SITES.some(prev => prev.unlocks === s.id && progress.value[prev.id]?.stage === STABLE)).map(s => s.id)
   )
@@ -35,10 +38,12 @@ export const useProfileStore = defineStore('profile', () => {
     seasonSeen[id] = seasonIndex
     const before = siteProgress.value
     const after = advance(before, survey, site.value.targets, turned)
+    const had = new Set(tools.value)
     progress.value = { ...progress.value, [id]: after }
     if (after.stage === before.stage) return {}
     const restored = after.stage === STABLE
-    return { reached: STAGES[after.stage].title, restored, unlocked: restored ? site.value.unlocks : undefined }
+    const opened = tools.value.filter(tool => !had.has(tool))
+    return { reached: STAGES[after.stage].title, restored, unlocked: restored ? site.value.unlocks : undefined, tools: opened.length ? opened : undefined }
   }
 
   /** Arrive at a site; true the first time, when it should be founded with its starter seeds. */
@@ -74,5 +79,5 @@ export const useProfileStore = defineStore('profile', () => {
     }
   }
 
-  return { currentSite, progress, founded, site, siteProgress, unlocked, update, arrive, save, load }
+  return { currentSite, progress, founded, site, siteProgress, tools, unlocked, update, arrive, save, load }
 })

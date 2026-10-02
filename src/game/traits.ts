@@ -69,13 +69,14 @@ export interface TraitShift { trait: Trait; name: string; then: number[]; now: n
 /** How far a trait's mean must move before it counts as a shift. */
 const SHIFTED = 0.03
 
-/** Each trait's spread then and now, with the direction of any shift in words. */
-export function adaptation(baseline: Baseline, living: Array<Partial<Record<string, number>>>): TraitShift[] {
+/** Each trait's spread then and now, with the direction of any shift in words; without a baseline yet (a new
+ * hybrid's first plants), only how the living plants vary. */
+export function adaptation(baseline: Baseline | undefined, living: Array<Partial<Record<string, number>>>): TraitShift[] {
   return TRAITS.map(trait => {
-    const then = baseline.traits[trait] ?? new Array<number>(BINS).fill(0)
+    const then = baseline?.traits[trait] ?? new Array<number>(BINS).fill(0)
     const now = spread(living.map(traits => traits[trait] ?? 0.5))
     const shift = mean(now) - mean(then)
-    const words = Math.abs(shift) < SHIFTED ? undefined : `shifted towards ${WORDS[trait][shift > 0 ? 1 : 0]}`
+    const words = !baseline || Math.abs(shift) < SHIFTED ? undefined : `shifted towards ${WORDS[trait][shift > 0 ? 1 : 0]}`
     return { trait, name: TRAIT_NAMES[trait], then, now, words }
   })
 }

@@ -115,5 +115,23 @@ const BIRD = svg(
   `<g stroke="${LEAD}" stroke-width="0.8" stroke-linejoin="round"><path d="M3 17 L8 14.5 L6 18.5Z" fill="#5d4a38"/><path d="M6.5 15 C7 9 11 6.5 15.5 7 C19 7.3 20 9.5 19.5 11.5 C18.5 16 13 18.5 6.5 15Z" fill="#7a6048"/><path d="M12 16.6 C15.5 16.4 18.5 14.5 19.3 11.8 C16 12.5 13 14 12 16.6Z" fill="#d0845a"/><path d="M8.5 13.5 C11 10.5 14 10 16 11.5 C13 11.8 10.5 13 8.5 13.5Z" fill="#5d4a38"/><path d="M19.3 9.2 L22 9.8 L19.4 10.8Z" fill="#e9c45a"/><circle cx="17.2" cy="9.3" r="0.9" fill="${LEAD}" stroke="none"/><path d="M12 17.5 v2.5 M14 17.2 v2.8" fill="none"/></g>`,
 )
 
-/** Sprite drawn for an animal group; butterflies have none and are drawn as an inline shape. */
-export const SPRITE_ICON: Record<string, string> = { bird: BIRD, bee: BEE, hoverfly: BEE }
+// Seen from above, wings open: rust forewings with a blue eyespot, as a peacock or small tortoiseshell.
+const BUTTERFLY = svg(
+  '0 0 24 24',
+  `<g stroke="${LEAD}" stroke-width="0.8" stroke-linejoin="round"><path d="M12 11 C9 4 3 3 2.5 7 C2 10.5 6 12 12 11Z" fill="#b5532f"/><path d="M12 11 C15 4 21 3 21.5 7 C22 10.5 18 12 12 11Z" fill="#b5532f"/><path d="M12 12 C8 13 4.5 15.5 6 19 C7.5 21.5 11 18 12 12Z" fill="#8e3f26"/><path d="M12 12 C16 13 19.5 15.5 18 19 C16.5 21.5 13 18 12 12Z" fill="#8e3f26"/><circle cx="5.6" cy="7" r="1.7" fill="#6f9fd8"/><circle cx="18.4" cy="7" r="1.7" fill="#6f9fd8"/><circle cx="5.6" cy="7" r="0.6" fill="${GILT}" stroke="none"/><circle cx="18.4" cy="7" r="0.6" fill="${GILT}" stroke="none"/><ellipse cx="12" cy="12.5" rx="1" ry="5" fill="${LEAD}"/><path d="M11.6 7.8 Q10.8 5 9.2 3.8 M12.4 7.8 Q13.2 5 14.8 3.8" fill="none"/></g>`,
+)
+
+// Wasp-banded but slimmer than a bee, clear wings held out, red eyes.
+const HOVERFLY = svg(
+  '0 0 24 24',
+  `<g stroke="${LEAD}" stroke-width="0.8"><ellipse cx="7.8" cy="10" rx="4.6" ry="1.9" fill="#f6eedb" opacity="0.85" transform="rotate(-30 7.8 10)"/><ellipse cx="16.2" cy="10" rx="4.6" ry="1.9" fill="#f6eedb" opacity="0.85" transform="rotate(30 16.2 10)"/><ellipse cx="12" cy="15.8" rx="2.8" ry="5.4" fill="#e9c45a"/><path d="M9.4 14.2 H14.6 M9.3 16.9 H14.7 M10 19.5 H14" fill="none" stroke-width="1.3"/><ellipse cx="12" cy="9.6" rx="2.3" ry="1.8" fill="#5d4a38"/><circle cx="12" cy="6.9" r="2" fill="#8e3f26"/></g>`,
+)
+
+// At rest with wings folded back into a dull triangle.
+const MOTH = svg(
+  '0 0 24 24',
+  `<g stroke="${LEAD}" stroke-width="0.8" stroke-linejoin="round"><path d="M12 7 L3.5 19 C7 19.5 10 18.5 12 16.5 C14 18.5 17 19.5 20.5 19 Z" fill="#9a8466"/><path d="M12 9 L7 17 M12 9 L17 17" fill="none" stroke="#5d4a38"/><ellipse cx="12" cy="10.5" rx="1.4" ry="4" fill="#5d4a38"/><path d="M11.4 7 Q9 4.5 7 4.6 M12.6 7 Q15 4.5 17 4.6" fill="none"/></g>`,
+)
+
+/** Sprite drawn for an animal group. */
+export const SPRITE_ICON: Record<string, string> = { bird: BIRD, bee: BEE, hoverfly: HOVERFLY, butterfly: BUTTERFLY, moth: MOTH }

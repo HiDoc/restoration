@@ -3,16 +3,17 @@
 //! fells the willow, birch, alder and hazel near its lodge for bark in autumn and winter: willow, alder and hazel
 //! grow back from the stump, birch dies and lies as dead wood. With nothing left to eat for a year it leaves, and
 //! its untended dam fails a year after that.
-use crate::{model::*, water::hex_neighbours, world::World};
+use crate::{
+    management::{COPPICE, STUMP},
+    model::*,
+    water::hex_neighbours,
+    world::World,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 /// Genera a beaver eats and fells.
 const FOOD: [&str; 5] = ["Salix", "Betula", "Populus", "Alnus", "Corylus"];
-/// Those that grow back from the stump when felled (coppice).
-const COPPICE: [&str; 3] = ["Salix", "Alnus", "Corylus"];
-/// Share of a coppiced stem's biomass left on the stump.
-const STUMP: f64 = 0.1;
 /// Days between fellings while it lives on bark.
 const FELL_EVERY_DAYS: f64 = 15.0;
 /// Days without food before it leaves, and after that before its dam fails.

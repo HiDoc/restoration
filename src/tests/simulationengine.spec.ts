@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { isProxy, ref } from 'vue'
 import { SimulationEngine, type SimulationConfig } from '@/simulation/SimulationEngine'
 
 const baseConfig: SimulationConfig = {
@@ -11,6 +12,12 @@ const baseConfig: SimulationConfig = {
 }
 
 describe('SimulationEngine', () => {
+  it('stays outside Vue reactivity, and so do its hexes', () => {
+    const engine = new SimulationEngine(baseConfig)
+    expect(isProxy(ref(engine).value)).toBe(false)
+    expect(isProxy(ref(engine.readChunk(1, 1)).value)).toBe(false)
+  })
+
   it('initializes every hex of the world', () => {
     const engine = new SimulationEngine(baseConfig)
     // Total chunks

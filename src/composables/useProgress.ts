@@ -9,6 +9,8 @@ import type { Discovery } from '@/game/knowledge'
 import { siteById, stageNeed, STAGES, surveySite } from '@/game/sites'
 import { rewardSpecies, REWARD_SEEDS } from '@/game/seeds'
 import { list } from '@/game/hexDescription'
+import { lacks } from '@/game/lacks'
+import { TOOL_NAMES } from '@/game/tools'
 import { speciesInfo } from '@/game/speciesInfo'
 import { useGoalsStore } from '@/stores/goalsStore'
 import { useTutorialStore } from '@/stores/tutorialStore'
@@ -18,12 +20,16 @@ import { useKnowledgeStore } from '@/stores/knowledgeStore'
 import { usePointer } from './usePointer'
 
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
+// A restored site's keepsake: seed of its commonest kinds, from its own seed bank.
+const KEEPSAKE_KINDS = 3
+const KEEPSAKE_SEEDS = 3
 
 export function useProgress(world: {
   engine: Ref<SimulationEngine | null>
   /** Re-read when the world changes. */
   tick: () => number
-  notify: (icon: string, text: string) => void
+  /** A toast that discoveries cannot push out. */
+  reward: (icon: string, text: string) => void
   announce: (found: Discovery[]) => void
   push: (message: string) => void
 }) {
@@ -58,7 +64,7 @@ export function useProgress(world: {
   /** Put seed of a plant the site lacks, favouring what its next stage needs, into the pouch. */
   function giveSeeds(): string | null {
     const sim = world.engine.value
-    const species = sim && rewardSpecies(sim.readChunks().values() as any, interventions.seeds, stageNeed(profile.siteProgress.stage))
+    const species = sim && rewardSpecies(sim.readChunks().values() as any, interventions.seeds, profile.site.habitat, stageNeed(profile.siteProgress.stage))
     if (species) interventions.addSeeds({ [species]: REWARD_SEEDS })
     return species || null
   }
@@ -67,7 +73,7 @@ export function useProgress(world: {
   function rewardGoals(titles: string[]) {
     const sent = titles.map(giveSeeds).filter((id): id is string => !!id)
     const seeds = sent.length ? `: ${list(sent.map(id => `${REWARD_SEEDS} ${speciesInfo(id).name}`))} seeds arrive` : ''
-    world.notify('icon-plants', `${list(titles)} done${seeds}.`)
+    world.reward('icon-plants', `${list(titles)} done${seeds}.`)
   }
 
   /** Survey the site and tell the player when it reaches a stage. */
@@ -78,13 +84,16 @@ export function useProgress(world: {
     const news = profile.update(surveySite(sim.readChunks().values()), seasonIndex)
     if (!news.reached) return
     const text = news.restored ? `${profile.site.name} is restored.` : `${profile.site.name} has reached a new stage: ${news.reached}.`
-    world.notify('icon-diversity', text)
+    world.reward('icon-diversity', text)
     world.push(text)
-    if (!news.restored) {
-      const species = giveSeeds()
-      if (species) world.notify('icon-plants', `For ${news.reached}: ${REWARD_SEEDS} ${speciesInfo(species).name} seeds arrive.`)
+    // A stage opens new ways to work the land, kept on every site from now on.
+    if (news.tools) world.reward('icon-modify', `For ${news.reached}, you can now ${list(news.tools.map(tool => TOOL_NAMES[tool].toLowerCase()))}: open a hex to use ${news.tools.length === 1 ? 'it' : 'them'}.`)
+    if (news.unlocked) world.reward('icon-observe', `${siteById(news.unlocked)?.name} is open to you.`)
+    // Seed the site set itself goes with the player, keeping where it came from.
+    if (news.restored) {
+      const kept = interventions.saveSeed(KEEPSAKE_KINDS, KEEPSAKE_SEEDS)
+      if (kept.length) world.reward('icon-plants', `From its own soil you keep seed of ${list(kept)}. Sown elsewhere, it remembers ${profile.site.name}.`)
     }
-    if (news.unlocked) world.notify('icon-observe', `${siteById(news.unlocked)?.name} is open to you.`)
     profile.save()
   }
 
@@ -96,5 +105,13 @@ export function useProgress(world: {
     return stage.goal(surveySite(sim.readChunks().values()), profile.site.targets, profile.siteProgress)
   })
 
-  return { toTell, evaluate, noteAction, tellNext, nextStageGoal }
+  /** What the land lacks most, for the stage ahead. */
+  const lacking = computed(() => {
+    const sim = world.engine.value
+    if (!sim) return []
+    void world.tick()
+    return lacks(sim.readChunks().values() as any, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)
+  })
+
+  return { toTell, evaluate, noteAction, tellNext, nextStageGoal, lacking }
 }

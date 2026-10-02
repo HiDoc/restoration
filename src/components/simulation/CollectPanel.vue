@@ -3,7 +3,7 @@
     <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="$emit('collect', [...chosen])">
       <p class="nv-small nv-muted mt-1 pl-5">Choose the plants to take seed from. Seed carries its parent's traits; seed taken before it is fully ripe often fails.</p>
       <ul class="mt-3 grid min-h-0 flex-1 gap-1 overflow-y-auto pr-1">
-        <li v-if="ripe.length === 0" class="nv-small nv-muted">Nothing is ripe here yet.</li>
+        <li v-if="ripe.length === 0" class="nv-small nv-muted">Nothing is ripe here yet. Fruit ripens for about ten days before it gives seed.</li>
         <li v-for="plant in ripe" :key="plant.id">
           <label class="nv-panel flex cursor-pointer items-start gap-2 p-2">
             <input v-model="chosen" type="checkbox" :value="plant.id" class="mt-1" />

@@ -77,7 +77,7 @@ resulting hybrid. All of it on one map.
 - [x] `pollinator_species` table (Buff-tailed Bumblebee, Red Mason Bee, Common Blue, Marmalade Hoverfly) and
       `pollinator` / `larval_host` interaction types. Removed bird "pollination" rows that were wrong
       (goldfinches eat seeds) and made the wood pigeon an acorn predator; White Clover flowers late spring–summer.
-- [ ] ~~Extend Rust `SpeciesDefinition` now~~ → moved into A1/A2, where the fields are first used.
+- [x] ~~Extend Rust `SpeciesDefinition` now~~ → moved into A1/A2, where the fields are first used.
 - [x] Deleted the dead TS systems (Vegetation, Weather, Hydrology, Canopy, Pollinator, Interactions, Birds,
       BirdMapping, EngineWithDatabase), 23 unreachable old-layout components, `ComponentShowcase.vue`,
       `SqliteSimDB.ts`, `core/types.ts`, `utils/dropdown.ts` and the 13 tests that only tested them
@@ -118,7 +118,7 @@ freeze for ~12 s. Rust's ecology plus serialization is ~6 ms; the rest is the fu
       `SimulationChunkView` use it, so the game never enters edit-safe mode.
 - [x] Goals/scenario/tutorial evaluation moved from `engine.onTick` to `evaluateProgress()` in the view's
       displayed tick; per tick it read statistics and pulled a full snapshot.
-- [ ] ~~Batch ticks~~: not needed. A light step costs ~0.2–1.5 ms, so `advance(n)` stays a loop and year-end
+- [x] ~~Batch ticks~~: not needed. A light step costs ~0.2–1.5 ms, so `advance(n)` stays a loop and year-end
       handling stays per tick.
 
 **Results**
@@ -135,8 +135,10 @@ the view holds the engine in a deep Vue `ref`, so every engine/chunk access goes
 refresh is ~66 ms there). Follow-ups:
 - [x] (C0.) Compact genetics (7 trait objects repeating static fields plus mutation history, per plant and seed) when
       A6 reworks genetics for two-parent crossing; that is most of the 7.4 MB.
-- [ ] Hold the engine in `shallowRef` and re-render the map from an explicit world-version signal. The deep
-      proxy is currently what triggers hex re-renders, so this needs its own change.
+- [x] Hold the engine in `shallowRef` and re-render the map from an explicit world-version signal. Done: D0
+      made the engine raw and added `viewVersion`; now `WorldChunk` is raw too (the selected hex and follow
+      targets sat in plain refs and were deep-proxied) and both engine refs are `shallowRef`. Test:
+      `simulationengine.spec` checks that neither the engine nor a hex is proxied when held in a ref.
 - [x] Research observation every 10 ticks pulls a snapshot; move it into the KnowledgeStore work (A4). Done:
       the store reads plants with `readChunks` once per displayed tick.
 
@@ -205,8 +207,14 @@ Today `pollinatorDensity` is a formula (diversity, canopy, light, pollution) and
 Follow-ups found in A2:
 - [x] (A4: the digest reports only pairs new to the player.) Every "seen together" pair repeats each season; show only pairs new to the player once the knowledge store
       exists (A4).
-- [ ] Pollinators reach all 36 hexes within a season of the centre flowering; revisit spread rates when the map
-      has distinct habitats.
+- [x] Pollinators reach all 36 hexes within a season of the centre flowering; revisit spread rates when the map
+      has distinct habitats. No longer true (2026-10-01): animals now live where they feed. Measured over two
+      untouched years: meadow 9–15 of 36 hexes (the flowering 9 plus neighbours), wetland 8–10, chalk 2–11,
+      woodland 0. No rate change.
+- [x] Untouched woodland gets no pollinators in two years, although 9 hexes flower each spring. Correct, no change:
+      everything it starts with is wind-pollinated (oak, birch, hazel; bracken is a fern), so a clear-fell offers
+      no nectar. Pollinators come with the insect-pollinated starter seed (primrose, wood anemone, bramble): the
+      scripted playthrough has 0 kinds through year 4, 2 in year 5 (the site's target) and 3 in year 6.
 - [x] (A3; B3 wetland needs standing water.) Hex textures switch to wetland above 0.75 moisture, so most of the map turns to water every spring (A3).
 - [x] (Done.) Default game start: make the slice meadow the new-game world (today a new game has grass only, so only
       finches come).
@@ -229,9 +237,11 @@ Follow-ups found in A2:
       overlays; switching off clears the overlay.
 
 Follow-ups found in A3:
-- [ ] Sprites are small at the 6×6 map scale; birds are rarely visible. Consider larger bird sprites or a flock
-      marker.
-- [ ] A kit-style butterfly (and hoverfly) illustration would replace the SVG stand-in and the reused bee icon.
+- [x] Sprites are small at the 6×6 map scale; birds are rarely visible. Cause: a hex draws at most 6 sprites,
+      most numerous first, so two bee species filled them all. Every animal is now drawn once before any is
+      drawn twice (`chunk_hex.spec`). Birds were already drawn larger (15% against 12%).
+- [x] A kit-style butterfly (and hoverfly) illustration would replace the SVG stand-in and the reused bee icon.
+      Done: stained-glass butterfly, hoverfly and moth sprites in `hexTiles.ts`; the inline stand-in is gone.
 
 ### A4. Knowledge store and Codex
 The research system counts per-organism "observations" every 10 ticks and unlocks traits at thresholds; the
@@ -255,7 +265,9 @@ Done (2026-09-23). Full suite: 198 passed, 18 failed, all failures known before 
 year-end copy, diffusion/death-cause singles). In the browser: toasts on discovery, digest lists only new pairs,
 Codex tabs with `?` slots and the link graph.
 Follow-ups found in A4:
-- [ ] The graph is two columns of names; with many links it needs grouping or a force layout.
+- [x] The graph is two columns of names; with many links it needs grouping or a force layout. Done without a
+      force layout (`game/interactionGraph.ts`): animals grouped by kind under headings, each plant set beside
+      the animals that feed on it; the list below has one line per animal and what it takes.
 - [x] (C0: they open the Codex on the right tab.) Toasts do not link to the Codex entry they announce.
 
 ### A5. Collect and plant
@@ -284,9 +296,12 @@ Done (2026-09-23). Full suite: 171 passed, 7 failed, all known (year-end copy 5,
 old `simulationengine` failure (planted a non-existent `oak`) is fixed. In the browser: plant with fit words,
 goal rewards bring distinct species, collect from ripe fescue.
 Follow-ups found in A5:
-- [ ] Collecting seed a plant gave only on fruiting start is impossible for about ten days; the hex card could
-      say "ripening" instead of offering Collect until then.
-- [ ] Reward toasts can be pushed out by a burst of discovery toasts after a Season.
+- [x] Collecting seed a plant gave only on fruiting start is impossible for about ten days; the hex card could
+      say "ripening" instead of offering Collect until then. Done: `describeHex` counts ripe plants per species
+      (`isRipe`); a row reads "ripening" or "seed ripe", and Collect shows only when something is ripe. This
+      also offers Collect when a species is partly still in flower, which it did not before.
+- [x] Reward toasts can be pushed out by a burst of discovery toasts after a Season. Done: `useToasts` has
+      `reward`; over the limit, the oldest non-reward toast goes first (`toasts.spec`).
 - [x] (Removed in A6.) The legacy `hybridize` intervention still creates effect residues; A6 replaces it.
 
 ### A6. Hybridization v1
@@ -326,8 +341,11 @@ about ten weeks later, plant it (fit words apply), Codex entry with formula and 
 Follow-ups found in A6:
 - [x] (B0.) Fauna forage links are keyed by plant id, so bees ignore hybrid bluebells and they set little seed.
       Hybrids should inherit their parents' links in `buildFaunaDefinitions`/Rust.
-- [ ] Hybrid facts in the Codex are the parents' (union of seasons); nothing yet shows that individuals vary.
-      Belongs with the trait histograms in Milestone C.
+- [x] Hybrid facts in the Codex are the parents' (union of seasons); nothing yet shows that individuals vary.
+      Belongs with the trait histograms in Milestone C. Mostly done by C: the engine records a baseline for any
+      species, hybrids included, once it has 5 plants, and the notebook compares seedlings. Left: a hybrid's
+      first few plants showed no histogram; now any living species without a baseline shows "How they vary"
+      (spread now, no "then").
 
 **Milestone A acceptance:** from a fresh save, a player completes the full loop within about 30 minutes without
 opening the Inspect lens. It's deterministic: the same seed and the same player commands give an identical
@@ -762,8 +780,8 @@ remain in old tests (two in `fieldwork.spec.ts`, from C4).
 - [x] The tutorial becomes hints triggered by state, not by tick: first hex opened, first ripe plant, first
       pollinator on a flower, first autumn fruiting; each shown once, dismissable, pointing at the real control.
 - [x] Toasts grouped when several arrive at once ("3 new in your Codex: …").
-- [ ] Empty states that say what to do next everywhere a list can be empty: only the Goals card done; the
-      other lists are not yet audited.
+- [x] Empty states that say what to do next everywhere a list can be empty. Audited 2026-10-01: every list
+      already had one (the calendar through its intro line). Collect and Cross now also say what to do next.
 - [x] (Added on request) Map tiles and map sprites redrawn as Art Nouveau stained glass.
 
 Done. `tutorialStore` is now a hints store: seven hints (`HINTS`), each waiting for a signal from play (`consider`)
@@ -913,9 +931,9 @@ from), so the left column holds the one list to follow; the Restoration card kee
       Done: the harness also plays each water site with the beaver at the lowest and the highest hex water runs
       on from; all reach Stable, and the choice matters (woodland 721 or 1085, hollow 721 or 1085).
 - [x] Goals for water: "Where the Water Goes", "Keystone" and "Strandline" lessons (E1's plan).
-- [ ] A water mystery: left out. Every candidate either needed mechanics the game lacks (marsh plants arriving
-      unsown from upstream) or could never be solved (seed spread always puts some plants in the wrong ground).
-      The water lessons teach it instead.
+- [x] A water mystery: left out (settled in E2). Every candidate either needed mechanics the game lacks (marsh
+      plants arriving unsown from upstream) or could never be solved (seed spread always puts some plants in the
+      wrong ground). The water lessons teach it instead.
 
 ### E3. File splits (no file over 500 lines)
 - [x] `SimulationView.vue` (1720 → 499): cards and modals into components (`WorldOverviewCard`, `SiteMasthead`,
@@ -941,6 +959,138 @@ from), so the left column holds the one list to follow; the Restoration card kee
 | E1 goals that teach | TS + Vue | L | – |
 | E2 water and beaver | Rust + TS + Vue | XL | E1 (its goals) |
 | E3 file splits | refactor | M | alongside E1/E2 |
+
+## Milestone F: a loop that keeps rewarding
+
+Found in the ten-year harness (2026-10-01):
+- Rewards come in a burst: 4–5 on day 7 and 13–14 by day 35. After that they thin out, and the last goal comes
+  between day 497 and day 1197, so years 3–10 have none.
+- Every reward is a seed packet, and some are species that do not belong: Scots pine, juniper and yew on the
+  meadow; bracken and beech in the wetland.
+- Stages reached together are announced as one. The meadow and the chalk pit go Degraded → Birds → Stable
+  without a word about Pioneers or Pollinators.
+- Once a site is Stable, nothing can go wrong there.
+
+Ideas taken from other games:
+- Civilization: overlapping timers, and rewards that are new abilities.
+- Cities: Skylines: the simulation picks the next problem, and milestones open up new land.
+- Civilization VII: an age ends properly, with a conclusion.
+
+Causes in the code:
+- `goalsStore.evaluate` checks every open goal, not only the current goal and the Later list. Goals the player
+  has never been shown complete on their own, several at once.
+- `advance` can climb several stages in one survey (its `while` loop), and `reportSite` announces and rewards
+  only the last of them.
+- `rewardSpecies` ranks missing species by how many hexes they tolerate (`habitatFit`). That says nothing about
+  whether they belong in the site's habitat. When nothing fits, it falls back to catalogue order.
+
+### F1. Pacing: one completion at a time
+- [x] A goal completes only once it is offered (the current goal or the Later list); the rest wait their turn.
+      A goal already met when offered completes at the next check, one per check, so a burst becomes a sequence.
+      Done: `goalsStore.evaluate` reads every goal's progress but completes at most one offered goal
+      (`LATER_SHOWN` = 4, shared with `GoalsPanel`). Cost found: on the chalk all five offered goals can be slow
+      (New Blood waits on a crossed seedling), so goals already met wait 378 days and then come 8 days running;
+      days to Stable 721 → 812. Changed (decision 1 revisited 2026-10-02): offered goals first, any met goal
+      otherwise, still one per check. Chalk Stable 721 again, at most 3–5 a week, no backlog.
+- [x] Every stage reached is announced and rewarded, in order, even when several are reached in one survey.
+      Done: `advance` climbs one stage per survey; the meadow now tells Pioneers (day 231), Pollinators (238),
+      Birds (245).
+- [x] Later goals follow plant cycles, so the next one is always days away: the first seedling of a sown plant,
+      the first ripe seed of a plant you raised, a tagged plant's first winter, a cross's seedling flowering.
+      Done: Full Circle (a plant you sowed sets seed), Next Generation (a followed plant has a seedling), A Year
+      On (a sown plant alive a year on), Second Generation (a crossed seedling sets seed). In the harness they
+      land around days 250–550 and 800–1550.
+- [x] Harness: rewards per week (at most 2), the longest gap between rewards in years 1–3, and the day of the
+      last goal on each site. Done: the harness checks goals daily, as the game does, and reports `pacing`.
+      Before F1: most in a week 3–5 (5 on day 7 alone), longest wait 261–534 days, last goal day 973–1351.
+      After (final rule): 5/5/5/3, 252–406, 1197–1715. Not met: at most 2 a week. The first lessons are the player's own
+      actions in the first days, now one a day; the waits of 250–400 days in year 1–2 are what F2/F5 should fill.
+
+### F2. Rewards that open something new
+- [x] Reward species must belong to the site: rank by the share of the site they fit, weighted by the site's
+      habitat in the catalogue. No fallback to catalogue order; no reward is better than a wrong one.
+      Done (`rewardSpecies` takes the site's habitat): meadow and chalk take grassland plants and shrubs (their
+      hedges and scrub; no trees of the wood), the woodland temperate forest, the wetland wetland and grassland
+      (its wet margins; the catalogue has only 9 wetland plants, and wetland alone left 23 of 25 rewards empty).
+      `stageNeed` now looks to the first need ahead, so a bare site is steered to flowers: without it the
+      meadow's first rewards were shrubs, it had one pollinator kind at the end of year 1, and Stable slipped
+      to day 721.
+- [x] Each stage gives a new action instead of seed (see decision 2). Done as specified below (Rust
+      `management.rs`, tests in `tests/management.rs`; `game/tools.ts`; tools follow from the stages reached, so
+      old saves have them; hex card entries with their own icons; checked in the browser). Spec:
+      - Unlocks belong to the player (profile), not the site: an action learned stays learned everywhere.
+        The hex card shows an action once it is unlocked; reaching the stage says what it opens.
+      - Pioneers → **Coppice** (Rust `coppice`): every coppicing stem in the hex (willow, alder, hazel, oak,
+        ash) is cut to the stump (the beaver's `STUMP`) and grows back; each leaves dead wood. Light reaches the
+        ground again. Nothing to cut: "Nothing here grows back from the stump".
+      - Pioneers → **Hay cut** (Rust `hay_cut`): grasses and herbs cut back to 30% of their biomass, flowers
+        lost (flowering → vegetative), woody seedlings killed (scrub kept off), the cut hay takes nutrients away
+        (soil −0.03). Cut after seed set and the meadow keeps its flowers; cut in flower and it loses a year.
+      - Pollinators → **Moth trap** (TS, like Listen): records the moths in the hex and around as seen; the
+        catalogue's three moths are otherwise never seen. Learned: moths pollinate at night.
+      - Birds → **Nest box** (Rust `nest_box`, one per hex): counts as a nesting host for the birds that nest
+        in holes (blue tit, great tit, nuthatch: `nestsInBoxes` on their fauna definition), as an old oak does.
+      - Tests: each command (Rust); the unlock and its card entry (TS).
+- [x] Reaching Stable unlocks the next site and brings seed from the player's own plants there, carrying its
+      origin (the common garden already reads seed origin). Done: `save_seed` (Rust, `saveSeed` sync) takes 3
+      seeds of each of the 3 commonest kinds set on the site from its seed bank. Harness keepsakes: meadow Goat
+      Willow, Spanish Bluebell, Bluebell; chalk Bird's-foot Trefoil, Juniper, Wild Thyme.
+- [x] Harness: the share of reward species suited to the site's habitat (target 100%); one new action per stage.
+      100% holds by construction (`seed_economy.spec`); tools per stage in `profile.spec`. Days to Stable after
+      F2: meadow 455 (E: 721; F1: 546), woodland 1176, wetland 1085, chalk 721. Empty rewards: meadow 0,
+      woodland 10 (its 25 forest plants run out late), wetland 1, chalk 0.
+
+### F3. The land says what it lacks (like the Cities: Skylines demand bars)
+- [x] The Restoration card names the one or two biggest gaps the survey can measure, each with the action that
+      fixes it: nothing in flower early or late in the year; no fruit in autumn for birds; no dead wood for
+      fungi; seed that cannot reach part of the site; ground too wet or too dry for what grows there.
+      Done (`game/lacks.ts`): bare ground beyond seed, struggling plants (a quarter of planted hexes or more), a
+      season with nothing in flower for insects (only seasons something in the catalogue flowers in: nothing
+      flowers in autumn), no food for birds. The next stage's need comes first. Dead wood left out: the player
+      has no way to make it yet (F4's coppicing could).
+- [x] Gaps are computed from the survey, never written per site.
+- [x] Tests: each gap from a hand-built world. The harness logs the gaps each year; they should change as the
+      site develops. Done (`lacks.spec`, `earlyLacks` and yearly `lacks` in the harness): every site starts
+      with bare ground beyond seed (closed by day 28–91); struggling ground appears around day 182 on woodland,
+      wetland and chalk and clears. A first version named autumn flowers and any struggling hex every year on
+      every site; fixed as above.
+
+### F4. Success makes the next problem
+- [ ] Succession conflicts become events the player can act on: shrubs shading out a flower-rich hex, one
+      species taking over a hex, the beaver's pond drowning planted ground, a closing canopy ending the wood's
+      spring flowers. Each comes with a remedy from real restoration practice: a hay cut for meadows, coppicing
+      for woods (a new Rust intervention).
+- [ ] Stable can be lost, but only to a named event with a remedy, such as a drought year, an invasive plant
+      arriving upstream or a dam failing. The existing rare events supply these.
+- [ ] Harness: the scripted player answers each conflict. A run that does not answer them drifts measurably,
+      so the remedy matters.
+
+### F5. A site that ends well
+- [ ] Reaching Stable concludes the site: a summary of its history from the journal (first sowing, firsts,
+      tagged lives, the beaver), the survey then and now, and the way on to the next site.
+- [ ] After Stable the site stays open for experiments (common garden, crosses), with its goals done.
+- [ ] Harness: days to Stable on each site no worse than E.
+
+### F decisions (settled 2026-10-01: all three recommendations accepted)
+1. Goal choice: a strict sequence, or 2–3 goals offered at once? Recommendation: keep E1's current goal plus
+   the Later list, and only let offered goals complete. Revisited 2026-10-02 after F1's harness: offered goals
+   first, any met goal when none is ready, one per check.
+2. Stage rewards: Pioneers → hay cut and coppicing (the F4 remedies); Pollinators → a moth trap (the
+   catalogue's three moths are otherwise never seen) and a pollinator view; Birds → nest boxes; Stable → the
+   next site plus your own seed.
+3. Can Stable be lost? Recommendation: yes, but only to a named event with a remedy, never silently.
+
+### F sizing and order
+
+| Step | Layer | Size | Depends on |
+|---|---|---|---|
+| F1 pacing | TS + Vue | M | – |
+| F3 land lacks | TS + Vue | M | – |
+| F2 rewards | TS + Vue, Rust for new actions | L | F1 |
+| F5 ending | Vue | M | F1 |
+| F4 conflicts | Rust + TS + Vue | XL | F2 (its remedies) |
+
+F1 and F3 first: small, and the harness measures them. F4 last: it needs F2's remedies.
 
 ## Order and sizing
 
@@ -978,3 +1128,11 @@ A1 and A2 can run in parallel after A0; so can A3 and A5.
 ## Review
 
 _To be filled in after Milestone A._
+
+### 2026-10-01: open items closed
+Every open item is done or settled; notes sit with each item. Code changes: raw `WorldChunk` and `shallowRef`
+engine refs; "ripening"/"seed ripe" on the hex card, with Collect only when something is ripe; reward toasts kept
+through bursts; every animal drawn once before any twice; stained-glass butterfly, hoverfly and moth sprites;
+the Codex graph grouped by kind with plants beside their animals; trait spread for species not yet recorded.
+Measured, no change: pollinator spread, and the woodland's lack of pollinators until insect-pollinated flowers are
+sown. Checks: 206 tests, both type checks, balance 10/10, browser (ripening at weeks 6 and 13, sprites on the map).

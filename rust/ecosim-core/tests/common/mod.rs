@@ -73,6 +73,7 @@ pub fn animal(id: &str, feeds_on: &str, hosts: &[&str], needs_host: bool) -> Fau
         }],
         hosts: hosts.iter().map(|s| s.to_string()).collect(),
         needs_host,
+        nests_in_boxes: false,
     }
 }
 

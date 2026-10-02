@@ -76,6 +76,8 @@ pub struct Biome {
     pub deadwood: f64,
     /// How freely water sinks through the ground beneath [0-1]: 0 for clay and loam, 1 for chalk.
     pub permeability: f64,
+    /// A nest box the player put up: a hole to nest in for the birds that take one.
+    pub nest_box: bool,
 }
 impl Default for Biome {
     fn default() -> Self {
@@ -92,6 +94,7 @@ impl Default for Biome {
             ph: 6.5,
             deadwood: 0.0,
             permeability: 0.0,
+            nest_box: false,
         }
     }
 }

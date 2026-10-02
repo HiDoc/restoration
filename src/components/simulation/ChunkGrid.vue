@@ -337,18 +337,15 @@ function clearHovered() {
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
     animation: sprite-buzz 2.4s ease-in-out infinite;
   }
-  .hex-map .hex-sprite img,
-  .hex-map .hex-sprite svg {
+  .hex-map .hex-sprite img {
     width: 100%;
     height: 100%;
   }
   .hex-map .hex-sprite--butterfly {
     width: 14%;
-    color: #6f9fd8;
-    fill: currentColor;
     animation: sprite-drift 5s ease-in-out infinite;
   }
-  .hex-map .hex-sprite--butterfly svg {
+  .hex-map .hex-sprite--butterfly img {
     animation: sprite-flap 0.35s ease-in-out infinite alternate;
   }
   .hex-map .hex-sprite--bird {
@@ -379,7 +376,7 @@ function clearHovered() {
   @media (prefers-reduced-motion: reduce) {
     .hex-map .hex-shimmer { animation: none; }
     .hex-map .hex-sprite,
-    .hex-map .hex-sprite svg {
+    .hex-map .hex-sprite img {
       animation: none;
     }
   }

@@ -266,6 +266,13 @@ export class SimulationEngine {
     this.applyRuntimeResponse(this.runtime.request({ op: 'snapshot' }));
   }
 
+  /** Into the pouch from the soil's seed bank: seed set on this site, of its commonest kinds. */
+  saveSeed(kinds: number, perKind: number): void {
+    this.syncRuntime();
+    this.runtime.request({ op: 'sync', saveSeed: { kinds, perKind } });
+    this.applyRuntimeResponse(this.runtime.request({ op: 'snapshot' }));
+  }
+
   /** Get chunk by coordinates */
   getChunk(x: number, y: number): WorldChunk | null {
     this.grantMutableAccess();

@@ -215,9 +215,12 @@ export const STAGES: Stage[] = [
 
 export const STABLE = STAGES.length - 1
 
-/** What the next stage asks of the plants: flowers for pollinators, food and shelter for birds. */
+/** What the stages ahead ask of the plants first: flowers for pollinators, then food and shelter for birds. A site
+ * still bare is steered to flowers too, so pollinators come in time to hold the land stable. */
 export function stageNeed(stage: number): 'pollinators' | 'birds' | undefined {
-  return ({ Pollinators: 'pollinators', Birds: 'birds' } as const)[STAGES[stage + 1]?.title as 'Pollinators' | 'Birds']
+  const NEEDS = { Pollinators: 'pollinators', Birds: 'birds' } as const
+  const ahead = STAGES.slice(stage + 1).find(next => next.title in NEEDS)
+  return ahead && NEEDS[ahead.title as keyof typeof NEEDS]
 }
 
 /** Seasons over which an animal kind counts as living here: this one and the two before, so it must be seen every
@@ -225,7 +228,8 @@ export function stageNeed(stage: number): 'pollinators' | 'birds' | undefined {
 const MEMORY_SEASONS = 3
 
 /**
- * The next progress for a survey. Stages are reached in order; stability is judged only when a season turns,
+ * The next progress for a survey. Stages are reached in order, at most one per survey so each is told and
+ * rewarded on its own; stability is judged only when a season turns,
  * and a season that falls short starts the count again. Animals seen in recent seasons count as living here:
  * pollinators pass the winter as eggs and pupae, and birds wander, so a winter survey alone would find none.
  */
@@ -241,7 +245,7 @@ export function advance(progress: SiteProgress, survey: SiteSurvey, targets: Sit
     pollinatorKinds: Math.max(...recent.map(season => season.pollinatorKinds)),
     birdKinds: Math.max(...recent.map(season => season.birdKinds)),
   }
-  while (stage < STABLE - 1 && STAGES[stage + 1].met(year, targets)) stage += 1
+  if (stage < STABLE - 1 && STAGES[stage + 1].met(year, targets)) stage += 1
   if (seasonTurned) {
     if (stage === STABLE - 1) {
       heldSeasons = STAGES[STABLE].met(year, targets) ? heldSeasons + 1 : 0

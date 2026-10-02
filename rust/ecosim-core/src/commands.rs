@@ -43,6 +43,9 @@ impl World {
             "trace",
             "strandline",
             "beaver",
+            "coppice",
+            "hay_cut",
+            "nest_box",
         ]
         .contains(&command.kind.as_str())
         {
@@ -188,6 +191,9 @@ impl World {
             "strandline" => self.strandline_command(chunk, &command.data)?,
             "beaver" => self.release_beaver_command(chunk)?,
             "cross" => self.cross_command(chunk, &command.data)?,
+            "coppice" => self.coppice_command(chunk)?,
+            "hay_cut" => self.hay_cut_command(chunk)?,
+            "nest_box" => self.nest_box_command(chunk)?,
             _ => return Err("Unknown intervention type".into()),
         }
         self.emit(
@@ -220,5 +226,36 @@ impl World {
                 .extend((0..count).map(|_| pouch_seed(species.clone(), BTreeMap::new())));
         }
         Ok(())
+    }
+
+    /// A keepsake of a restored site: `per_kind` seeds of each of its `kinds` commonest species, taken from the
+    /// soil's seed bank among seed set here, so they keep the site as their origin wherever they are sown.
+    pub fn save_seed(&mut self, kinds: usize, per_kind: usize) {
+        let site = self.config.site.clone();
+        let born_here = |seed: &Seed| origin_of(&seed.extra) == site;
+        let mut counts = BTreeMap::<String, usize>::new();
+        for seed in self.components.habitats.values().flat_map(|h| &h.seeds) {
+            if born_here(seed) {
+                *counts.entry(seed.species_id.clone()).or_default() += 1;
+            }
+        }
+        let mut common: Vec<_> = counts.into_iter().collect();
+        common.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        for (species, _) in common.into_iter().take(kinds) {
+            let mut wanted = per_kind;
+            for habitat in self.components.habitats.values_mut() {
+                while wanted > 0 {
+                    let Some(i) = habitat
+                        .seeds
+                        .iter()
+                        .position(|s| s.species_id == species && born_here(s))
+                    else {
+                        break;
+                    };
+                    self.inventory.push(habitat.seeds.remove(i));
+                    wanted -= 1;
+                }
+            }
+        }
     }
 }

@@ -9,6 +9,7 @@ mod fauna;
 mod fieldwork;
 mod fungi;
 pub mod genetics;
+mod management;
 pub mod model;
 mod plants;
 mod projection;
@@ -122,6 +123,10 @@ fn execute(world: &mut Option<World>, request: Value) -> Result<(), String> {
             if let Some(seeds) = request.get("addSeeds") {
                 candidate
                     .add_seeds(serde_json::from_value(seeds.clone()).map_err(|e| e.to_string())?)?;
+            }
+            if let Some(keepsake) = request.get("saveSeed") {
+                let count = |key: &str| keepsake[key].as_u64().unwrap_or(0) as usize;
+                candidate.save_seed(count("kinds"), count("perKind"));
             }
             if let Some(chunks) = request.get("chunks") {
                 candidate

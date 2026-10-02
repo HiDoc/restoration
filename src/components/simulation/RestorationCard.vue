@@ -21,6 +21,9 @@
     </ol>
     <p v-if="next" class="nv-small mt-1">Next: {{ next }}</p>
     <p v-else class="nv-small mt-1 font-bold">Restored.</p>
+    <ul v-if="lacks.length" class="nv-small mt-1.5 grid gap-0.5" aria-label="What the land lacks">
+      <li v-for="lack in lacks" :key="lack" class="nv-muted">{{ lack }}</li>
+    </ul>
   </section>
 </template>
 
@@ -28,6 +31,6 @@
 import { STAGES } from '@/game/sites'
 
 /** The site, the stages of its restoration so far, and what the next one asks. */
-defineProps<{ name: string; blurb: string; scene: string; stage: number; next: string | null }>()
+defineProps<{ name: string; blurb: string; scene: string; stage: number; next: string | null; lacks: string[] }>()
 defineEmits<{ sites: [] }>()
 </script>

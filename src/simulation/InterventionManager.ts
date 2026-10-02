@@ -4,7 +4,7 @@
  * by cooldown.
  */
 
-export type InterventionType = 'plant' | 'collect' | 'cross' | 'tag' | 'sample' | 'trace' | 'strandline' | 'beaver' | 'irrigate' | 'cleanse' | 'ritual';
+export type InterventionType = 'plant' | 'collect' | 'cross' | 'tag' | 'sample' | 'trace' | 'strandline' | 'beaver' | 'coppice' | 'hay_cut' | 'nest_box' | 'irrigate' | 'cleanse' | 'ritual';
 
 export interface InterventionDefinition {
   id: InterventionType;
@@ -33,6 +33,9 @@ export const INTERVENTION_DEFINITIONS: Record<InterventionType, InterventionDefi
   strandline: { id: 'strandline', name: 'Strandline', description: 'Gather the seed water left where it stops, once a season', cooldownTicks: 0 },
   beaver: { id: 'beaver', name: 'Release the beaver', description: 'Let the site’s one beaver go where water runs, to dam it', cooldownTicks: 0 },
   cross: { id: 'cross', name: 'Cross-pollinate', description: 'Carry pollen between two flowering plants of one genus', cooldownTicks: 0 },
+  coppice: { id: 'coppice', name: 'Coppice', description: 'Cut willow, alder, hazel, oak and ash to the stump; they grow back', cooldownTicks: 0 },
+  hay_cut: { id: 'hay_cut', name: 'Cut hay', description: 'Cut the sward, take off the hay and the tree seedlings with it', cooldownTicks: 0 },
+  nest_box: { id: 'nest_box', name: 'Nest box', description: 'Put up a box for the birds that nest in holes', cooldownTicks: 0 },
   irrigate: { id: 'irrigate', name: 'Irrigate', description: 'Increase moisture level in the selected chunk', cooldownTicks: 5 },
   cleanse: { id: 'cleanse', name: 'Cleanse Pollution', description: 'Reduce pollution level in the selected chunk', cooldownTicks: 8 },
   ritual: { id: 'ritual', name: 'Ecological Ritual', description: 'Advanced intervention with special effects', cooldownTicks: 50 },

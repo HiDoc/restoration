@@ -6,12 +6,14 @@ import { EventType } from '@/simulation/EventJournal'
 import { useInterventionStore } from '@/stores/interventionStore'
 import { useKnowledgeStore } from '@/stores/knowledgeStore'
 import { useGoalsStore } from '@/stores/goalsStore'
-import { advance, elevationOf, phOf, siteById, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
+import { advance, elevationOf, phOf, siteById, STABLE, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
 import { habitatFit, REWARD_SEEDS, rewardSpecies } from '@/game/seeds'
 import { codexTotals } from '@/game/codex'
 import { isRipe } from '@/game/traits'
 import { fruitingBodies, listen, neighbours, photograph, visibleFirsts } from '@/game/watching'
 import { describeHex } from '@/game/hexDescription'
+import { lacks } from '@/game/lacks'
+import { toolsAt } from '@/game/tools'
 import { bedFrom } from '@/game/fieldwork'
 import catalogue from '@/database/catalogue.json'
 import { crossBarrier } from '@/game/hybrids'
@@ -62,6 +64,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
 
   let progress: SiteProgress = { stage: 0, heldSeasons: 0 }
   const stageDay: Record<string, number> = {}
+  const earlyLacks: Record<number, string[]> = {}
   const rewards: string[] = []
   const deaths: Record<string, number> = {}
   const timeline: Array<Record<string, unknown>> = []
@@ -149,11 +152,13 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
         if (end) act(end, 'strandline', beyond ? { beyond } : {})
       }
     }
-    // Goals and their rewards, as the game gives them.
-    for (const goal of goals.evaluate(engine.getCurrentTick())) {
-      const species = rewardSpecies(engine.readChunks().values() as any, pouch.seeds, stageNeed(progress.stage))
-      if (species) pouch.addSeeds({ [species]: REWARD_SEEDS })
-      rewards.push(`day ${day}: ${goal.title} → ${species}`)
+    // Goals and their rewards, as the game gives them: the game checks each day, so a week holds seven checks.
+    for (let check = 0; check < WEEK; check++) {
+      for (const goal of goals.evaluate(engine.getCurrentTick())) {
+        const species = rewardSpecies(engine.readChunks().values() as any, pouch.seeds, site.habitat, stageNeed(progress.stage))
+        if (species) pouch.addSeeds({ [species]: REWARD_SEEDS })
+        rewards.push(`day ${day + check}: ${goal.title} → ${species}`)
+      }
     }
     // The site's stage.
     const survey = surveySite(engine.readChunks().values())
@@ -161,11 +166,12 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
     const title = STAGES[progress.stage].title
     if (!(title in stageDay)) {
       stageDay[title] = day
-      // A new stage sends seed, as in the game.
-      const species = day > WEEK && rewardSpecies(engine.readChunks().values() as any, pouch.seeds, stageNeed(progress.stage))
-      if (species) pouch.addSeeds({ [species]: REWARD_SEEDS })
-      if (species) rewards.push(`day ${day}: stage ${title} → ${species}`)
+      // A new stage opens tools, as in the game (the scripted player does not use them yet).
+      if (day > WEEK) rewards.push(`day ${day}: stage ${title} → ${toolsAt(progress.stage).join(', ') || 'none'}`)
+      if (progress.stage === STABLE) rewards.push(`day ${day}: keepsake → ${pouch.saveSeed(3, 3).join(', ') || 'none'}`)
     }
+    // What the land lacks early on, while the player is still filling its gaps.
+    if ([WEEK, 4 * WEEK, 13 * WEEK, 26 * WEEK].includes(day)) earlyLacks[day] = lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id)
     // Deaths by cause.
     for (const event of engine.getEventJournal().getAllEvents()) {
       if (event.tick <= lastTick || event.type !== EventType.SPECIES_DIE) continue
@@ -182,11 +188,26 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
         ...survey,
         codex: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, `${v.known}/${v.total}`])),
         fungalHexes: fruiting,
+        lacks: lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id),
         pouch: Object.values(pouch.seeds).reduce((a, b) => a + b, 0),
       })
     }
   }
-  return { site: site.id, stageDay, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
+  return { site: site.id, stageDay, pacing: pacing(rewards), earlyLacks, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
+}
+
+/** How rewards are spread: the most in one week, the longest wait in the first three years, the last goal's day. */
+function pacing(rewards: string[]) {
+  const days = rewards.map(line => Number(line.match(/^day (\d+)/)![1]))
+  const goalDays = rewards.filter(line => !line.includes(': stage ')).map(line => Number(line.match(/^day (\d+)/)![1]))
+  const perWeek = new Map<number, number>()
+  for (const day of days) perWeek.set(Math.floor(day / WEEK), (perWeek.get(Math.floor(day / WEEK)) ?? 0) + 1)
+  const early = [0, ...days.filter(day => day <= 3 * 360), 3 * 360]
+  return {
+    mostInAWeek: Math.max(0, ...perWeek.values()),
+    longestWaitYears1to3: Math.max(...early.slice(1).map((day, i) => day - early[i])),
+    lastGoalDay: Math.max(0, ...goalDays),
+  }
 }
 
 describe('ten-year playthroughs', () => {

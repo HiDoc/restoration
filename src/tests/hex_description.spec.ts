@@ -62,4 +62,12 @@ describe('describeHex', () => {
     expect(describeHex(hex([['hawthorn', 'vegetative', 4]], { biomeState: { standingWater: 0.1 } }), info)).toMatchObject({ habitat: 'wetland', title: 'Hawthorn carr' })
     expect(describeHex(hex([], { biomeState: { standingWater: 0.1 } }), info).habitat).toBe('bare')
   })
+
+  it('counts plants with ripe seed, which fruit only gives after ripening', () => {
+    const plants = [0, 0.05, 0.1, 0.6].map(reproductiveOutput => ({ speciesId: 'grass', phenologyStage: 'fruiting', reproductiveOutput }))
+    const fresh = describeHex({ species: plants.slice(0, 2) }, info).plants[0]
+    expect([fresh.activity, fresh.ripe]).toEqual(['fruiting', 0])
+    expect(describeHex({ species: plants }, info).plants[0].ripe).toBe(2)
+    expect(describeHex({ species: [{ speciesId: 'grass', phenologyStage: 'flowering', reproductiveOutput: 0.6 }] }, info).plants[0].ripe).toBe(0)
+  })
 })

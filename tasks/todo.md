@@ -1065,6 +1065,36 @@ Causes in the code:
 - [ ] Harness: the scripted player answers each conflict. A run that does not answer them drifts measurably,
       so the remedy matters.
 
+Status (2026-10-02): built as specified (conflicts on the card and as toasts, Stable can be lost, drought year,
+hawthorn coppices, the harness answers conflicts and runs each site left alone too), but it does not work yet:
+- The remedies change nothing: about 450 hay cuts and coppicings leave the meadow at 26 scrub hexes, the same
+  as left alone; year-9 plant kinds 32 vs 29 (meadow), 27 vs 29 (woodland). Conflicts count plants, and the
+  remedies take biomass and seedlings only.
+- Stable is never lost, answered or not, in ten years on any site.
+- Root cause: shrubs cast no shade. `canopy` is tree biomass only (`systems.rs`), and a plant's light is cut by
+  canopy alone, so scrub never harms a meadow, "shade" never fires, and coppicing it cannot help.
+- Meadow Stable 455 → 721 in both runs: a drought year in its first summer (tick 90) held Pioneers back to day
+  273. Seeded chance, not the remedies.
+Re-plan proposed to the user before going on.
+
+Spec (2026-10-02):
+- `game/conflicts.ts`, read from the map like `lacks`:
+  - **Scrub** (grassland sites): a hex where trees and shrubs are a third or more of its plants. Remedy: cut
+    hay while they are seedlings, coppice once grown.
+  - **Taking over**: one species makes up three quarters of a hex of 8 plants or more. Remedy: cut hay
+    (grassland sites), coppice (woodland).
+  - **Shade**: half or more of a hex's grasses and herbs held back by shade. Remedy: coppice.
+  - **Drowning**: half or more of a hex's plants waterlogged. Remedy: sow what stands water (yellow flag,
+    marsh marigold, purple loosestrife).
+  The Restoration card shows the worst one under the gaps; a toast says when one first appears.
+- Hawthorn (Crataegus) joins the coppice genera: it regrows from the stump, as in a laid hedge.
+- Stable can be lost: after Stable, two season changes in a row that fall short return the site to Birds. The
+  message names what fell short and why: a hazard this year if there was one, else the worst conflict. Stable
+  must then be held for 4 season changes again; the ending is told only the first time.
+- Hazards: a **drought year** (new rare event, Rust: a summer drought over the whole site for 60 days) and the
+  beaver's dam failing (exists). An invasive species is left out: the catalogue has none, and adding one
+  (Himalayan balsam along the water) is catalogue work of its own.
+
 ### F5. A site that ends well
 - [x] Reaching Stable concludes the site: a summary of its history from the journal (first sowing, firsts,
       tagged lives, the beaver), the survey then and now, and the way on to the next site.

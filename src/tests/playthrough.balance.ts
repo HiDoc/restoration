@@ -13,6 +13,7 @@ import { isRipe } from '@/game/traits'
 import { fruitingBodies, listen, neighbours, photograph, visibleFirsts } from '@/game/watching'
 import { describeHex } from '@/game/hexDescription'
 import { lacks } from '@/game/lacks'
+import { conflicts } from '@/game/conflicts'
 import { toolsAt } from '@/game/tools'
 import { siteEnding } from '@/game/siteEnding'
 import { bedFrom } from '@/game/fieldwork'
@@ -37,7 +38,7 @@ const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
  * at the lowest or highest hex water runs on from, to check that any choice leaves the site restorable. */
 type Lodge = 'food' | 'lowest' | 'highest'
 
-function play(siteId: string, lodgeAt: Lodge = 'food') {
+function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
   setActivePinia(createPinia())
   const site = siteById(siteId)!
   const engine = new SimulationEngine({
@@ -69,6 +70,13 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
   let ending: string[] = []
   const rewards: string[] = []
   const deaths: Record<string, number> = {}
+  // Tools opened so far, remedies used, and how stability held.
+  const opened = new Set<string>()
+  const remedies: Record<string, number> = {}
+  let stableSeasons = 0
+  let lost = 0
+  const rare: string[] = []
+  const grassland = ['meadow', 'dry_grassland'].includes(site.habitat)
   const timeline: Array<Record<string, unknown>> = []
   let lastTick = 0
 
@@ -154,6 +162,18 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
         if (end) act(end, 'strandline', beyond ? { beyond } : {})
       }
     }
+    // Succession answered as a warden would: hay cut in late summer once seed has set, coppicing in winter.
+    if (answer) {
+      const late = (from: number) => day % 360 >= from && day % 360 < from + WEEK
+      for (const conflict of conflicts(hexes(), site.habitat)) {
+        const remedy = late(161) && opened.has('hay_cut') && grassland && ['scrub', 'taking_over'].includes(conflict.id) ? 'hay_cut'
+          : late(301) && opened.has('coppice') && (conflict.id === 'shade' || conflict.id === 'scrub' || (conflict.id === 'taking_over' && !grassland)) ? 'coppice'
+          : undefined
+        for (const id of remedy ? conflict.hexes : []) {
+          if (act(hexes().find(hex => hex.id === id), remedy, {})) remedies[remedy!] = (remedies[remedy!] ?? 0) + 1
+        }
+      }
+    }
     // Goals and their rewards, as the game gives them: the game checks each day, so a week holds seven checks.
     for (let check = 0; check < WEEK; check++) {
       for (const goal of goals.evaluate(engine.getCurrentTick())) {
@@ -164,11 +184,15 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
     }
     // The site's stage.
     const survey = surveySite(engine.readChunks().values())
+    const was = progress.stage
     progress = advance(progress, survey, site.targets, day % 90 < WEEK)
+    toolsAt(progress.stage).forEach(tool => opened.add(tool))
+    if (was === STABLE && progress.stage < STABLE) lost += 1
+    if (day % 90 < WEEK && progress.stage === STABLE) stableSeasons += 1
     const title = STAGES[progress.stage].title
     if (!(title in stageDay)) {
       stageDay[title] = day
-      // A new stage opens tools, as in the game (the scripted player does not use them yet).
+      // A new stage opens tools, as in the game.
       if (day > WEEK) rewards.push(`day ${day}: stage ${title} → ${toolsAt(progress.stage).join(', ') || 'none'}`)
       if (progress.stage === STABLE) {
         const keepsake = pouch.saveSeed(3, 3)
@@ -183,6 +207,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
     if ([WEEK, 4 * WEEK, 13 * WEEK, 26 * WEEK].includes(day)) earlyLacks[day] = lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id)
     // Deaths by cause.
     for (const event of engine.getEventJournal().getAllEvents()) {
+      if (event.tick > lastTick && event.type === EventType.RARE_EVENT) rare.push(`${event.tick}:${(event.data as any).kind}`)
       if (event.tick <= lastTick || event.type !== EventType.SPECIES_DIE) continue
       const cause = (event.data as { cause?: string })?.cause ?? '?'
       deaths[cause] = (deaths[cause] ?? 0) + 1
@@ -198,11 +223,12 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
         codex: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, `${v.known}/${v.total}`])),
         fungalHexes: fruiting,
         lacks: lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id),
+        conflicts: conflicts(hexes(), site.habitat).map(conflict => `${conflict.id}:${conflict.hexes.length}`),
         pouch: Object.values(pouch.seeds).reduce((a, b) => a + b, 0),
       })
     }
   }
-  return { site: site.id, stageDay, pacing: pacing(rewards), earlyLacks, ending, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
+  return { site: site.id, stageDay, pacing: pacing(rewards), stability: { stableSeasons, lost, remedies }, rare, earlyLacks, ending, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
 }
 
 /** How rewards are spread: the most in one week, the longest wait in the first three years, the last goal's day. */
@@ -223,6 +249,14 @@ describe('ten-year playthroughs', () => {
   it.each(['meadow', 'woodland', 'wetland', 'chalk'])('%s', siteId => {
     const report = play(siteId)
     console.log(`PLAYTHROUGH ${JSON.stringify(report, null, 1)}`)
+  }, 600_000)
+})
+
+// The remedies matter: the same sites left to succession, to compare with the answered runs above.
+describe('ten-year playthroughs, succession left alone', () => {
+  it.each(['meadow', 'woodland', 'wetland', 'chalk'])('%s', siteId => {
+    const report = play(siteId, 'food', false)
+    console.log(`ALONE ${JSON.stringify({ site: report.site, stageDay: report.stageDay, stability: report.stability, last: report.timeline[report.timeline.length - 1] })}`)
   }, 600_000)
 })
 

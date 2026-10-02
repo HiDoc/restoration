@@ -174,6 +174,10 @@ export interface SiteProgress {
   recent?: Array<{ pollinatorKinds: number; birdKinds: number }>
   /** The site as first surveyed, for the story told when it is restored. */
   first?: SiteSurvey
+  /** Season changes in a row a stable site has fallen short; two and it is stable no more. */
+  shortSeasons?: number
+  /** Whether it has ever been restored, so its story is told once. */
+  restored?: boolean
 }
 
 interface Stage {
@@ -189,6 +193,8 @@ const kinds = (n: number, what: string) => `${n} ${n === 1 ? 'kind' : 'kinds'} o
 
 // Seasons in a row the whole community must hold before a site counts as stable.
 export const STABLE_SEASONS = 4
+/** Season changes in a row a stable site may fall short before it is stable no more. */
+const LOST_AFTER = 2
 
 export const STAGES: Stage[] = [
   { title: 'Degraded', met: () => true, goal: () => '' },
@@ -245,7 +251,7 @@ export function overYear(survey: SiteSurvey, recent: SiteProgress['recent'] = []
  * pollinators pass the winter as eggs and pupae, and birds wander, so a winter survey alone would find none.
  */
 export function advance(progress: SiteProgress, survey: SiteSurvey, targets: SiteTargets, seasonTurned: boolean): SiteProgress {
-  let { stage, heldSeasons } = progress
+  let { stage, heldSeasons, shortSeasons = 0 } = progress
   const [current = { pollinatorKinds: 0, birdKinds: 0 }, ...earlier] = progress.recent ?? []
   let recent = [
     { pollinatorKinds: Math.max(current.pollinatorKinds, survey.pollinatorKinds), birdKinds: Math.max(current.birdKinds, survey.birdKinds) },
@@ -254,11 +260,26 @@ export function advance(progress: SiteProgress, survey: SiteSurvey, targets: Sit
   const year = overYear(survey, recent)
   if (stage < STABLE - 1 && STAGES[stage + 1].met(year, targets)) stage += 1
   if (seasonTurned) {
-    if (stage === STABLE - 1) {
+    if (stage === STABLE) {
+      // A stable site can slip back: two season changes in a row short of what made it stable.
+      shortSeasons = STAGES[STABLE].met(year, targets) ? 0 : shortSeasons + 1
+      if (shortSeasons >= LOST_AFTER) [stage, heldSeasons, shortSeasons] = [STABLE - 1, 0, 0]
+    } else if (stage === STABLE - 1) {
       heldSeasons = STAGES[STABLE].met(year, targets) ? heldSeasons + 1 : 0
       if (heldSeasons >= STABLE_SEASONS) stage = STABLE
     }
     recent = [{ pollinatorKinds: survey.pollinatorKinds, birdKinds: survey.birdKinds }, ...recent].slice(0, MEMORY_SEASONS)
   }
-  return { stage, heldSeasons, recent, first: progress.first ?? survey }
+  return { stage, heldSeasons, recent, first: progress.first ?? survey, shortSeasons, restored: progress.restored || stage === STABLE }
+}
+
+/** What a site falls short of for stability, in words ("pollinators", "kinds of plant"); empty when it holds. */
+export function shortfall(survey: SiteSurvey, targets: SiteTargets): string[] {
+  const short: Array<[boolean, string]> = [
+    [!STAGES[1].met(survey, targets), 'plant cover'],
+    [!STAGES[2].met(survey, targets), 'pollinators'],
+    [!STAGES[3].met(survey, targets), 'birds'],
+    [survey.plantKinds < targets.plantKinds, 'kinds of plant'],
+  ]
+  return short.filter(([missing]) => missing).map(([, what]) => what)
 }

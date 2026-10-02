@@ -168,7 +168,7 @@ const actions = computed(() => {
     { id: 'strandline', icon: 'seeds', label: 'Strandline', hint: 'Search where the water left the seed it carried', when: !!props.strandline },
     { id: 'note', icon: 'calendar', label: 'Note', hint: 'Note first flowers, fruit and arrivals in the calendar', when: true },
     // Opened by the stages of restoration.
-    { id: 'coppice', icon: 'coppice', label: 'Coppice', hint: 'Cut willow, alder, hazel, oak and ash to the stump; they grow back', when: tools.has('coppice') },
+    { id: 'coppice', icon: 'coppice', label: 'Coppice', hint: 'Cut willow, alder, hazel, hawthorn, oak and ash to the stump; they grow back', when: tools.has('coppice') },
     { id: 'hay_cut', icon: 'scythe', label: 'Cut hay', hint: 'Cut the sward after its seed has set, and carry the hay off', when: tools.has('hay_cut') },
     { id: 'moth_trap', icon: 'trap', label: 'Moth trap', hint: 'Leave a trap out overnight: see the moths of this hex and around', when: tools.has('moth_trap') },
     { id: 'nest_box', icon: 'nestbox', label: 'Nest box', hint: 'Put up a box for tits and nuthatches, which nest in holes', when: tools.has('nest_box') },

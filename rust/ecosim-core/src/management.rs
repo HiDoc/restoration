@@ -3,8 +3,15 @@
 use crate::{definitions::SpeciesDefinition, model::*, world::World};
 use serde_json::json;
 
-/// Genera that grow back from the stump when cut (coppice).
-pub(crate) const COPPICE: [&str; 5] = ["Salix", "Alnus", "Corylus", "Quercus", "Fraxinus"];
+/// Genera that grow back from the stump when cut (coppice); hawthorn as in a laid hedge.
+pub(crate) const COPPICE: [&str; 6] = [
+    "Salix",
+    "Alnus",
+    "Corylus",
+    "Quercus",
+    "Fraxinus",
+    "Crataegus",
+];
 /// Share of a coppiced stem's biomass left on the stump.
 pub(crate) const STUMP: f64 = 0.1;
 /// Share of a grass or herb left standing after a hay cut; below its flowering size, it flowers again only once

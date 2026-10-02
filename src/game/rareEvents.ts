@@ -13,6 +13,8 @@ export function describeRareEvent(data: Record<string, any>, nameOf: (id: string
       return 'A downpour left a pond standing in the lowest ground.'
     case 'spontaneous_hybrid':
       return `Insects carried ${nameOf(data.donor)} pollen to ${nameOf(data.receiver)}: some of its seed will be hybrid.`
+    case 'drought_year':
+      return 'A drought year: no rain for two months across the whole site. Plants of wet ground will suffer most.'
     case 'ancient_seed':
       return `${nameOf(data.speciesId)} sprouted from seed buried long ago.`
     default:

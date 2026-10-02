@@ -40,6 +40,13 @@ describe('player profile', () => {
     expect(news).toEqual({ reached: 'Stable', restored: true, unlocked: woodland.id })
     expect(profile.siteProgress.stage).toBe(STABLE)
     expect(profile.unlocked).toEqual([meadow.id, woodland.id])
+    // Two poor seasons and it is stable no more; the next site stays open, and regaining it is not a first.
+    const poor = { ...thriving, plantKinds: 1 }
+    profile.update(poor, 5)
+    expect(profile.update(poor, 6)).toEqual({ lost: ['kinds of plant'] })
+    expect(profile.unlocked).toEqual([meadow.id, woodland.id])
+    for (let season = 7; season <= 10; season++) news = profile.update(thriving, season)
+    expect(news).toMatchObject({ reached: 'Stable', restored: false })
   })
 
   it('keeps the Codex and site progress across sessions', () => {

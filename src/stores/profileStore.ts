@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { advance, siteById, SITES, STABLE, STAGES, type SiteProgress, type SiteSurvey } from '@/game/sites'
+import { advance, overYear, shortfall, siteById, SITES, STABLE, STAGES, type SiteProgress, type SiteSurvey } from '@/game/sites'
 import { toolsAt, type Tool } from '@/game/tools'
 import { useKnowledgeStore } from './knowledgeStore'
 
@@ -9,7 +9,15 @@ const FIRST_SITE = SITES[0].id
 const fresh = (): SiteProgress => ({ stage: 0, heldSeasons: 0 })
 
 /** What happened at a site since the last check, for the player to hear about. */
-export interface SiteNews { reached?: string; restored?: boolean; unlocked?: string; tools?: Tool[] }
+export interface SiteNews {
+  reached?: string
+  /** Restored for the first time. */
+  restored?: boolean
+  unlocked?: string
+  tools?: Tool[]
+  /** Stable no more: what it fell short of. */
+  lost?: string[]
+}
 
 /**
  * The player's journey across sites: where they are, how far each site has come, and the Codex, which
@@ -27,8 +35,9 @@ export const useProfileStore = defineStore('profile', () => {
   const siteProgress = computed(() => progress.value[currentSite.value] ?? fresh())
   /** The actions the stages reached on any site have opened. */
   const tools = computed(() => [...new Set(Object.values(progress.value).flatMap(p => toolsAt(p.stage)))])
+  // A site once restored keeps the next one open, even if it later slips back.
   const unlocked = computed(() =>
-    SITES.filter(s => s.id === FIRST_SITE || SITES.some(prev => prev.unlocks === s.id && progress.value[prev.id]?.stage === STABLE)).map(s => s.id)
+    SITES.filter(s => s.id === FIRST_SITE || SITES.some(prev => prev.unlocks === s.id && (progress.value[prev.id]?.restored || progress.value[prev.id]?.stage === STABLE))).map(s => s.id)
   )
 
   /** Fold a survey of the current site into its progress and report what is new. */
@@ -41,7 +50,8 @@ export const useProfileStore = defineStore('profile', () => {
     const had = new Set(tools.value)
     progress.value = { ...progress.value, [id]: after }
     if (after.stage === before.stage) return {}
-    const restored = after.stage === STABLE
+    if (after.stage < before.stage) return { lost: shortfall(overYear(survey, before.recent), site.value.targets) }
+    const restored = after.stage === STABLE && !before.restored
     const opened = tools.value.filter(tool => !had.has(tool))
     return { reached: STAGES[after.stage].title, restored, unlocked: restored ? site.value.unlocks : undefined, tools: opened.length ? opened : undefined }
   }

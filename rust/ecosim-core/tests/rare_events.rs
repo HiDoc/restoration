@@ -156,3 +156,29 @@ fn rare_events_come_at_most_once_a_season_and_replay_exactly() {
     assert!(seasons.len() < 32, "rare: not every season");
     assert_eq!(seasons, run());
 }
+
+#[test]
+fn a_drought_year_dries_the_whole_site_in_summer() {
+    let mut land = world(9);
+    assert!(
+        land.trigger_rare_event("drought_year").is_err(),
+        "only in summer"
+    );
+    land.step(100).unwrap();
+    let moisture = |w: &World| {
+        w.components
+            .biomes
+            .values()
+            .map(|b| b.moisture)
+            .sum::<f64>()
+    };
+    let mut wet = land.clone();
+    land.trigger_rare_event("drought_year").unwrap();
+    assert_eq!(rare(&land).last().unwrap()["kind"], "drought_year");
+    land.step(40).unwrap();
+    wet.step(40).unwrap();
+    assert!(
+        moisture(&land) < moisture(&wet),
+        "drier than the same summer without it"
+    );
+}

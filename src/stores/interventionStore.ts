@@ -87,7 +87,7 @@ export const useInterventionStore = defineStore('intervention', () => {
     if (intervention.type === 'collect') return 'Nothing ripe to collect here yet.';
     if (intervention.type === 'beaver') return 'A beaver needs water running on from its hex to dam, and a site has only one.';
     if (intervention.type === 'strandline') return 'Nothing new on the strandline: the water brings more by next season.';
-    if (intervention.type === 'coppice') return 'Nothing here grows back from the stump: coppice willow, alder, hazel, oak or ash once it has grown stout.';
+    if (intervention.type === 'coppice') return 'Nothing here grows back from the stump: coppice willow, alder, hazel, hawthorn, oak or ash once it has grown stout.';
     if (intervention.type === 'hay_cut') return 'Nothing here to cut for hay.';
     if (intervention.type === 'nest_box') return 'This hex already has its nest box.';
     if (intervention.type === 'cross') return 'Those two cannot be crossed now: both must be in flower, and the mother not yet pollinated by hand.';

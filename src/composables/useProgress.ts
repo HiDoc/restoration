@@ -10,6 +10,8 @@ import { overYear, siteById, stageNeed, STAGES, surveySite } from '@/game/sites'
 import { rewardSpecies, REWARD_SEEDS } from '@/game/seeds'
 import { list } from '@/game/hexDescription'
 import { lacks } from '@/game/lacks'
+import { conflicts, lossCause } from '@/game/conflicts'
+import { EventType } from '@/simulation/EventJournal'
 import { TOOL_NAMES } from '@/game/tools'
 import { siteEnding } from '@/game/siteEnding'
 import { notedAt } from '@/game/codex'
@@ -81,15 +83,41 @@ export function useProgress(world: {
     world.reward('icon-plants', `${list(titles)} done${seeds}.`)
   }
 
-  /** Survey the site and tell the player when it reaches a stage. */
+  const told = new Set<string>()
+  /** Hazards of the past year that a stable site may not weather. */
+  function hazards(sim: SimulationEngine) {
+    const year = 360 * 1440 / (sim.getConfig().timePerTickMinutes ?? 1440)
+    const since = sim.getCurrentTick() - year
+    return {
+      droughtYear: sim.getEventJournal().getAllEvents().some(e => e.type === EventType.RARE_EVENT && e.tick >= since && (e.data as any)?.kind === 'drought_year'),
+      damFailed: [...sim.readChunks().values()].some(chunk => (chunk as any).beaver === 'gone'),
+    }
+  }
+
+  /** Survey the site and tell the player when it reaches a stage, or slips back from Stable. */
   function reportSite(sim: SimulationEngine) {
     const config = sim.getConfig()
     const seasonIndex = Math.floor(sim.getCurrentTick() * (config.timePerTickMinutes ?? 1440) / 1440 / (config.seasonLengthTicks ?? 90))
     world.announce(knowledge.investigate(profile.currentSite, { season: SEASONS[seasonIndex % 4], chunks: sim.readChunks().values() }, sim.getCurrentTick()))
     const survey = surveySite(sim.readChunks().values())
     const news = profile.update(survey, seasonIndex)
+    const troubles = conflicts(sim.readChunks().values() as any, profile.site.habitat)
+    // Each conflict is told when it first appears; the Restoration card keeps the worst in view.
+    for (const trouble of troubles.filter(t => !told.has(t.id))) {
+      told.add(trouble.id)
+      world.reward('icon-observe', trouble.text)
+    }
+    if (news.lost) {
+      const text = `${profile.site.name} is stable no more: short of ${list(news.lost)}. ${lossCause(hazards(sim), troubles)}`
+      world.reward('icon-observe', text)
+      world.push(text)
+      profile.save()
+      return
+    }
     if (!news.reached) return
-    const text = news.restored ? `${profile.site.name} is restored.` : `${profile.site.name} has reached a new stage: ${news.reached}.`
+    const text = news.restored ? `${profile.site.name} is restored.`
+      : news.reached === 'Stable' ? `${profile.site.name} is stable again.`
+      : `${profile.site.name} has reached a new stage: ${news.reached}.`
     world.reward('icon-diversity', text)
     world.push(text)
     // A stage opens new ways to work the land, kept on every site from now on.
@@ -129,7 +157,9 @@ export function useProgress(world: {
     const sim = world.engine.value
     if (!sim) return []
     void world.tick()
-    return lacks(sim.readChunks().values() as any, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)
+    const chunks = [...sim.readChunks().values()] as any[]
+    const worst = conflicts(chunks, profile.site.habitat)[0]
+    return [...(worst ? [worst.text] : []), ...lacks(chunks, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)].slice(0, 2)
   })
 
   return { toTell, ending, evaluate, noteAction, tellNext, nextStageGoal, lacking }

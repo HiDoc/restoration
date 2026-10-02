@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advance, elevationOf, siteById, SITES, STABLE, STABLE_SEASONS, STAGES, surveySite, type SiteProgress, type SiteSurvey } from '@/game/sites'
+import { advance, elevationOf, shortfall, siteById, SITES, STABLE, STABLE_SEASONS, STAGES, surveySite, type SiteProgress, type SiteSurvey } from '@/game/sites'
 import { SimulationEngine } from '@/simulation/SimulationEngine'
 import { SpeciesRegistry } from '@/simulation/SpeciesRegistry'
 
@@ -52,6 +52,19 @@ describe('restoration sites', () => {
     expect(progress.heldSeasons).toBe(0)
     for (let season = 0; season < STABLE_SEASONS; season++) progress = advance(advance(progress, thriving, targets, false), thriving, targets, true)
     expect(progress.stage).toBe(STABLE)
+  })
+
+  it('lose stability after two season changes in a row that fall short, and name what fell short', () => {
+    let progress = climb({ stage: 0, heldSeasons: 0 }, thriving)
+    for (let season = 0; season < STABLE_SEASONS; season++) progress = advance(progress, thriving, targets, true)
+    expect(progress).toMatchObject({ stage: STABLE, restored: true })
+    const poor = survey({ ...thriving, plantKinds: 1 })
+    // One poor season is weathered.
+    progress = advance(advance(progress, poor, targets, true), thriving, targets, true)
+    expect(progress.stage).toBe(STABLE)
+    progress = advance(advance(progress, poor, targets, true), poor, targets, true)
+    expect(progress).toMatchObject({ stage: STABLE - 1, heldSeasons: 0, restored: true })
+    expect(shortfall(poor, targets)).toEqual(['kinds of plant'])
   })
 
   it('count animals seen in the last year as living here, so winter does not reset stability', () => {

@@ -8,14 +8,18 @@ use std::collections::BTreeSet;
 const POND_DEPTH: f64 = 0.6;
 /// Chance that a season brings any rare event at all.
 const RARE_CHANCE: f64 = 0.25;
+/// Days a drought year holds the whole site, and how hard.
+const DROUGHT_YEAR_DAYS: u64 = 60;
+const DROUGHT_YEAR_INTENSITY: f64 = 0.8;
 
-pub const RARE_EVENTS: [&str; 6] = [
+pub const RARE_EVENTS: [&str; 7] = [
     "superbloom",
     "mast_year",
     "butterfly_migration",
     "temporary_pond",
     "spontaneous_hybrid",
     "ancient_seed",
+    "drought_year",
 ];
 
 /// What an event does, found while checking its conditions; applied only if it is chosen.
@@ -25,6 +29,7 @@ enum Effect {
     Pond(Entity),
     Hybrid(Entity, String, String),
     Sprout(Vec<(Entity, String)>),
+    Drought,
 }
 
 impl World {
@@ -60,6 +65,8 @@ impl World {
     fn rare_condition(&self, kind: &str) -> Option<Effect> {
         let season = self.season();
         match kind {
+            // Not every rare thing is a gift: a summer without rain dries the whole site for two months.
+            "drought_year" => (season == "summer").then_some(Effect::Drought),
             // A wet winter leaves the soil primed: buried seed wakes in numbers.
             "superbloom" => (season == "spring"
                 && self.mean(|h| self.components.biomes[&h].moisture) >= 0.6)
@@ -210,6 +217,24 @@ impl World {
                     first_hex,
                     json!({ "kind": kind, "species": species }),
                 );
+            }
+            Effect::Drought => {
+                let (width, height) = (
+                    self.config.world_width as i32,
+                    self.config.world_height as i32,
+                );
+                self.weather.push(Weather {
+                    id: format!("drought_year_{}", self.tick),
+                    kind: "drought".into(),
+                    center_x: width / 2,
+                    center_y: height / 2,
+                    radius: width.max(height),
+                    intensity: DROUGHT_YEAR_INTENSITY,
+                    start_tick: self.tick,
+                    duration: DROUGHT_YEAR_DAYS * 1440 / self.config.time_per_tick_minutes,
+                    remaining_minutes: DROUGHT_YEAR_DAYS * 1440,
+                });
+                self.emit("rare_event", first_hex, json!({ "kind": kind }));
             }
             Effect::Pond(hex) => {
                 // The runoff of a downpour saturates the hollow and stands in it.

@@ -6,11 +6,14 @@ import { computed, ref, type Ref } from 'vue'
 import type { SimulationEngine } from '@/simulation/SimulationEngine'
 import type { Goal } from '@/simulation/GoalsSystem'
 import type { Discovery } from '@/game/knowledge'
-import { siteById, stageNeed, STAGES, surveySite } from '@/game/sites'
+import { overYear, siteById, stageNeed, STAGES, surveySite } from '@/game/sites'
 import { rewardSpecies, REWARD_SEEDS } from '@/game/seeds'
 import { list } from '@/game/hexDescription'
 import { lacks } from '@/game/lacks'
 import { TOOL_NAMES } from '@/game/tools'
+import { siteEnding } from '@/game/siteEnding'
+import { notedAt } from '@/game/codex'
+import type { DigestLine } from '@/game/digest'
 import { speciesInfo } from '@/game/speciesInfo'
 import { useGoalsStore } from '@/stores/goalsStore'
 import { useTutorialStore } from '@/stores/tutorialStore'
@@ -41,6 +44,8 @@ export function useProgress(world: {
 
   /** Lessons done for the first time, told one at a time on the pin. */
   const toTell = ref<Goal[]>([])
+  /** The story of a site just restored, told once. */
+  const ending = ref<{ title: string; lines: DigestLine[] } | null>(null)
 
   function evaluate(tick: number) {
     const done = goals.evaluate(tick)
@@ -81,7 +86,8 @@ export function useProgress(world: {
     const config = sim.getConfig()
     const seasonIndex = Math.floor(sim.getCurrentTick() * (config.timePerTickMinutes ?? 1440) / 1440 / (config.seasonLengthTicks ?? 90))
     world.announce(knowledge.investigate(profile.currentSite, { season: SEASONS[seasonIndex % 4], chunks: sim.readChunks().values() }, sim.getCurrentTick()))
-    const news = profile.update(surveySite(sim.readChunks().values()), seasonIndex)
+    const survey = surveySite(sim.readChunks().values())
+    const news = profile.update(survey, seasonIndex)
     if (!news.reached) return
     const text = news.restored ? `${profile.site.name} is restored.` : `${profile.site.name} has reached a new stage: ${news.reached}.`
     world.reward('icon-diversity', text)
@@ -93,6 +99,19 @@ export function useProgress(world: {
     if (news.restored) {
       const kept = interventions.saveSeed(KEEPSAKE_KINDS, KEEPSAKE_SEEDS)
       if (kept.length) world.reward('icon-plants', `From its own soil you keep seed of ${list(kept)}. Sown elsewhere, it remembers ${profile.site.name}.`)
+      ending.value = siteEnding({
+        name: profile.site.name,
+        first: profile.siteProgress.first ?? survey,
+        now: overYear(survey, profile.siteProgress.recent),
+        tags: Object.values(sim.getTags()),
+        crosses: sim.getCrosses().length,
+        noted: notedAt(knowledge.knowledge, profile.currentSite),
+        beaver: [...sim.readChunks().values()].some(chunk => (chunk as any).beaver),
+        keepsake: kept,
+        next: news.unlocked && siteById(news.unlocked)?.name,
+        dayTicks: 1440 / (config.timePerTickMinutes ?? 1440),
+        tick: sim.getCurrentTick(),
+      })
     }
     profile.save()
   }
@@ -113,5 +132,5 @@ export function useProgress(world: {
     return lacks(sim.readChunks().values() as any, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)
   })
 
-  return { toTell, evaluate, noteAction, tellNext, nextStageGoal, lacking }
+  return { toTell, ending, evaluate, noteAction, tellNext, nextStageGoal, lacking }
 }

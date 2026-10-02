@@ -172,6 +172,8 @@ export interface SiteProgress {
   heldSeasons: number
   /** The most pollinator and bird kinds seen in each of the last three seasons, this season first. */
   recent?: Array<{ pollinatorKinds: number; birdKinds: number }>
+  /** The site as first surveyed, for the story told when it is restored. */
+  first?: SiteSurvey
 }
 
 interface Stage {
@@ -227,6 +229,15 @@ export function stageNeed(stage: number): 'pollinators' | 'birds' | undefined {
  * year (a winter without pollinators passes; a year without them does not). */
 const MEMORY_SEASONS = 3
 
+/** A survey with its animals counted over the remembered seasons, as stability judges them. */
+export function overYear(survey: SiteSurvey, recent: SiteProgress['recent'] = []): SiteSurvey {
+  return {
+    ...survey,
+    pollinatorKinds: Math.max(survey.pollinatorKinds, ...recent.map(season => season.pollinatorKinds)),
+    birdKinds: Math.max(survey.birdKinds, ...recent.map(season => season.birdKinds)),
+  }
+}
+
 /**
  * The next progress for a survey. Stages are reached in order, at most one per survey so each is told and
  * rewarded on its own; stability is judged only when a season turns,
@@ -240,11 +251,7 @@ export function advance(progress: SiteProgress, survey: SiteSurvey, targets: Sit
     { pollinatorKinds: Math.max(current.pollinatorKinds, survey.pollinatorKinds), birdKinds: Math.max(current.birdKinds, survey.birdKinds) },
     ...earlier,
   ]
-  const year: SiteSurvey = {
-    ...survey,
-    pollinatorKinds: Math.max(...recent.map(season => season.pollinatorKinds)),
-    birdKinds: Math.max(...recent.map(season => season.birdKinds)),
-  }
+  const year = overYear(survey, recent)
   if (stage < STABLE - 1 && STAGES[stage + 1].met(year, targets)) stage += 1
   if (seasonTurned) {
     if (stage === STABLE - 1) {
@@ -253,5 +260,5 @@ export function advance(progress: SiteProgress, survey: SiteSurvey, targets: Sit
     }
     recent = [{ pollinatorKinds: survey.pollinatorKinds, birdKinds: survey.birdKinds }, ...recent].slice(0, MEMORY_SEASONS)
   }
-  return { stage, heldSeasons, recent }
+  return { stage, heldSeasons, recent, first: progress.first ?? survey }
 }

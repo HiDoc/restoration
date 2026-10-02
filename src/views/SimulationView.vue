@@ -120,7 +120,7 @@
       </footer>
 
     <ShiftModal :show="extinction.triggered" :subtitle="`Year ${currentYear} · Day ${simDays}`" :causes="extinction.causes" @inspect="inspectShift" @continue="shifts.acknowledge()" />
-    <DigestModal :digest="digest" :subtitle="`Year ${currentYear} · Day ${simDays}`" @close="digest = null" @inspect="inspectDigestLine" />
+    <DigestModal :digest="digest ?? ending" :subtitle="`Year ${currentYear} · Day ${simDays}`" @close="digest ? (digest = null) : (ending = null)" @inspect="inspectDigestLine" />
     </div>
     </template>
 
@@ -262,7 +262,7 @@ const worldKey = ref(0);
 const { frames: historyFrames, shown: selectedHistoryIndex, grid: displayChunkGrid, capture: captureHistory, scrub: onScrubHistory, clear: clearHistory } = useMapHistory(chunkGrid);
 
 const progress = useProgress({ engine, tick: () => stats.currentTick, reward, announce, push: pushEvent });
-const { toTell, noteAction, tellNext, nextStageGoal, lacking } = progress;
+const { toTell, ending, noteAction, tellNext, nextStageGoal, lacking } = progress;
 
 const session = useSiteSession({
   sim,

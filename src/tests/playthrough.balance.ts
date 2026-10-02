@@ -6,14 +6,15 @@ import { EventType } from '@/simulation/EventJournal'
 import { useInterventionStore } from '@/stores/interventionStore'
 import { useKnowledgeStore } from '@/stores/knowledgeStore'
 import { useGoalsStore } from '@/stores/goalsStore'
-import { advance, elevationOf, phOf, siteById, STABLE, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
+import { advance, elevationOf, overYear, phOf, siteById, STABLE, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
 import { habitatFit, REWARD_SEEDS, rewardSpecies } from '@/game/seeds'
-import { codexTotals } from '@/game/codex'
+import { codexTotals, notedAt } from '@/game/codex'
 import { isRipe } from '@/game/traits'
 import { fruitingBodies, listen, neighbours, photograph, visibleFirsts } from '@/game/watching'
 import { describeHex } from '@/game/hexDescription'
 import { lacks } from '@/game/lacks'
 import { toolsAt } from '@/game/tools'
+import { siteEnding } from '@/game/siteEnding'
 import { bedFrom } from '@/game/fieldwork'
 import catalogue from '@/database/catalogue.json'
 import { crossBarrier } from '@/game/hybrids'
@@ -65,6 +66,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
   let progress: SiteProgress = { stage: 0, heldSeasons: 0 }
   const stageDay: Record<string, number> = {}
   const earlyLacks: Record<number, string[]> = {}
+  let ending: string[] = []
   const rewards: string[] = []
   const deaths: Record<string, number> = {}
   const timeline: Array<Record<string, unknown>> = []
@@ -168,7 +170,14 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
       stageDay[title] = day
       // A new stage opens tools, as in the game (the scripted player does not use them yet).
       if (day > WEEK) rewards.push(`day ${day}: stage ${title} → ${toolsAt(progress.stage).join(', ') || 'none'}`)
-      if (progress.stage === STABLE) rewards.push(`day ${day}: keepsake → ${pouch.saveSeed(3, 3).join(', ') || 'none'}`)
+      if (progress.stage === STABLE) {
+        const keepsake = pouch.saveSeed(3, 3)
+        rewards.push(`day ${day}: keepsake → ${keepsake.join(', ') || 'none'}`)
+        ending = siteEnding({
+          name: site.name, first: progress.first ?? survey, now: overYear(survey, progress.recent), tags: Object.values(engine.getTags()), crosses: engine.getCrosses().length,
+          noted: notedAt(knowledge.knowledge, site.id), beaver: hexes().some(hex => hex.beaver), keepsake, next: site.unlocks && siteById(site.unlocks)?.name, dayTicks: 1, tick: engine.getCurrentTick(),
+        }).lines.map(line => line.text)
+      }
     }
     // What the land lacks early on, while the player is still filling its gaps.
     if ([WEEK, 4 * WEEK, 13 * WEEK, 26 * WEEK].includes(day)) earlyLacks[day] = lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id)
@@ -193,7 +202,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food') {
       })
     }
   }
-  return { site: site.id, stageDay, pacing: pacing(rewards), earlyLacks, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
+  return { site: site.id, stageDay, pacing: pacing(rewards), earlyLacks, ending, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
 }
 
 /** How rewards are spread: the most in one week, the longest wait in the first three years, the last goal's day. */

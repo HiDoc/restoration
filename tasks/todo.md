@@ -1066,10 +1066,17 @@ Causes in the code:
       so the remedy matters.
 
 ### F5. A site that ends well
-- [ ] Reaching Stable concludes the site: a summary of its history from the journal (first sowing, firsts,
+- [x] Reaching Stable concludes the site: a summary of its history from the journal (first sowing, firsts,
       tagged lives, the beaver), the survey then and now, and the way on to the next site.
-- [ ] After Stable the site stays open for experiments (common garden, crosses), with its goals done.
-- [ ] Harness: days to Stable on each site no worse than E.
+      Done (`game/siteEnding.ts`, shown in the digest modal after any week's digest): when you came and now
+      (animals counted over the remembered seasons, as Stable judges them; a winter survey alone said "no
+      birds"), plants sown and still growing with the oldest, crosses, firsts noted here, the beaver, the
+      keepsake, and the next site. `SiteProgress.first` keeps the first survey (older saves start it at their
+      next survey).
+- [x] After Stable the site stays open for experiments (common garden, crosses), with its goals done.
+      Nothing closes a site; the ending says so.
+- [x] Harness: days to Stable on each site no worse than E. Meadow 455, woodland 1176, wetland 1085, chalk
+      721 (E: 721, 1176, 1085, 721). The harness logs each site's ending.
 
 ### F decisions (settled 2026-10-01: all three recommendations accepted)
 1. Goal choice: a strict sequence, or 2–3 goals offered at once? Recommendation: keep E1's current goal plus

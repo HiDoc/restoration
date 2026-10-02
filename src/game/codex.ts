@@ -126,7 +126,13 @@ export function knowledgeSummary(knowledge: Knowledge) {
     completeEntries: codexEntries(knowledge).filter(e => e.known && e.progress === 1).length,
     interactions: Object.keys(knowledge.interactions).length,
     /** Firsts noted in the calendar, over every site and year. */
-    noted: Object.values(knowledge.phenology ?? {}).flatMap(site => Object.values(site)).flatMap(years => Object.values(years)).reduce((n, firsts) => n + Object.keys(firsts).length, 0),
+    noted: notedAt(knowledge),
   }
+}
+
+/** Firsts noted in the calendar at one site, or at every site. */
+export function notedAt(knowledge: Knowledge, site?: string): number {
+  const sites = site ? [knowledge.phenology?.[site] ?? {}] : Object.values(knowledge.phenology ?? {})
+  return sites.flatMap(species => Object.values(species)).flatMap(years => Object.values(years)).reduce((n, firsts) => n + Object.keys(firsts).length, 0)
 }
 export type KnowledgeSummary = ReturnType<typeof knowledgeSummary>

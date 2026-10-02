@@ -4,7 +4,7 @@ import { SimulationEngine } from '@/simulation/SimulationEngine'
 import { SpeciesRegistry } from '@/simulation/SpeciesRegistry'
 
 const targets = { cover: 0.5, plantKinds: 3, pollinatorKinds: 1, birdKinds: 1 }
-const survey = (s: Partial<SiteSurvey>): SiteSurvey => ({ hexes: 4, coveredHexes: 0, plantKinds: 0, pollinatorKinds: 0, birdKinds: 0, ...s })
+const survey = (s: Partial<SiteSurvey>): SiteSurvey => ({ hexes: 4, coveredHexes: 0, plantKinds: 0, pollinatorKinds: 0, birdKinds: 0, habitatShare: 1, ...s })
 const thriving = survey({ coveredHexes: 2, plantKinds: 3, pollinatorKinds: 1, birdKinds: 1 })
 
 describe('restoration sites', () => {
@@ -16,12 +16,15 @@ describe('restoration sites', () => {
     }
   })
 
-  it('survey patches, plant kinds and animals by group', () => {
-    const hex = (plants: string[], fauna: Record<string, number> = {}) => ({ species: new Map(plants.map((speciesId, i) => [String(i), { speciesId }])), fauna })
-    expect(surveySite([
+  it('survey patches, plant kinds, animals by group, and how much is still the site’s habitat', () => {
+    const hex = (plants: string[], fauna: Record<string, number> = {}, shrubCover = 0) => ({ biomeState: { shrubCover }, species: new Map(plants.map((speciesId, i) => [String(i), { speciesId }])), fauna })
+    const map = [
       hex(['common_grass', 'common_grass', 'white_clover'], { buff_tailed_bumblebee: 3, blackbird: 0.4 }),
-      hex(['hawthorn'], { blackbird: 2 }),
-    ])).toEqual({ hexes: 2, coveredHexes: 1, plantKinds: 3, pollinatorKinds: 1, birdKinds: 1 })
+      hex(['hawthorn'], { blackbird: 2 }, 0.6),
+    ]
+    expect(surveySite(map, 'meadow')).toEqual({ hexes: 2, coveredHexes: 1, plantKinds: 3, pollinatorKinds: 1, birdKinds: 1, habitatShare: 0.5 })
+    // Scrub is part of a young wood.
+    expect(surveySite(map, 'woodland').habitatShare).toBe(0.5)
   })
 
   // Surveys enough to climb every stage the survey meets, one per survey.
@@ -64,7 +67,9 @@ describe('restoration sites', () => {
     expect(progress.stage).toBe(STABLE)
     progress = advance(advance(progress, poor, targets, true), poor, targets, true)
     expect(progress).toMatchObject({ stage: STABLE - 1, heldSeasons: 0, restored: true })
-    expect(shortfall(poor, targets)).toEqual(['kinds of plant'])
+    expect(shortfall(poor, targets, 'meadow')).toEqual(['kinds of plant'])
+    // A meadow gone to scrub is a meadow lost.
+    expect(shortfall(survey({ ...thriving, habitatShare: 0.4 }), targets, 'meadow')).toEqual(['meadow ground'])
   })
 
   it('count animals seen in the last year as living here, so winter does not reset stability', () => {

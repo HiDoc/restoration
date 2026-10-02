@@ -1,7 +1,7 @@
 import { speciesInfo } from './speciesInfo'
 import { STARTING_MEADOW } from './startingMeadow'
 import { STARTER_SEEDS } from './seeds'
-import type { Habitat } from './hexDescription'
+import { describeHex, type Habitat, type HexState } from './hexDescription'
 
 /** What a site counts as restored. */
 export interface SiteTargets {
@@ -141,29 +141,49 @@ export interface SiteSurvey {
   plantKinds: number
   pollinatorKinds: number
   birdKinds: number
+  /** Share of hexes that still read as the site's own habitat. */
+  habitatShare: number
 }
 
-interface SurveyedHex {
-  species: { size: number; forEach(fn: (plant: { speciesId: string }) => void): void }
+/** The hex habitats that belong to a site's habitat: a wet hollow holds wet meadow on its slopes and willow carr
+ * on its floor, and a young wood the scrub it regrows through. A meadow under scrub is a meadow lost. */
+const HOLDS: Record<Habitat, Habitat[]> = {
+  meadow: ['meadow', 'dry_grassland'],
+  dry_grassland: ['dry_grassland', 'meadow'],
+  woodland: ['woodland', 'scrub'],
+  wetland: ['wetland', 'open_water', 'meadow', 'scrub'],
+  scrub: ['scrub', 'woodland'],
+  open_water: ['open_water', 'wetland'],
+  blighted: ['blighted'],
+  bare: ['bare'],
+}
+/** Share of the site that must still be its own habitat for it to count as stable. */
+const HABITAT_HELD = 0.6
+const HABITAT_WORDS: Partial<Record<Habitat, string>> = { meadow: 'meadow', dry_grassland: 'grassland', woodland: 'woodland', wetland: 'wetland' }
+
+interface SurveyedHex extends HexState {
+  species: { size: number; forEach(fn: (plant: { speciesId: string; phenologyStage?: string; limit?: string }) => void): void }
   fauna?: Record<string, number>
 }
 
 // A hex counts as covered once it holds a patch, not a lone seedling.
 const PATCH = 3
 
-export function surveySite(chunks: Iterable<SurveyedHex>): SiteSurvey {
+export function surveySite(chunks: Iterable<SurveyedHex>, habitat: Habitat): SiteSurvey {
   const plants = new Set<string>()
   const animals = new Set<string>()
   let hexes = 0
   let coveredHexes = 0
+  let held = 0
   for (const chunk of chunks) {
     hexes += 1
     if (chunk.species.size >= PATCH) coveredHexes += 1
+    if (HOLDS[habitat].includes(describeHex(chunk).habitat)) held += 1
     chunk.species.forEach(plant => plants.add(plant.speciesId))
     Object.entries(chunk.fauna ?? {}).forEach(([id, count]) => count >= 1 && animals.add(id))
   }
   const birds = [...animals].filter(id => speciesInfo(id).kind === 'bird').length
-  return { hexes, coveredHexes, plantKinds: plants.size, pollinatorKinds: animals.size - birds, birdKinds: birds }
+  return { hexes, coveredHexes, plantKinds: plants.size, pollinatorKinds: animals.size - birds, birdKinds: birds, habitatShare: hexes ? held / hexes : 0 }
 }
 
 /** How far a site has come: reached stages stay reached; `heldSeasons` counts toward stability. */
@@ -215,9 +235,9 @@ export const STAGES: Stage[] = [
   },
   {
     title: 'Stable',
-    met: (s, t) => STAGES.slice(1, 4).every(stage => stage.met(s, t)) && s.plantKinds >= t.plantKinds,
+    met: (s, t) => STAGES.slice(1, 4).every(stage => stage.met(s, t)) && s.plantKinds >= t.plantKinds && s.habitatShare >= HABITAT_HELD,
     goal: (s, t, p) =>
-      `${kinds(t.plantKinds, 'plant')} (${s.plantKinds} now) and everything above, held through ${STABLE_SEASONS} season changes (${p.heldSeasons} so far)`,
+      `${kinds(t.plantKinds, 'plant')} (${s.plantKinds} now), ${Math.round(HABITAT_HELD * 100)}% of the land its own habitat (${Math.round(s.habitatShare * 100)}% now) and everything above, held through ${STABLE_SEASONS} season changes (${p.heldSeasons} so far)`,
   },
 ]
 
@@ -274,12 +294,13 @@ export function advance(progress: SiteProgress, survey: SiteSurvey, targets: Sit
 }
 
 /** What a site falls short of for stability, in words ("pollinators", "kinds of plant"); empty when it holds. */
-export function shortfall(survey: SiteSurvey, targets: SiteTargets): string[] {
+export function shortfall(survey: SiteSurvey, targets: SiteTargets, habitat: Habitat): string[] {
   const short: Array<[boolean, string]> = [
     [!STAGES[1].met(survey, targets), 'plant cover'],
     [!STAGES[2].met(survey, targets), 'pollinators'],
     [!STAGES[3].met(survey, targets), 'birds'],
     [survey.plantKinds < targets.plantKinds, 'kinds of plant'],
+    [survey.habitatShare < HABITAT_HELD, `${HABITAT_WORDS[habitat] ?? 'its own'} ground`],
   ]
   return short.filter(([missing]) => missing).map(([, what]) => what)
 }

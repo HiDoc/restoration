@@ -6,7 +6,7 @@ import { useKnowledgeStore } from '@/stores/knowledgeStore'
 import { SITES, STABLE, type SiteSurvey } from '@/game/sites'
 
 const [meadow, woodland] = SITES
-const thriving: SiteSurvey = { hexes: 36, coveredHexes: 36, plantKinds: 20, pollinatorKinds: 5, birdKinds: 5 }
+const thriving: SiteSurvey = { hexes: 36, coveredHexes: 36, plantKinds: 20, pollinatorKinds: 5, birdKinds: 5, habitatShare: 1 }
 
 function world(seed: number) {
   const engine = new SimulationEngine({

@@ -6,7 +6,7 @@ import { EventType } from '@/simulation/EventJournal'
 import { useInterventionStore } from '@/stores/interventionStore'
 import { useKnowledgeStore } from '@/stores/knowledgeStore'
 import { useGoalsStore } from '@/stores/goalsStore'
-import { advance, elevationOf, overYear, phOf, siteById, STABLE, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
+import { advance, elevationOf, overYear, phOf, shortfall, siteById, STABLE, stageNeed, STAGES, surveySite, type SiteProgress } from '@/game/sites'
 import { habitatFit, REWARD_SEEDS, rewardSpecies } from '@/game/seeds'
 import { codexTotals, notedAt } from '@/game/codex'
 import { isRipe } from '@/game/traits'
@@ -76,6 +76,7 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
   let stableSeasons = 0
   let lost = 0
   const rare: string[] = []
+  const shortSeasons: string[] = []
   const grassland = ['meadow', 'dry_grassland'].includes(site.habitat)
   const timeline: Array<Record<string, unknown>> = []
   let lastTick = 0
@@ -162,16 +163,16 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
         if (end) act(end, 'strandline', beyond ? { beyond } : {})
       }
     }
-    // Succession answered as a warden would: hay cut in late summer once seed has set, coppicing in winter.
+    // Succession answered as a warden would: a hay meadow is cut every year in late summer, once seed has set,
+    // which also takes the regrowth of cut shrubs; scrub and shade are coppiced in winter.
     if (answer) {
       const late = (from: number) => day % 360 >= from && day % 360 < from + WEEK
-      for (const conflict of conflicts(hexes(), site.habitat)) {
-        const remedy = late(161) && opened.has('hay_cut') && grassland && ['scrub', 'taking_over'].includes(conflict.id) ? 'hay_cut'
-          : late(301) && opened.has('coppice') && (conflict.id === 'shade' || conflict.id === 'scrub') ? 'coppice'
-          : undefined
-        for (const id of remedy ? conflict.hexes : []) {
-          if (act(hexes().find(hex => hex.id === id), remedy, {})) remedies[remedy!] = (remedies[remedy!] ?? 0) + 1
-        }
+      const use = (remedy: string, ids: string[]) => {
+        for (const id of ids) if (act(hexes().find(hex => hex.id === id), remedy, {})) remedies[remedy] = (remedies[remedy] ?? 0) + 1
+      }
+      if (late(161) && opened.has('hay_cut') && grassland) use('hay_cut', hexes().map(hex => hex.id))
+      if (late(301) && opened.has('coppice')) {
+        for (const conflict of conflicts(hexes(), site.habitat)) if (conflict.id === 'shade' || conflict.id === 'scrub') use('coppice', conflict.hexes)
       }
     }
     // Goals and their rewards, as the game gives them: the game checks each day, so a week holds seven checks.
@@ -183,11 +184,16 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
       }
     }
     // The site's stage.
-    const survey = surveySite(engine.readChunks().values())
+    const survey = surveySite(engine.readChunks().values() as any, site.habitat)
     const was = progress.stage
     progress = advance(progress, survey, site.targets, day % 90 < WEEK)
     toolsAt(progress.stage).forEach(tool => opened.add(tool))
     if (was === STABLE && progress.stage < STABLE) lost += 1
+    // What keeps a site from Stable, or costs it Stable, at each season change from Birds on.
+    if (day % 90 < WEEK && progress.stage >= STABLE - 1) {
+      const short = shortfall(overYear(survey, progress.recent), site.targets, site.habitat)
+      if (short.length) shortSeasons.push(`${day}:${short.join('+')}`)
+    }
     if (day % 90 < WEEK && progress.stage === STABLE) stableSeasons += 1
     const title = STAGES[progress.stage].title
     if (!(title in stageDay)) {
@@ -224,11 +230,12 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
         fungalHexes: fruiting,
         lacks: lacks(hexes(), stageNeed(progress.stage), 4).map(lack => lack.id),
         conflicts: conflicts(hexes(), site.habitat).map(conflict => `${conflict.id}:${conflict.hexes.length}`),
+        habitats: Object.entries(hexes().reduce((n: Record<string, number>, hex) => ({ ...n, [describeHex(hex).habitat]: (n[describeHex(hex).habitat] ?? 0) + 1 }), {})).map(([k, v]) => `${k}:${v}`).join(' '),
         pouch: Object.values(pouch.seeds).reduce((a, b) => a + b, 0),
       })
     }
   }
-  return { site: site.id, stageDay, pacing: pacing(rewards), stability: { stableSeasons, lost, remedies }, rare, earlyLacks, ending, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
+  return { site: site.id, stageDay, pacing: pacing(rewards), stability: { stableSeasons, lost, remedies, shortSeasons }, rare, earlyLacks, ending, timeline, rewards, deaths, goalsLeft: [goals.current?.id, ...goals.later.map(goal => goal.id)].filter(Boolean) }
 }
 
 /** How rewards are spread: the most in one week, the longest wait in the first three years, the last goal's day. */

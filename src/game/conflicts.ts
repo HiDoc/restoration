@@ -2,7 +2,7 @@
  * What success brings next: succession pressing on what the player restored. Each conflict names the hexes it
  * holds and the remedy a warden would use. Read from the map, like the land's gaps.
  */
-import type { Habitat } from './hexDescription'
+import { SCRUB_COVER, type Habitat } from './hexDescription'
 import { speciesInfo } from './speciesInfo'
 
 export interface Conflict { id: 'scrub' | 'taking_over' | 'shade' | 'drowning'; hexes: string[]; text: string }
@@ -15,8 +15,6 @@ interface MappedHex {
 
 const GRASSLAND: Habitat[] = ['meadow', 'dry_grassland']
 const SWARD = new Set(['grass', 'herb'])
-// Shrubs shading a third of a grassland hex's ground: scrub on its way to wood.
-const SCRUB_COVER = 1 / 3
 // One species holding three quarters of a hex's grasses and herbs, by weight, has crowded the rest out.
 const TAKEN = 0.75
 const TAKEN_MIN_PLANTS = 8

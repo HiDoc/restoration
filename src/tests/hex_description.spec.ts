@@ -29,10 +29,12 @@ describe('describeHex', () => {
     expect(describeHex(hex([['grass', 'vegetative', 11], ['clover', 'vegetative', 4], ['hawthorn', 'vegetative', 4]]), info).habitat).toBe('meadow')
   })
 
-  it('turns scrub and woodland on woody plants, not on moisture', () => {
-    expect(describeHex(hex([['hawthorn', 'fruiting', 3], ['grass', 'fruiting', 2]], { biomeState: { moisture: 0.99 } }), info)).toMatchObject({
+  it('turns scrub on the shade of shrubs and woodland on trees, not on moisture', () => {
+    expect(describeHex(hex([['hawthorn', 'fruiting', 3], ['grass', 'fruiting', 2]], { biomeState: { moisture: 0.99, shrubCover: 0.5 } }), info)).toMatchObject({
       habitat: 'scrub', title: 'Hawthorn scrub', phrase: 'Hawthorn heavy with fruit.',
     })
+    // The same bushes cut back to the stump shade nothing: the hex stays a meadow.
+    expect(describeHex(hex([['hawthorn', 'vegetative', 3], ['grass', 'vegetative', 2]], { biomeState: { shrubCover: 0.1 } }), info).habitat).toBe('meadow')
     expect(describeHex(hex([['oak', 'vegetative', 3]]), info)).toMatchObject({ habitat: 'woodland', title: 'English Oak woodland', phrase: 'Green and growing.' })
   })
 

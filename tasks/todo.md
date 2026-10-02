@@ -1090,6 +1090,19 @@ by weight; no drought year in a site's first two years. Result, answered vs left
 Not done: the success bar ("answered sites measurably beat sites left alone; a neglected site can lose Stable")
 is not met. What Stable should ask of a site is the user's call.
 
+Stable = the site is still its habitat (user's choice, 2026-10-02): Stable also needs 60% of hexes in the
+site's own habitats (meadow and chalk: meadow, dry grassland; woodland: woodland, scrub; wetland: wetland, open
+water, meadow, willow carr). A hex is scrub by shrub cover (a third or more), not by counting bushes. Result:
+- Neglect now shows: year-9 meadow 0% its own habitat (35 of 36 hexes scrub), chalk 28%.
+- But the answered meadow and chalk still lose Stable at the same time as the neglected ones. Even a whole
+  hay cut every year (323 cuts) plus winter coppicing falls short on "meadow ground" at almost every season
+  change from day 994 on.
+- Root cause: woody plants grow to full size in about a year (growth is a fixed daily amount, hazel ~300 days
+  from seedling to full; a real one takes 5–10 years). A coppiced stool closes over in one growing season and
+  outgrows the hay cut's reach. No remedy keeps up.
+- Wetland: willow carr counted as wetland, Stable 2702 → 1624; still slower than F2's 1085.
+Re-plan proposed to the user: realistic woody growth.
+
 Spec (2026-10-02):
 - `game/conflicts.ts`, read from the map like `lacks`:
   - **Scrub** (grassland sites): a hex where trees and shrubs are a third or more of its plants. Remedy: cut

@@ -27,7 +27,7 @@ export interface HexDescription {
 }
 
 export interface HexState {
-  biomeState?: { moisture?: number; pollution?: number; canopy?: number; standingWater?: number }
+  biomeState?: { moisture?: number; pollution?: number; canopy?: number; standingWater?: number; shrubCover?: number }
   species?: { forEach(fn: (plant: { speciesId: string; phenologyStage?: string; reproductiveOutput?: number; limit?: string }) => void): void }
   fauna?: Record<string, number>
 }
@@ -36,7 +36,11 @@ export interface HexState {
 // alone does not: flat meadows reach saturation after every wet spell.
 const OPEN_WATER = 0.3
 
-// Trees or shrubs change what a patch is once there are a few of them and they make up a real share of it.
+/** Shrubs shading a third of a hex's ground make it scrub: cover, not the count of bushes, so a coppiced stool
+ * in a meadow leaves it a meadow. */
+export const SCRUB_COVER = 1 / 3
+
+// Trees change what a patch is once there are a few of them and they make up a real share of it.
 const WOODY_DOMINANCE = 3
 const WOODY_SHARE = 0.25
 const WOODY = new Set(['tree', 'shrub'])
@@ -45,7 +49,7 @@ const WOODY = new Set(['tree', 'shrub'])
 export const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0])
 
 function habitatOf(hex: HexState, plants: HexPlant[], kind: (id: string) => string): Habitat {
-  const { moisture = 0.5, pollution = 0, canopy = 0, standingWater = 0 } = hex.biomeState ?? {}
+  const { moisture = 0.5, pollution = 0, canopy = 0, standingWater = 0, shrubCover = 0 } = hex.biomeState ?? {}
   const count = (k: string) => plants.filter(p => kind(p.id) === k).reduce((n, p) => n + p.count, 0)
   const total = plants.reduce((n, p) => n + p.count, 0)
   const dominant = (k: string) => count(k) >= WOODY_DOMINANCE && count(k) >= total * WOODY_SHARE
@@ -54,7 +58,7 @@ function habitatOf(hex: HexState, plants: HexPlant[], kind: (id: string) => stri
   if (plants.length === 0) return 'bare'
   if (standingWater > 0.02) return 'wetland'
   if (canopy > 0.4 || dominant('tree')) return 'woodland'
-  if (dominant('shrub')) return 'scrub'
+  if (shrubCover >= SCRUB_COVER) return 'scrub'
   if (moisture < 0.25) return 'dry_grassland'
   return 'meadow'
 }

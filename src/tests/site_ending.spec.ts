@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { siteEnding } from '@/game/siteEnding'
 
-const survey = (coveredHexes: number, plantKinds: number, pollinatorKinds: number, birdKinds: number) => ({ hexes: 36, coveredHexes, plantKinds, pollinatorKinds, birdKinds })
+const survey = (coveredHexes: number, plantKinds: number, pollinatorKinds: number, birdKinds: number) => ({ hexes: 36, coveredHexes, plantKinds, pollinatorKinds, birdKinds, habitatShare: 1 })
 const tag = (taggedTick: number, died = false) => ({ label: `#${taggedTick}`, speciesId: 'yarrow', taggedTick, reason: 'planted' as const, seedsSet: 0, descendants: 0, ...(died ? { died: { tick: 50, cause: 'drought', ageDays: 40 } } : {}) })
 
 describe('siteEnding', () => {

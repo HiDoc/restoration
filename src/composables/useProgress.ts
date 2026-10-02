@@ -99,7 +99,7 @@ export function useProgress(world: {
     const config = sim.getConfig()
     const seasonIndex = Math.floor(sim.getCurrentTick() * (config.timePerTickMinutes ?? 1440) / 1440 / (config.seasonLengthTicks ?? 90))
     world.announce(knowledge.investigate(profile.currentSite, { season: SEASONS[seasonIndex % 4], chunks: sim.readChunks().values() }, sim.getCurrentTick()))
-    const survey = surveySite(sim.readChunks().values())
+    const survey = surveySite(sim.readChunks().values() as any, profile.site.habitat)
     const news = profile.update(survey, seasonIndex)
     const troubles = conflicts(sim.readChunks().values() as any, profile.site.habitat)
     // Each conflict is told when it first appears; the Restoration card keeps the worst in view.
@@ -149,7 +149,7 @@ export function useProgress(world: {
     const sim = world.engine.value
     if (!stage || !sim) return null
     void world.tick()
-    return stage.goal(surveySite(sim.readChunks().values()), profile.site.targets, profile.siteProgress)
+    return stage.goal(surveySite(sim.readChunks().values() as any, profile.site.habitat), profile.site.targets, profile.siteProgress)
   })
 
   /** What the land lacks most, for the stage ahead. */

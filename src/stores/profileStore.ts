@@ -50,7 +50,7 @@ export const useProfileStore = defineStore('profile', () => {
     const had = new Set(tools.value)
     progress.value = { ...progress.value, [id]: after }
     if (after.stage === before.stage) return {}
-    if (after.stage < before.stage) return { lost: shortfall(overYear(survey, before.recent), site.value.targets) }
+    if (after.stage < before.stage) return { lost: shortfall(overYear(survey, before.recent), site.value.targets, site.value.habitat) }
     const restored = after.stage === STABLE && !before.restored
     const opened = tools.value.filter(tool => !had.has(tool))
     return { reached: STAGES[after.stage].title, restored, unlocked: restored ? site.value.unlocks : undefined, tools: opened.length ? opened : undefined }

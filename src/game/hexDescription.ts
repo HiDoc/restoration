@@ -20,7 +20,9 @@ export interface HexAnimal { id: string; name: string; count: number; group: str
 export interface HexDescription {
   habitat: Habitat
   title: string
-  /** What a visitor would notice, in a sentence or two. */
+  /** What the ground and its plants are doing, in a sentence. */
+  state: string
+  /** What a visitor would notice: the state, and the animals about. */
   phrase: string
   plants: HexPlant[]
   animals: HexAnimal[]
@@ -118,5 +120,5 @@ export function describeHex(hex: HexState, info: (id: string) => SpeciesInfo = s
     : 'Green and growing.'
   const visitors = animals.length ? ` About here: ${list([...new Set(animals.map(a => a.name))].slice(0, 3))}.` : ''
 
-  return { habitat, title, phrase: state + visitors, plants, animals }
+  return { habitat, title, state, phrase: state + visitors, plants, animals }
 }

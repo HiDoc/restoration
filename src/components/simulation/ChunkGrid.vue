@@ -79,13 +79,7 @@ const TILE_RATIO = 92 / 78;
 const props = defineProps<{
   chunkGrid: ChunkGridEntry[];
   width: number;
-  showLabels: boolean;
   vizMode: VizMode;
-  pollinators?: {
-    showBees: boolean;
-    showArrows: boolean;
-  };
-  engine?: any;
   selected?: { x: number; y: number } | null;
   contemplative?: boolean;
   seasonName?: string;
@@ -127,9 +121,6 @@ const boardStyle = computed(() => {
 const hexBindings = (chunk: ChunkGridEntry) => ({
   chunk,
   vizMode: props.vizMode,
-  showLabels: props.showLabels,
-  pollinators: props.pollinators,
-  engine: props.engine,
   isSelected: isSelected(chunk),
   isNeighbour: neighbourKeys.value.has(`${chunk.x},${chunk.y}`),
   playerMarks: props.marks?.[`chunk_${chunk.x}_${chunk.y}`],
@@ -280,10 +271,6 @@ function clearHovered() {
     filter: brightness(1.12) saturate(1.1);
   }
 
-  .hex-map .hex-content {
-    display: none !important;
-  }
-
   .hex-map .hex-outline {
     display: block;
   }
@@ -309,6 +296,12 @@ function clearHovered() {
     color: #e2c26a;
     border: 1px solid #e2c26a;
     box-shadow: 0 0 0 1px #231d14, 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .hex-map .hex-mark--trouble {
+    width: max(22%, 15px);
+    background: #f6eedb;
+    color: #a8231c;
+    box-shadow: 0 0 0 2px #c22a20, 0 0 0 3px #231d14;
   }
   .hex-map .hex-mark svg { width: 100%; height: 100%; }
 

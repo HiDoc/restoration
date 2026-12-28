@@ -35,9 +35,7 @@
         <ChunkGrid
           :chunk-grid="displayChunkGrid"
           :width="width"
-          :show-labels="false"
           :viz-mode="'rgb'"
-          :engine="engine"
           :selected="selected"
           :season-name="stats.seasonName ?? 'Season'"
           :contemplative="true"
@@ -76,9 +74,7 @@
             <ChunkGrid
               :chunk-grid="displayChunkGrid"
               :width="width"
-              :show-labels="false"
               :viz-mode="options.vizMode"
-              :engine="engine"
               :selected="selected"
               :trace="trace"
               :courses="courses"
@@ -262,7 +258,7 @@ const worldKey = ref(0);
 const { frames: historyFrames, shown: selectedHistoryIndex, grid: displayChunkGrid, capture: captureHistory, scrub: onScrubHistory, clear: clearHistory } = useMapHistory(chunkGrid);
 
 const progress = useProgress({ engine, tick: () => stats.currentTick, reward, announce, push: pushEvent });
-const { toTell, ending, noteAction, tellNext, nextStageGoal, lacking } = progress;
+const { toTell, ending, noteAction, tellNext, nextStageGoal, lacking, worst } = progress;
 
 const session = useSiteSession({
   sim,
@@ -372,7 +368,8 @@ const { trace, traceText, courses, strandlines, strandlineHere, beaverHere, trac
 const mapMarks = computed(() => {
   void viewVersion.value;
   if (!engine.value) return {};
-  const marks = hexMarks(engine.value.getTags(), engine.value.getCrosses(), simDays.value);
+  // Trouble is about today, so the map's memory is shown without it.
+  const marks = hexMarks(engine.value.getTags(), engine.value.getCrosses(), simDays.value, selectedHistoryIndex.value === -1 ? worst.value : undefined);
   for (const [id, drift] of Object.entries(strandlines.value)) {
     if (drift) marks[id] = { ...(marks[id] ?? { tagged: 0, crossing: false }), strandline: drift };
   }
@@ -387,6 +384,7 @@ const hexCard = computed(() => {
   const fit = hexes.plantFit.value;
   return {
     story,
+    trouble: mapMarks.value[chunk.id]?.trouble,
     coords: { x: chunk.x, y: chunk.y },
     taggable: hexes.taggable.value,
     followable: hexes.followable.value,

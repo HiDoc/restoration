@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createApp, nextTick } from 'vue';
 import ChunkHex from '@/components/simulation/ChunkHex.vue';
 import type { ChunkGridEntry } from '@/components/simulation/chunkGridLayout';
+import type { HexMarks } from '@/game/mapMarks';
 import type { VizMode } from '@/components/simulation/types';
 
 type RenderOptions = Partial<{
@@ -12,6 +13,7 @@ type RenderOptions = Partial<{
   vizMode: VizMode;
   isSelected: boolean;
   isHovered: boolean;
+  playerMarks: HexMarks;
 }>;
 
 describe('ChunkHex', () => {
@@ -28,10 +30,6 @@ describe('ChunkHex', () => {
       diversity: 0.25,
     },
     pollinatorDensity: 0.6,
-    birds: { owl: 0.4, swift: 0.2 },
-    birdsActivity: 0.7,
-    speciesLabel: 'Common Grass',
-    seedBankCount: 3,
   };
 
   const renderHex = (overrides: RenderOptions = {}) => {
@@ -48,13 +46,9 @@ describe('ChunkHex', () => {
     const app = createApp(ChunkHex, {
       chunk,
       vizMode: overrides.vizMode ?? 'vitality',
-      showLabels: true,
-      pollinators: { showBees: true, showArrows: true },
-      engine: {
-        readChunk: vi.fn().mockReturnValue({ pollinatorDensity: 0.65 }),
-      },
       isSelected: overrides.isSelected ?? false,
       isHovered: overrides.isHovered ?? false,
+      playerMarks: overrides.playerMarks,
       onHover: events.hover,
       onUnhover: events.unhover,
       onSelect: events.select,
@@ -77,17 +71,6 @@ describe('ChunkHex', () => {
     };
   };
 
-  it('renders coordinates, species label, and stats when emphasised', async () => {
-    const { container, unmount } = renderHex({ isHovered: true });
-    await nextTick();
-
-    expect(container.textContent).toContain('0,0');
-    expect(container.textContent).toContain('Common Grass');
-    expect(container.textContent).toContain('Sp');
-
-    unmount();
-  });
-
   it('emits hover, unhover, and select events with coordinates', async () => {
     const { cell, events, unmount } = renderHex();
 
@@ -105,15 +88,20 @@ describe('ChunkHex', () => {
     unmount();
   });
 
-  it('shows pollinator, bird, and seed badges when data present', async () => {
-    const { container, unmount } = renderHex({ vizMode: 'pollinators' });
+  it('says in words what the hex is, and marks the trouble there', async () => {
+    const bluebells = [{ speciesId: 'wild_bluebell', phenologyStage: 'flowering' }];
+    // The bee is left unnamed: the player may not have met it yet.
+    const { container, cell, unmount } = renderHex({ chunk: { ...baseChunk, species: bluebells, fauna: { buff_tailed_bumblebee: 3 } } as ChunkGridEntry, playerMarks: { tagged: 0, crossing: false, trouble: 'Scrub is shading 1 hex.' } });
     await nextTick();
 
-    expect(container.textContent).toMatch(/🐝+/);
-    expect(container.textContent).toContain('🌱3');
-    expect(container.textContent).toMatch(/🦉/);
-
+    expect(cell.title).toBe('Bluebell meadow. Bluebell in flower. Scrub is shading 1 hex.');
+    expect(container.querySelector('.hex-mark--trouble')?.getAttribute('title')).toBe('Scrub is shading 1 hex.');
     unmount();
+
+    const calm = renderHex();
+    expect(calm.cell.title).toBe('Bare ground, waiting for seed.');
+    expect(calm.container.querySelector('.hex-mark')).toBeNull();
+    calm.unmount();
   });
 
   it('draws every animal once before drawing any twice', async () => {

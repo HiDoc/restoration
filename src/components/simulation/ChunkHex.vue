@@ -21,33 +21,14 @@
     </svg>
     <!-- Standing water catches the light -->
     <div v-if="((chunk as any).biomeState?.standingWater ?? 0) > 0.05" class="hex-shimmer pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <!-- What the player made or found here -->
+    <!-- Trouble, and what the player made or found here -->
     <span v-if="marks.length" class="hex-marks pointer-events-none" :aria-label="marks.map(m => m.label).join(', ')">
-      <span v-for="mark in marks" :key="mark.icon" class="hex-mark" :title="mark.label"><LineIcon :name="mark.icon" /></span>
+      <span v-for="mark in marks" :key="mark.icon" class="hex-mark" :class="`hex-mark--${mark.icon}`" :title="mark.label"><LineIcon :name="mark.icon" /></span>
     </span>
     <!-- Animals present, drawn by tessellated maps (see ChunkGrid .hex-map) -->
     <span v-for="sprite in sprites" :key="sprite.key" class="hex-sprite pointer-events-none" :class="`hex-sprite--${sprite.group}`" :style="sprite.style" aria-hidden="true">
       <img :src="sprite.icon" alt="" />
     </span>
-
-    <!-- Analytical View Badges -->
-    <div v-if="!contemplative" class="hex-content pointer-events-none absolute inset-3 flex items-center justify-center text-[0.65rem] text-slate-100 drop-shadow">
-      <small v-if="showLabels" class="coords absolute top-2 left-1/2 -translate-x-1/2 font-semibold tracking-[0.08em]">{{ chunk.x }},{{ chunk.y }}</small>
-      <div
-        v-if="emphasised"
-        class="stats-grid absolute bottom-2 left-2 right-2 grid grid-cols-2 gap-1 rounded-lg bg-slate-900/70 p-2 text-[0.6rem] shadow-inner"
-      >
-        <div v-for="stat in stats" :key="stat.label" class="flex items-center justify-between text-slate-100/90">
-          <span class="font-semibold text-slate-200/90">{{ stat.label }}</span>
-          <span class="tabular-nums">{{ stat.value }}</span>
-        </div>
-      </div>
-      <div v-if="speciesSummary" class="species-badge absolute bottom-2 right-2 rounded-full border border-sky-400/40 bg-slate-900/70 px-2 py-0.5 text-[0.65rem]">{{ speciesSummary }}</div>
-      <div v-if="pollinators?.showBees && beesBadge" class="bees-badge absolute top-2 left-2 rounded-full border border-sky-400/40 bg-slate-900/70 px-2 py-0.5 text-[0.65rem]">{{ beesBadge }}</div>
-      <div v-if="pollinators?.showArrows" class="arrow-badge absolute top-2 right-2 rounded-full border border-sky-400/40 bg-slate-900/70 px-2 py-0.5 text-[0.65rem]">{{ flowIndicator }}</div>
-      <div v-if="birdsBadge" class="birds-badge absolute bottom-2 left-2 rounded-full border border-sky-400/40 bg-slate-900/70 px-2 py-0.5 text-[0.65rem]">{{ birdsBadge }}</div>
-      <div v-if="seedCountValue > 0" class="seeds-badge absolute bottom-8 right-2 rounded-full border border-emerald-400/40 bg-emerald-900/70 px-2 py-0.5 text-[0.65rem]">🌱{{ seedCountValue }}</div>
-    </div>
 
     <!-- Contemplative View Hover Tooltip -->
     <div
@@ -89,6 +70,7 @@ import type { VizMode } from './types';
 import type { ChunkGridEntry } from './chunkGridLayout';
 import { getHexOverlayColor } from '@/composables/useSeasonalAtmosphere';
 import { HABITAT_LOOK, SPRITE_ICON } from './habitatLook';
+import { hash, plantedTile } from './plantedTile';
 import LineIcon from './LineIcon.vue';
 import type { LineIconName } from './lineIcons';
 import type { HexMarks } from '@/game/mapMarks';
@@ -97,22 +79,9 @@ import { describeHex } from '@/game/hexDescription';
 // Animals drawn per hex: a few sprites hint at abundance without cluttering the map.
 const MAX_SPRITES = 6;
 
-/** Stable 32-bit hash, so a hex's sprites keep their places between renders. */
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
 const props = defineProps<{
   chunk: ChunkGridEntry;
   vizMode: VizMode;
-  showLabels: boolean;
-  pollinators?: {
-    showBees: boolean;
-    showArrows: boolean;
-  };
-  engine?: any;
   isSelected: boolean;
   isHovered: boolean;
   /** Touches the selected hex. */
@@ -129,20 +98,20 @@ const emit = defineEmits<{
   (e: 'unhover'): void;
 }>();
 
-const emphasised = computed(() => props.isSelected || props.isHovered);
-
-const tooltip = computed(() => {
-  const biome = props.chunk.biomeState || {};
-  const fmt = (value: number | undefined) => (Number.isFinite(value) ? (value as number).toFixed(2) : '0.00');
-  return `(${props.chunk.x},${props.chunk.y}) v:${fmt(biome.vitality)} m:${fmt(biome.moisture)} p:${fmt(biome.pollution)} d:${fmt((biome as any).diversity)} pol:${fmt((props.chunk as any).pollinatorDensity)}`;
-});
-
 const description = computed(() => describeHex(props.chunk as any));
 
-// Markers for what the player made (samples, tags, crosses) and found (fungi, dead wood), in that order.
+const tooltip = computed(() => {
+  // Animals are left to the hex card, which names only those the player has met.
+  const { title, state } = description.value;
+  const story = state.startsWith(title) ? state : `${title}. ${state}`;
+  return props.playerMarks?.trouble ? `${story} ${props.playerMarks.trouble}` : story;
+});
+
+// Markers for trouble, what the player made (samples, tags, crosses) and found (fungi, dead wood), in that order.
 const marks = computed(() => {
   const chunk = props.chunk as any;
   const list: Array<{ icon: LineIconName; label: string }> = [];
+  if (props.playerMarks?.trouble) list.push({ icon: 'trouble', label: props.playerMarks.trouble });
   if (chunk.sample) list.push({ icon: 'sample', label: 'Sampled' });
   if (props.playerMarks?.tagged) list.push({ icon: 'tag', label: `${props.playerMarks.tagged} tagged` });
   if (props.playerMarks?.crossing) list.push({ icon: 'cross', label: 'A cross waits for its seedlings' });
@@ -172,17 +141,12 @@ const sprites = computed(() =>
     .slice(0, MAX_SPRITES)
 );
 
-const hexBackground = computed(() => {
-  const texture = look.value.tile;
-  const baseColor = baseFill(props.chunk, props.vizMode);
-  return {
-    backgroundImage: texture ? `url("${texture}")` : undefined,
-    backgroundColor: texture ? undefined : baseColor,
-    backgroundSize: 'cover',
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: 'center',
-  };
-});
+const hexBackground = computed(() => ({
+  backgroundImage: `url("${plantedTile(props.chunk.id, description.value)}")`,
+  backgroundSize: 'cover',
+  backgroundRepeat: 'no-repeat',
+  backgroundPosition: 'center',
+}));
 
 const overlayColor = computed(() => {
   if (props.contemplative) {
@@ -192,17 +156,7 @@ const overlayColor = computed(() => {
   return overlayFill(props.chunk, props.vizMode);
 });
 
-const stats = computed(() => chunkStats(props.chunk));
-
 const speciesSummary = computed(() => speciesText(props.chunk));
-
-const beesBadge = computed(() => beesLabel(props.chunk));
-
-const flowIndicator = computed(() => flowArrow(props.chunk, props.engine));
-
-const birdsBadge = computed(() => birdsLabel(props.chunk));
-
-const seedCountValue = computed(() => seedCount(props.chunk));
 
 const biomeTypeName = computed(() => description.value.title);
 
@@ -212,35 +166,6 @@ const pollinatorInfo = computed(() => {
   return `Pollinators: ${Math.round(density * 100)}%`;
 });
 
-
-function baseFill(chunk: ChunkGridEntry, vizMode: VizMode): string {
-  const bs = chunk.biomeState ?? {};
-  switch (vizMode) {
-    case 'vitality':
-      return `rgba(34,197,94,${0.25 + (bs.vitality ?? 0) * 0.4})`;
-    case 'moisture':
-      return `rgba(56,189,248,${0.25 + (bs.moisture ?? 0) * 0.4})`;
-    case 'pollution':
-      return `rgba(248,113,113,${0.25 + (bs.pollution ?? 0) * 0.4})`;
-    case 'diversity':
-      return `rgba(192,132,252,${0.25 + (bs.diversity ?? 0) * 0.4})`;
-    case 'temperature': {
-      const t = Math.max(0, Math.min(1, (((chunk as any).climateState?.temperature ?? 14) as number) / 30));
-      return `rgba(251,146,60,${0.25 + t * 0.4})`;
-    }
-    case 'species': {
-      const n = Math.max(0, Math.min(1, countSpecies(chunk) / 12));
-      return `rgba(45,212,191,${0.25 + n * 0.4})`;
-    }
-    case 'succession':
-      return `rgba(251,191,36,${0.25 + (bs.succession ?? 0) * 0.4})`;
-    case 'pollinators':
-      return `rgba(244,114,182,${0.25 + (((chunk as any).pollinatorDensity ?? 0) as number) * 0.4})`;
-    case 'rgb':
-    default:
-      return 'rgba(15,23,42,0.4)';
-  }
-}
 
 function overlayFill(chunk: ChunkGridEntry, vizMode: VizMode): string {
   const bs = chunk.biomeState ?? {};
@@ -271,30 +196,9 @@ function overlayFill(chunk: ChunkGridEntry, vizMode: VizMode): string {
   }
 }
 
-function chunkStats(chunk: ChunkGridEntry): Array<{ label: string; value: string }> {
-  const biome = chunk.biomeState ?? {};
-  const climate = (chunk as any).climateState ?? {};
-  const speciesCount = countSpecies(chunk);
-  return [
-    { label: 'V', value: formatPercent(biome.vitality) },
-    { label: 'M', value: formatPercent(biome.moisture) },
-    { label: 'P', value: formatPercent(biome.pollution, true) },
-    { label: 'Temp', value: formatDegrees(climate.temperature) },
-    { label: 'D', value: formatPercent(biome.diversity) },
-    { label: 'Sp', value: speciesCount.toString() },
-  ];
-}
-
-function formatPercent(value: number | undefined, invert = false): string {
+function formatPercent(value: number | undefined): string {
   if (!Number.isFinite(value)) return '—';
-  const val = (value as number) * 100;
-  const display = invert ? 100 - val : val;
-  return `${Math.round(Math.max(0, Math.min(100, display))) }%`;
-}
-
-function formatDegrees(value: number | undefined): string {
-  if (!Number.isFinite(value)) return '—';
-  return `${Math.round(value as number)}°`;
+  return `${Math.round(Math.max(0, Math.min(100, (value as number) * 100)))}%`;
 }
 
 function countSpecies(chunk: ChunkGridEntry): number {
@@ -305,44 +209,7 @@ function countSpecies(chunk: ChunkGridEntry): number {
   return 0;
 }
 
-function beesLabel(chunk: ChunkGridEntry): string {
-  const density = (chunk as any).pollinatorDensity ?? 0;
-  const score = Math.max(0, Math.min(3, Math.round(density * 3)));
-  return score > 0 ? '🐝'.repeat(score) : '';
-}
-
-function flowArrow(chunk: ChunkGridEntry, engine: any): string {
-  if (!engine) return '•';
-  const here = (chunk as any).pollinatorDensity ?? 0;
-  const nx = (dx: number, dy: number) => {
-    const cc = engine.readChunk(chunk.x + dx, chunk.y + dy);
-    return (cc as any)?.pollinatorDensity ?? here;
-  };
-  const diffs = [
-    { a: nx(0, -1) - here, sym: '↑' },
-    { a: nx(0, 1) - here, sym: '↓' },
-    { a: nx(-1, 0) - here, sym: '←' },
-    { a: nx(1, 0) - here, sym: '→' },
-  ];
-  diffs.sort((a, b) => b.a - a.a);
-  return diffs[0].a > 0.01 ? diffs[0].sym : '•';
-}
-
-function birdsLabel(chunk: ChunkGridEntry): string {
-  const rec = (chunk as any).birds as Record<string, number> | undefined;
-  if (!rec) return '';
-  const entries = Object.entries(rec) as Array<[string, number]>;
-  if (entries.length === 0) return '';
-  entries.sort((a, b) => b[1] - a[1]);
-  const dominant = entries[0][0];
-  const icon = dominant === 'owl' ? '🦉' : dominant === 'swift' ? '🕊️' : '🐦';
-  const activity = (chunk as any).birdsActivity ?? 0;
-  const score = Math.max(0, Math.min(3, Math.round(activity * 3)));
-  return score > 0 ? icon.repeat(score) : '';
-}
-
 function speciesText(chunk: ChunkGridEntry): string {
-  if ((chunk as any).speciesLabel) return (chunk as any).speciesLabel as string;
   try {
     const registry = SpeciesRegistry.getInstance();
     const species = chunk.species;
@@ -357,11 +224,6 @@ function speciesText(chunk: ChunkGridEntry): string {
   } catch {
     return '';
   }
-}
-
-function seedCount(chunk: ChunkGridEntry): number {
-  if (typeof (chunk as any).seedBankCount === 'number') return (chunk as any).seedBankCount as number;
-  return ((chunk as any).seedBank?.length) || 0;
 }
 
 function abbrev(name: string): string {
@@ -383,10 +245,6 @@ function abbrev(name: string): string {
     border-radius: 16%;
     position: relative;
     transition: transform 300ms ease, box-shadow 300ms ease;
-  }
-
-  .hex-content {
-    border-radius: 14%;
   }
 
   .hex-outline,

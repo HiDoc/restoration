@@ -8,6 +8,7 @@
       </span>
     </header>
     <p class="nv-small opacity-85">{{ story.phrase }}</p>
+    <p v-if="trouble" class="nv-small mt-1 font-bold text-[#f0b48a]">{{ trouble }}</p>
 
     <nav class="mt-2 flex gap-1" role="tablist" aria-label="What is here">
       <button v-for="t in tabs" :key="t.id" type="button" role="tab" :data-tab="t.id" class="hex-card-tab" :aria-selected="tab === t.id" @click="tab = t.id">
@@ -90,6 +91,8 @@ export type HexAction = 'plant' | 'collect' | 'cross' | 'fungi' | 'sample' | 'li
 
 const props = defineProps<{
   story: HexDescription
+  /** The site's worst trouble, when it holds this hex. */
+  trouble?: string
   coords: { x: number; y: number }
   /** Species with a plant here not yet tagged. */
   taggable: string[]

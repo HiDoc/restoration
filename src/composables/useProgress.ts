@@ -152,15 +152,20 @@ export function useProgress(world: {
     return stage.goal(surveySite(sim.readChunks().values() as any, profile.site.habitat), profile.site.targets, profile.siteProgress)
   })
 
+  /** The trouble that holds the most hexes: named on the Restoration card, marked on the map. */
+  const worst = computed(() => {
+    void world.tick()
+    return world.engine.value ? conflicts(world.engine.value.readChunks().values() as any, profile.site.habitat)[0] : undefined
+  })
+
   /** What the land lacks most, for the stage ahead. */
   const lacking = computed(() => {
     const sim = world.engine.value
     if (!sim) return []
     void world.tick()
     const chunks = [...sim.readChunks().values()] as any[]
-    const worst = conflicts(chunks, profile.site.habitat)[0]
-    return [...(worst ? [worst.text] : []), ...lacks(chunks, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)].slice(0, 2)
+    return [...(worst.value ? [worst.value.text] : []), ...lacks(chunks, stageNeed(profile.siteProgress.stage)).map(lack => lack.text)].slice(0, 2)
   })
 
-  return { toTell, ending, evaluate, noteAction, tellNext, nextStageGoal, lacking }
+  return { toTell, ending, evaluate, noteAction, tellNext, nextStageGoal, lacking, worst }
 }

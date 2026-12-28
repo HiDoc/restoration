@@ -15,7 +15,6 @@ export function useOptions() {
     worldHeight: 6,
     tickMs: 100,
     vizMode: 'rgb' as VizMode,
-    showLabels: true,
     autoSave: false,
   })
   const viewMode = ref<ViewMode>('analytical')
@@ -29,7 +28,6 @@ export function useOptions() {
     }
     const tickMs = Number(saved.tickMs)
     if (Number.isFinite(tickMs)) options.tickMs = Math.max(10, Math.min(1000, tickMs))
-    if (typeof saved.showLabels === 'boolean') options.showLabels = saved.showLabels
     if (typeof saved.autoSave === 'boolean') options.autoSave = saved.autoSave
   }
 

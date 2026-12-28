@@ -8,6 +8,8 @@ export interface SpeciesInfo {
   /** Plant category (tree, shrub, grass, herb, …), animal group, or "fungus". */
   kind: string
   animal: boolean
+  /** The colour a plant is known by: its flowers, or a tree's bark. */
+  color?: string
 }
 
 const ANIMALS = new Map<string, SpeciesInfo>([
@@ -22,5 +24,5 @@ export function speciesInfo(id: string): SpeciesInfo {
   const animal = ANIMALS.get(id)
   if (animal) return animal
   const plant = SpeciesRegistry.getInstance().getSpecies(id)
-  return { name: plant?.name ?? id, kind: plant?.category ?? 'herb', animal: false }
+  return { name: plant?.name ?? id, kind: plant?.category ?? 'herb', animal: false, color: plant?.visualProps?.color }
 }

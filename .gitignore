@@ -38,6 +38,9 @@ node_modules/
 jspm_packages/
 rust/target/
 rust/**/target/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/build/
 src/simulation/wasm/generated/
 
 # TypeScript v1 declaration files
@@ -78,6 +81,13 @@ AGENTS.md
 
 # for now exclude assets
 src/assets/
-assets/
+/assets/*
+!/assets/ui/
+/assets/ui/*
+!/assets/ui/alegreya-regular.ttf
+!/assets/landscape/
+/assets/landscape/*
+!/assets/landscape/*.glb
+!/assets/landscape/*.blend
 public/
 data/

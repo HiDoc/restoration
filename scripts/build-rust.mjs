@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const target = resolve(root, 'rust/target')
+const target = resolve(root, 'rust/target/simulation')
 const destination = resolve(root, 'src/simulation/wasm/generated/ecosim_core.wasm')
 const result = spawnSync('cargo', [
   'build',

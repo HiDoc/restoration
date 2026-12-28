@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-03T00:00:00Z",
+  "title": "Design System: EcoSim",
+  "extensions": {
+    "colorMeta": {
+      "forest-deep": {
+        "role": "primary",
+        "displayName": "Forest Deep",
+        "canonical": "#14291c",
+        "tonalRamp": [
+          "#08130d",
+          "#0d1c13",
+          "#112519",
+          "#163020",
+          "#254b32",
+          "#3c6849",
+          "#668b6e",
+          "#d8e4da"
+        ]
+      },
+      "forest-light": {
+        "role": "secondary",
+        "displayName": "Forest Light",
+        "canonical": "#26452f",
+        "tonalRamp": [
+          "#0a120c",
+          "#111f15",
+          "#1b3022",
+          "#26452f",
+          "#416b4d",
+          "#678a70",
+          "#9bb5a0",
+          "#e0e8e1"
+        ]
+      },
+      "brass": {
+        "role": "tertiary",
+        "displayName": "Brass",
+        "canonical": "#c9a326",
+        "tonalRamp": [
+          "#211a06",
+          "#3d300b",
+          "#665016",
+          "#92731e",
+          "#c9a326",
+          "#d8bb5d",
+          "#e6d397",
+          "#f7f0d9"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "#eee4cc",
+        "tonalRamp": [
+          "#17140e",
+          "#302a1d",
+          "#514734",
+          "#786c52",
+          "#a29271",
+          "#c5b898",
+          "#dfd3b7",
+          "#eee4cc"
+        ]
+      },
+      "parchment-light": {
+        "role": "neutral",
+        "displayName": "Light Parchment",
+        "canonical": "#f6eeda",
+        "tonalRamp": [
+          "#1d1910",
+          "#39301e",
+          "#5d5035",
+          "#887751",
+          "#b5a47d",
+          "#d6c9a9",
+          "#e9dfc6",
+          "#f6eeda"
+        ]
+      },
+      "parchment-dark": {
+        "role": "neutral",
+        "displayName": "Dark Parchment",
+        "canonical": "#d4c4a3",
+        "tonalRamp": [
+          "#17140f",
+          "#30291d",
+          "#514631",
+          "#78694a",
+          "#a3916b",
+          "#c0ae87",
+          "#d4c4a3",
+          "#f0e9dc"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#2b2117",
+        "tonalRamp": [
+          "#0b0805",
+          "#1c150e",
+          "#2b2117",
+          "#493b2e",
+          "#6e5c49",
+          "#97856f",
+          "#c0b29f",
+          "#ebe6df"
+        ]
+      },
+      "leaf": {
+        "role": "secondary",
+        "displayName": "Leaf",
+        "canonical": "#7fa84a",
+        "tonalRamp": [
+          "#18200e",
+          "#2c3b19",
+          "#465e27",
+          "#628638",
+          "#7fa84a",
+          "#a1c375",
+          "#c5dda5",
+          "#edf5e3"
+        ]
+      },
+      "water": {
+        "role": "secondary",
+        "displayName": "Water",
+        "canonical": "#4f8dbd",
+        "tonalRamp": [
+          "#0c1c29",
+          "#15324a",
+          "#214d70",
+          "#326e9b",
+          "#4f8dbd",
+          "#7fb2d8",
+          "#b3d1e8",
+          "#edf5fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Federant",
+        "purpose": "Vue wordmark and headings; not embedded in the Bevy sandbox."
+      },
+      "body": {
+        "displayName": "Alegreya",
+        "purpose": "Vue reading text; Bevy embeds its regular face."
+      },
+      "bevy-body": {
+        "displayName": "Alegreya Embedded",
+        "purpose": "The Bevy workbench's embedded UI font."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "Landscape presentation",
+        "behavior": "Pause follows simulation pause; reduced motion quiets foliage and water motion and reduces animal animation speed.",
+        "source": "rust/ecosim-bevy/src/landscape.rs"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "minimum-workbench",
+        "value": "900px",
+        "purpose": "Minimum intended desktop workbench width; minimum height is 600px."
+      }
+    ],
+    "landscapePresentation": {
+      "renderer": "Bevy Camera3d with HDR and ACES fitted tonemapping; one-layer terrain scene.",
+      "terrain": {
+        "geometry": "PBR hex terrain mesh with modest snapshot-derived height variation and smooth shared edges.",
+        "lighting": "Directional sunlight with shadows and a broad point light.",
+        "materials": "Outdoor PBR materials; authored assets have a stylized-naturalistic appearance."
+      },
+      "assetSource": "Original Blender-generated GLB pack in assets/landscape/, documented by rust/ecosim-bevy/ASSETS.md.",
+      "assetFamilies": [
+        "oak",
+        "birch",
+        "conifer",
+        "willow",
+        "shrub",
+        "grass",
+        "flowers",
+        "reeds",
+        "rocks",
+        "dead_tree",
+        "log",
+        "mushrooms",
+        "nest_box",
+        "pond",
+        "bird",
+        "duck",
+        "beaver",
+        "butterfly",
+        "bee"
+      ],
+      "animalClips": {
+        "bird": {
+          "name": "Fly",
+          "channels": 2
+        },
+        "butterfly": {
+          "name": "Fly",
+          "channels": 2
+        },
+        "bee": {
+          "name": "Fly",
+          "channels": 2
+        },
+        "duck": {
+          "name": "Swim",
+          "channels": 1
+        },
+        "beaver": {
+          "name": "Walk",
+          "channels": 3
+        }
+      },
+      "ecologyProjection": "Vegetation, habitat props, and fauna visuals are built from ecological snapshots. A single beaver visual represents the core model; visuals do not create ecological populations or RNG events.",
+      "camera": "Angled perspective Camera3d. Middle drag orbits and tilts; right drag or Shift+middle pans; wheel smoothly zooms. WASD/arrows pan, Q/E rotate, Home overview, End focus selected habitat. Camera gestures do not apply restoration tools.",
+      "reviewImages": [
+        ".impeccable/review/native-3d.png",
+        ".impeccable/review/native-3d-detail.png",
+        ".impeccable/review/web-3d-overview.png",
+        ".impeccable/review/web-3d-detail.png",
+        ".impeccable/review/web-3d-small.png",
+        ".impeccable/review/web-3d-small-scrolled.png"
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Workbench Control",
+      "kind": "button",
+      "refersTo": "control",
+      "description": "Inactive sidebar control; the actual Bevy widget renders in the game canvas.",
+      "html": "<button class=\"ds-control\">Pause</button>",
+      "css": ".ds-control { background: #d4c4a3; color: #2b2117; border: 1px solid #d4c4a3; border-radius: 3px; min-height: 34px; padding: 0 9px; font: 14px Alegreya, Georgia, serif; cursor: pointer; } .ds-control:hover { background: #eee4cc; color: #26452f; } .ds-control:active { background: #c9a326; color: #2b2117; }"
+    },
+    {
+      "name": "Selected Workbench Control",
+      "kind": "button",
+      "refersTo": "control",
+      "description": "Selected sidebar tool or overlay state; the actual Bevy widget renders in the game canvas.",
+      "html": "<button class=\"ds-control-selected\" aria-pressed=\"true\">Inspect</button>",
+      "css": ".ds-control-selected { background: #26452f; color: #eee4cc; border: 1px solid #d4c4a3; border-radius: 3px; min-height: 34px; padding: 0 9px; font: 14px Alegreya, Georgia, serif; cursor: pointer; } .ds-control-selected:hover { background: #26452f; color: #eee4cc; } .ds-control-selected:active { background: #c9a326; color: #2b2117; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Restoration Workbench",
+    "overview": "EcoSim keeps its established forest-green, parchment, and brass workbench around an open ecological landscape. The native Bevy presentation renders top-down 3D terrain with gentle relief, softly modeled habitat assets, water, and wildlife. Its stylized-naturalistic GLB models use embedded outdoor PBR materials; they bring ecological conditions into view while leaving the workbench controls plain and readable.\n\nThe landscape is a projection of the deterministic ecological world. Plant forms and animal presence follow simulation snapshots, while wind, water, and animal motion are presentation effects. The Vue interface remains a separate established surface with its own type and panel styling.",
+    "keyCharacteristics": [
+      "Forest-green grounds and warm parchment work surfaces frame a detailed landscape.",
+      "Brass marks rules, pressed controls, and the selected terrain outline.",
+      "Ecological state determines visible habitat and wildlife; presentation motion does not alter simulation results."
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep the established forest, parchment, brass, ink, leaf, and water colors recognizable.",
+      "Do keep tools and overlays beside the landscape, and make selection visible with its brass outline.",
+      "Do preserve the browser canvas focus outline and distinguish hover, pressed, selected, and paused states.",
+      "Do keep terrain relief modest and let habitat assets and ecological overlays explain the landscape.",
+      "Do derive plants and animal presence from ecological snapshots; keep visual animation outside ecological randomness and frame-dependent simulation ticks.",
+      "Do honor the reduced-motion preference and pause state in landscape animation.",
+      "Do use the embedded Alegreya font for the Bevy workbench."
+    ],
+    "donts": [
+      "Don’t present the new landscape as a flat map or as tall, separated hex pillars.",
+      "Don’t invent ecological populations or simulation events to populate the presentation.",
+      "Don’t treat the mockup’s decorative woodland illustrations or leaf borders as required assets.",
+      "Don’t imply that Bevy embeds Federant; only Alegreya is embedded there.",
+      "Don’t describe the stylized-naturalistic asset pack as photorealistic or as a finished commercial release."
+    ]
+  }
+}

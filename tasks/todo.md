@@ -68,6 +68,9 @@ Milestones A to E are finished: `tasks/archive/2026-12-28-todo.md`.
   - a water or soil mystery, and clues that wait for a season unsolved;
   - the ancient seed could favour the site's own flora.
 - [ ] 3D game: the text in its buttons sits too high (seen 2026-12-28).
+- [ ] 3D game: try the new look in Safari and Firefox, on a slower computer, and on Windows and Linux.
+- [ ] 3D game: soften the hard colour edges between hexes.
+- [ ] 3D game: `app.rs` has 1,467 lines; split it before the next change to it.
 
 **Further activities (ideas).**
 Quadrat survey, bird watching, track identification, flower observation, seed dispersal watching, rain

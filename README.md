@@ -1,5 +1,37 @@
 # EcoSim
 
+## Rust / Bevy restoration sandbox
+
+The shared Bevy client runs as a native desktop game and a browser canvas,
+using the existing Rust ecology. It now has a top-down 3D landscape with
+ecology-driven trees, meadow plants, wetlands, fungi, and animated wildlife.
+The open sandbox has 61 habitats, free restoration tools, ecological overlays,
+camera pan/zoom/orbit, and validated saves.
+
+The original Blender asset pack contains 19 glTF models and native wing,
+swimming, and walking clips. All runtime models are bundled with the web build
+and native package. See [asset provenance and regeneration](rust/ecosim-bevy/ASSETS.md).
+Use Home for the overview, End to focus the selected habitat, Q/E to orbit,
+and M for gentler motion. Browser reduced-motion preferences are honored.
+
+```sh
+npm run dev:bevy             # native debug game
+npm run build:bevy:native    # native release executable
+npm run build:bevy:web       # browser release build
+npm run preview:bevy         # http://127.0.0.1:3001
+npm run package:bevy:native  # native package for the current OS
+npm run test:bevy
+```
+
+Use Rust 1.98.1+, the `wasm32-unknown-unknown` target, and the `wasm-bindgen` CLI
+matching the Bevy crate's lock file (the build script reports the exact version).
+See [the restoration development guide](RESTORATION_DEVELOPMENT_GUIDE.md) for
+architecture, implementation milestones, and the Steam release roadmap. The
+native package is a distribution foundation; it does not include Steamworks
+integration or publish to Steam.
+
+The Vue application below remains available during migration.
+
 EcoSim is an ecological sandbox written in Vue 3 and TypeScript. It combines a deterministic simulation core with a seasonal game UI so you can experiment with habitats, species genetics, and environmental interventions—all rendered on a close-packed hex grid.
 
 ## Highlights

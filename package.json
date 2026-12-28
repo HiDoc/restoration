@@ -24,7 +24,15 @@
     "pretest:coverage": "npm run build:rust",
     "test:rust": "cargo test --locked --manifest-path rust/ecosim-core/Cargo.toml",
     "check:rust": "cargo fmt --manifest-path rust/ecosim-core/Cargo.toml --check && cargo clippy --locked --manifest-path rust/ecosim-core/Cargo.toml --all-targets -- -D warnings",
-    "test:all": "npm run test:rust && npm test"
+    "test:all": "npm run test:rust && npm test",
+    "dev:bevy": "node scripts/bevy.mjs dev",
+    "build:bevy:native": "node scripts/bevy.mjs native",
+    "build:bevy:web": "node scripts/bevy.mjs web",
+    "preview:bevy": "node scripts/preview-bevy.mjs",
+    "package:bevy:native": "node scripts/bevy.mjs package",
+    "test:bevy": "node scripts/bevy.mjs test",
+    "check:bevy": "node scripts/bevy.mjs check",
+    "check:assets": "node scripts/check-landscape-assets.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.0",

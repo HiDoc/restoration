@@ -86,6 +86,19 @@ function play(siteId: string, lodgeAt: Lodge = 'food', answer = true) {
     const season = SEASONS[Math.floor(day / 90) % 4]
     knowledge.observe(engine)
 
+    // Where one plant takes over away from grassland, sow the rarest other ground plant that fits, as the card advises.
+    if (answer && !grassland) {
+      for (const id of conflicts(hexes(), site.habitat).find(conflict => conflict.id === 'taking_over')?.hexes ?? []) {
+        const hex = hexes().find(hex => hex.id === id)
+        const here: Record<string, number> = {}
+        hex.species.forEach((p: any) => { here[p.speciesId] = (here[p.speciesId] ?? 0) + 1 })
+        const rarest = Object.keys(pouch.seeds).filter(species => {
+          const def = SpeciesRegistry.getInstance().getSpecies(species)
+          return def && ['grass', 'herb'].includes(def.category) && (here[species] ?? 0) < 8 && habitatFit(def, hex).good
+        }).sort((a, b) => (here[a] ?? 0) - (here[b] ?? 0))[0]
+        if (rarest && act(hex, 'plant', { speciesId: rarest })) remedies.sown = (remedies.sown ?? 0) + 1
+      }
+    }
     // Sow: one seed of each kind in the pouch where it fits best (the emptiest fitting hex).
     for (const species of Object.keys(pouch.seeds)) {
       const def = SpeciesRegistry.getInstance().getSpecies(species)

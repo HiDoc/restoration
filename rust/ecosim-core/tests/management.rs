@@ -238,3 +238,64 @@ fn shrubs_shade_the_herbs_beneath_them_until_coppiced() {
         "coppiced, light reaches the ground"
     );
 }
+
+#[test]
+fn sowing_in_a_full_hex_clears_a_patch_of_the_commonest_plant_but_never_a_tagged_one() {
+    let plant = |id: &str| SpeciesDefinition {
+        id: id.into(),
+        max_biomass: 1.0,
+        lifespan_ticks: 100_000,
+        ..SpeciesDefinition::default()
+    };
+    let mut wood = World::new(
+        Config {
+            master_seed: 4,
+            world_width: 1,
+            world_height: 1,
+            max_population_per_chunk: 4,
+            rare_events: false,
+            ..Config::default()
+        },
+        vec![],
+        vec![plant("grass"), plant("nettle"), plant("primrose")],
+    )
+    .unwrap();
+    let plants: Vec<_> = wood.components.organisms.keys().copied().collect();
+    for plant in plants {
+        wood.despawn(plant);
+    }
+    let floor = *wood.components.habitats.keys().next().unwrap();
+    wood.spawn(floor, "nettle", 0.5, 0.5, 0.01);
+    let smallest = wood.spawn(floor, "grass", 0.5, 0.5, 0.1);
+    wood.spawn(floor, "grass", 0.5, 0.5, 0.2);
+    wood.spawn(floor, "grass", 0.5, 0.5, 0.3);
+    let followed = wood.components.organisms[&smallest].id.clone();
+    wood.submit(command(
+        json!({"type": "tag", "chunkId": "chunk_0_0", "data": {"instanceId": followed}}),
+    ))
+    .unwrap();
+    let sow = |wood: &mut World| {
+        wood.submit(command(
+            json!({"type": "plant", "chunkId": "chunk_0_0", "data": {"speciesId": "primrose"}}),
+        ))
+    };
+
+    assert!(sow(&mut wood).is_err(), "no seed in the pouch");
+    assert_eq!(biomass_of(&wood, "grass").len(), 3, "so nothing is cleared");
+
+    wood.add_seeds([("primrose".to_string(), 1)].into())
+        .unwrap();
+    sow(&mut wood).unwrap();
+    assert_eq!(biomass_of(&wood, "primrose").len(), 1, "the seed has room");
+    assert_eq!(
+        biomass_of(&wood, "grass"),
+        [0.1, 0.3],
+        "the smallest untagged grass made way, not the tagged one"
+    );
+    assert_eq!(
+        biomass_of(&wood, "nettle").len(),
+        1,
+        "the rarer plant stays"
+    );
+    assert!(death_causes(&wood).contains("cut"));
+}

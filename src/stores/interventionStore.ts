@@ -92,16 +92,24 @@ export const useInterventionStore = defineStore('intervention', () => {
     if (intervention.type === 'nest_box') return 'This hex already has its nest box.';
     if (intervention.type === 'cross') return 'Those two cannot be crossed now: both must be in flower, and the mother not yet pollinated by hand.';
     if (intervention.type === 'plant') {
-      return seeds.value[intervention.data?.speciesId] ? 'There is no room for another plant here.' : 'You have no seeds of that species.';
+      return seeds.value[intervention.data?.speciesId] ? 'You follow every plant here, so none can make way for the seed.' : 'You have no seeds of that species.';
     }
     return 'This intervention could not be applied there. Choose another hex.';
   }
 
-  /** Every plant that comes up is tagged, so no new tag means the seed was not viable. */
-  function plantedMessage(speciesId: string, tagsBefore: number): string {
+  /** How many plants of each species a hex holds. */
+  function plantsIn(chunkId: string): Record<string, number> {
+    const counts: Record<string, number> = {};
+    engine.value?.readChunks().get(chunkId)?.species.forEach(({ speciesId }) => { counts[speciesId] = (counts[speciesId] ?? 0) + 1; });
+    return counts;
+  }
+
+  /** Every plant that comes up is tagged, so no new tag means the seed was not viable. A kind now fewer made way. */
+  function plantedMessage(speciesId: string, tagsBefore: number, before: Record<string, number>, after: Record<string, number>): string {
     const name = speciesInfo(speciesId).name;
+    const cleared = Object.keys(before).find(id => (after[id] ?? 0) < before[id]);
     return Object.keys(engine.value?.getTags() ?? {}).length > tagsBefore
-      ? `Planted ${name}.`
+      ? cleared ? `Cleared a small patch of ${speciesInfo(cleared).name} and planted ${name}.` : `Planted ${name}.`
       : `The ${name} seed did not come up. Seed taken before it is fully ripe often fails.`;
   }
 
@@ -127,6 +135,7 @@ export const useInterventionStore = defineStore('intervention', () => {
     }
     const before = seeds.value;
     const tagsBefore = Object.keys(engine.value.getTags()).length;
+    const plantsBefore = plantsIn(intervention.chunkId);
     const success = engine.value.executeIntervention(intervention);
     refreshSeeds();
     if (!success) {
@@ -141,7 +150,7 @@ export const useInterventionStore = defineStore('intervention', () => {
     }
     actionMessage.value =
       intervention.type === 'collect' ? collectedMessage(before)
-      : intervention.type === 'plant' ? plantedMessage(intervention.data.speciesId, tagsBefore)
+      : intervention.type === 'plant' ? plantedMessage(intervention.data.speciesId, tagsBefore, plantsBefore, plantsIn(intervention.chunkId))
       : intervention.type === 'tag' ? taggedMessage(intervention.data.instanceId)
       : intervention.type === 'sample' ? 'Sampled the soil and water. A tray of the soil will show in two weeks what seed it holds.'
       : intervention.type === 'cross' ? crossedMessage()

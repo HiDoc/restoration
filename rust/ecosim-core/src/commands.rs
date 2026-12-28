@@ -80,16 +80,6 @@ impl World {
             .clamp(0.0, 1.0);
         match command.kind.as_str() {
             "plant" => {
-                if self
-                    .components
-                    .positions
-                    .values()
-                    .filter(|p| p.chunk == chunk)
-                    .count()
-                    >= self.config.max_population_per_chunk
-                {
-                    return Err("Habitat is at carrying capacity".into());
-                }
                 let species = command.data["speciesId"]
                     .as_str()
                     .ok_or("Missing speciesId")?;
@@ -103,6 +93,16 @@ impl World {
                             && origin.is_none_or(|o| origin_of(&seed.extra) == o)
                     })
                     .ok_or("No seeds of that species")?;
+                if self
+                    .components
+                    .positions
+                    .values()
+                    .filter(|p| p.chunk == chunk)
+                    .count()
+                    >= self.config.max_population_per_chunk
+                {
+                    self.clear_patch(chunk)?;
+                }
                 let seed = self.inventory.remove(index);
                 // A seed that is not viable is spent without coming up.
                 if self.rng.sample() < seed.viability {

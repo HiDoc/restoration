@@ -57,7 +57,7 @@ export function conflicts(hexes: Iterable<MappedHex>, habitat: Habitat): Conflic
   const taker = [...takers].sort((a, b) => b[1] - a[1])[0]?.[0]
   const text: Record<Conflict['id'], (n: number) => string> = {
     scrub: n => `Scrub is shading ${hexWord(n)}: coppice the shrubs, and cut hay to keep their seedlings down.`,
-    taking_over: n => `${taker ? speciesInfo(taker).name : 'One plant'} is taking over ${hexWord(n)}: ${grassland ? 'cut hay, which takes the tallest plants down most' : 'sow other plants of the wood floor among it'}.`,
+    taking_over: n => `${taker ? speciesInfo(taker).name : 'One plant'} is taking over ${hexWord(n)}: ${grassland ? 'cut hay, which takes the tallest plants down most' : 'sow other plants among it. Where a hex is full, a patch is cleared for the seed'}.`,
     shade: n => `Shade is holding back the flowers in ${hexWord(n)}: coppice to let light reach the ground.`,
     drowning: n => `Plants are drowning in ${hexWord(n)}: sow what stands water there, such as yellow flag or marsh marigold.`,
   }

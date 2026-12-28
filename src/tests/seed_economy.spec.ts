@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import catalogue from '@/database/catalogue.json'
 import { SimulationEngine } from '@/simulation/SimulationEngine'
 import { SpeciesRegistry } from '@/simulation/SpeciesRegistry'
+import { PhenologyStage } from '@/simulation/WorldChunk'
 import { useInterventionStore } from '@/stores/interventionStore'
 import { plantStartingMeadow } from '@/game/startingMeadow'
 import { habitatFit, rewardSpecies, STARTER_SEEDS, type HexConditions } from '@/game/seeds'
@@ -56,6 +57,20 @@ describe('seed economy', () => {
     expect(store.selectedIntervention).toBeNull()
     expect(sow()).toBe(false)
     expect(store.actionMessage).toBe('You have no seeds of that species.')
+  })
+
+  it('says which plant made way when sowing clears a patch in a full hex', () => {
+    const hex = engine.getChunk(1, 1)!
+    for (let n = 0; hex.species.size < 64; n++) {
+      hex.addSpecies({
+        id: `grass_${n}`, speciesId: 'common_grass', x: 0.5, y: 0.5, biomass: 0.1, age: 0, health: 1,
+        phenologyStage: PhenologyStage.VEGETATIVE, reproductiveOutput: 0, reproductiveUrge: 0, lastReproductionAttempt: 0,
+      })
+    }
+    store.addSeeds({ primrose: 1 })
+    expect(store.executeIntervention({ ...at(1, 1), type: 'plant', data: { speciesId: 'primrose' } })).toBe(true)
+    expect(store.actionMessage).toBe('Cleared a small patch of Red Fescue and planted Primrose.')
+    expect(engine.readChunk(1, 1)!.species.size).toBe(64)
   })
 
   it('collects a few seeds from ripe plants, which can then be sown', () => {

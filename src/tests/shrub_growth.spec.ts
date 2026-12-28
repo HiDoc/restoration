@@ -19,7 +19,7 @@ describe('shrubs in a hay meadow', () => {
     engine.advance(360)
     expect(engine.readChunk(0, 0)!.species.has('seedling')).toBe(true)
 
-    expect(engine.executeIntervention({ type: 'hay_cut', chunkId: hex.id, x: 0.5, y: 0.5 })).toBe(true)
+    expect(engine.executeIntervention({ type: 'hay_cut', chunkId: hex.id, x: 0.5, y: 0.5, data: {} })).toBe(true)
     expect(engine.readChunk(0, 0)!.species.has('seedling')).toBe(false)
   })
 })

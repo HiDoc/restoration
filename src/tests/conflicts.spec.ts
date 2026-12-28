@@ -17,7 +17,7 @@ describe('conflicts', () => {
   it('see one plant taking over a hex by weight, with the remedy the habitat calls for', () => {
     const map = [hex('a', [['yarrow', 7], ['cowslip', 1]]), hex('b', [['yarrow', 3]])]
     expect(conflicts(map, 'meadow')[0].text).toBe('Yarrow is taking over 1 hex: cut hay, which takes the tallest plants down most.')
-    expect(conflicts(map, 'woodland')[0].text).toBe('Yarrow is taking over 1 hex: sow other plants of the wood floor among it.')
+    expect(conflicts(map, 'woodland')[0].text).toBe('Yarrow is taking over 1 hex: sow other plants among it. Where a hex is full, a patch is cleared for the seed.')
     // Many small plants of one kind do not outweigh a few tall ones.
     const light = { id: 'c', species: [...Array.from({ length: 7 }, () => ({ speciesId: 'yarrow', biomass: 0.05 })), { speciesId: 'cowslip', biomass: 0.5 }] }
     expect(conflicts([light], 'meadow')).toEqual([])

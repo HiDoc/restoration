@@ -2,6 +2,7 @@
 //! what succession would otherwise bring: shade closing over the ground, scrub over the meadow.
 use crate::{definitions::SpeciesDefinition, model::*, world::World};
 use serde_json::json;
+use std::collections::BTreeMap;
 
 /// Genera that grow back from the stump when cut (coppice); hawthorn as in a laid hedge.
 pub(crate) const COPPICE: [&str; 6] = [
@@ -102,6 +103,36 @@ impl World {
             chunk,
             json!({ "cut": sward.len(), "seedlings": seedlings.len() }),
         );
+        Ok(())
+    }
+
+    /// Clear a small patch to sow in a full hex: the smallest plant of its commonest kind makes way. Plants the
+    /// player follows are left standing.
+    pub(crate) fn clear_patch(&mut self, chunk: Entity) -> Result<(), String> {
+        let mut kinds = BTreeMap::<&str, Vec<Entity>>::new();
+        for stem in self.stems(chunk, |_| true) {
+            let organism = &self.components.organisms[&stem];
+            if !self.tags.contains_key(&organism.id) {
+                kinds.entry(&organism.species_id).or_default().push(stem);
+            }
+        }
+        let biomass = |stem: &Entity| self.components.growth[stem].biomass;
+        let (species, smallest) = kinds
+            .into_iter()
+            .max_by_key(|(_, stems)| stems.len())
+            .and_then(|(species, stems)| {
+                let smallest = stems
+                    .into_iter()
+                    .min_by(|a, b| biomass(a).total_cmp(&biomass(b)))?;
+                Some((species.to_string(), smallest))
+            })
+            .ok_or("Every plant here is tagged")?;
+        self.emit(
+            "species_die",
+            chunk,
+            json!({ "speciesId": species, "cause": "cut" }),
+        );
+        self.despawn(smallest);
         Ok(())
     }
 

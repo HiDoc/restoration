@@ -9,7 +9,8 @@ import { SpeciesDatabase, VegetalSpecies, BirdSpecies, type SpeciesInteraction }
 // One tick is one day; the engine year is four 90-day seasons.
 const DAYS_PER_YEAR = 360
 // Shrubs and trees live on a compressed clock (1 game year ≈ 5 real years) so they flower and fruit within a
-// session; herbs keep real timing. Real ages stay in the catalogue for the Codex.
+// session; herbs keep real timing. Real ages stay in the catalogue for the Codex. Only trees also grow on it:
+// a shrub at five times its speed outgrows the yearly hay cut in weeks, and no upkeep can hold scrub back.
 const WOODY_COMPRESSION = 5
 // Balance defaults; per-species tuning lives in simulation_species_overrides.
 const DEFAULT_SEED_PRODUCTION = 60 // 120 is the engine's reference rate
@@ -108,7 +109,7 @@ export class SpeciesDataAdapter {
       genus: dbSpecies.name.split(' ')[0],
       category: this.convertSpeciesCategory(dbSpecies.type),
       maxBiomass: dbSpecies.max_biomass,
-      growthRate: dbSpecies.growth_rate * clock,
+      growthRate: dbSpecies.growth_rate * (dbSpecies.type === 'tree' ? WOODY_COMPRESSION : 1),
       lifespanTicks: Math.round(dbSpecies.max_age * DAYS_PER_YEAR / clock),
       maturityDays: Math.round(dbSpecies.reproduction_age * DAYS_PER_YEAR / clock),
       clonalRate: dbSpecies.clonal_method ? CLONAL_RATE[dbSpecies.clonal_method] : 0,

@@ -1056,14 +1056,16 @@ Causes in the code:
       every site; fixed as above.
 
 ### F4. Success makes the next problem
-- [ ] Succession conflicts become events the player can act on: shrubs shading out a flower-rich hex, one
+- [x] Succession conflicts become events the player can act on: shrubs shading out a flower-rich hex, one
       species taking over a hex, the beaver's pond drowning planted ground, a closing canopy ending the wood's
       spring flowers. Each comes with a remedy from real restoration practice: a hay cut for meadows, coppicing
       for woods (a new Rust intervention).
-- [ ] Stable can be lost, but only to a named event with a remedy, such as a drought year, an invasive plant
+- [x] Stable can be lost, but only to a named event with a remedy, such as a drought year, an invasive plant
       arriving upstream or a dam failing. The existing rare events supply these.
-- [ ] Harness: the scripted player answers each conflict. A run that does not answer them drifts measurably,
+- [x] Harness: the scripted player answers each conflict. A run that does not answer them drifts measurably,
       so the remedy matters.
+
+- [ ] Woodland and wetland: "taking over" (7–20 hexes) has no remedy that works, so tending makes no difference.
 
 Status (2026-10-02): built as specified (conflicts on the card and as toasts, Stable can be lost, drought year,
 hawthorn coppices, the harness answers conflicts and runs each site left alone too), but it does not work yet:
@@ -1102,6 +1104,43 @@ water, meadow, willow carr). A hex is scrub by shrub cover (a third or more), no
   outgrows the hay cut's reach. No remedy keeps up.
 - Wetland: willow carr counted as wetland, Stable 2702 → 1624; still slower than F2's 1085.
 Re-plan proposed to the user: realistic woody growth.
+
+**Plan (2026-12-28, approved and done): shrubs grow at their real speed**
+
+Cause: `WOODY_COMPRESSION` (A1.0) speeds up growth, maturity and lifespan of trees and shrubs five times. A shrub
+passes a quarter of its full size, beyond the yearly hay cut, within weeks.
+Change: shrub growth leaves the compressed clock. Trees keep it (an oak would need about 80 years), and so do
+maturity and lifespan, so shrubs still flower and fruit within a session.
+
+Tried in a throwaway copy, ten years, one seed per site. Seasons Stable, and scrub hexes of 36 in the last year:
+
+| Shrub growth | Meadow tended | Meadow alone | Chalk tended | Chalk alone | First Stable: meadow, chalk, woodland, wetland |
+|---|---|---|---|---|---|
+| 5× (now) | 9, lost | 7, lost, 36 | 11, lost | 11, lost, 26 | 455, 721, 1260, 1624 |
+| 2× | 22, lost once | 9, lost, 35 | 31, kept | 11, lost, 24 | 455, 812, 1442, 1260 |
+| **1×** | **35, kept** | **16, lost, 28** | **28, kept** | **12, lost, 23** | **455, 1085, 1624, 1085** |
+| 1×, trees too | 35, kept | 13, lost, 33 | 28, kept | 12, lost, 23 | 455, 1085, 1806, 1085 |
+
+- [x] 1. `SpeciesDataAdapter`: the compressed clock applies to growth for trees only; rebuild `catalogue.json`.
+- [x] 2. A test that fails today: hawthorn seedlings are still small enough for the hay cut after a year.
+- [x] 3. Playthroughs with three seeds per site. Bar: tended meadow and chalk keep Stable, left alone they lose it, and
+      the beaver runs still reach Stable. If a seed fails, stop and re-plan.
+- [x] 4. All checks (Vue, core, restoration), then look at both games in the browser.
+- [x] 5. Results here, and tick F4.
+
+Cost: chalk reaches Stable about a game year later, and so does the woodland.
+Not covered: "taking over" in the woodland and wetland still has no remedy, so tending makes no difference there.
+
+Result (2026-12-28), three seeds per site: the bar is met.
+
+| Seed | Meadow tended / alone | Chalk tended / alone | First Stable: meadow, chalk, woodland, wetland |
+|---|---|---|---|
+| site's own | kept / lost | kept / lost | 455, 1085, 1624, 1085 |
+| +101 | kept / lost | kept / lost | 721, 721, 1806, 1085 |
+| +202 | kept / lost | kept / lost | 721, 546, 1806, 1085 |
+
+All six beaver runs reach Stable. Tests: 221 Vue, all core, nine restoration. Both games opened in Chrome: two years played in
+the Vue game; the 3D game built for the web, loaded and ran 24 days. Not run: the native 3D app and the Bevy crate's tests.
 
 Spec (2026-10-02):
 - `game/conflicts.ts`, read from the map like `lacks`:

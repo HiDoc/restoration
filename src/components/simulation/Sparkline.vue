@@ -9,6 +9,8 @@
 import { computed } from 'vue'
 import { sparkPath } from '@/game/glance'
 
+defineOptions({ name: 'SimulationSparkline' })
+
 const props = defineProps<{ values: number[]; label: string }>()
 const [W, H] = [48, 14]
 const path = computed(() => sparkPath(props.values, W, H))

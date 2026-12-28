@@ -21,6 +21,8 @@ mod validation;
 mod water;
 pub mod world;
 
+pub use water::hex_neighbours;
+
 use model::*;
 use serde::Serialize;
 use serde_json::{json, Value};

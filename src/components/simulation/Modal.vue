@@ -27,6 +27,8 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue'
 
+defineOptions({ name: 'SimulationModal' })
+
 const props = withDefaults(
   defineProps<{
     show: boolean

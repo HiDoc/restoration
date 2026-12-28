@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14291d">
+  <link rel="icon" href="data:,">
+  <title>EcoSim — Restoration sandbox</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #14291d; color: #f6eeda; }
+    #ecosim-canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #ecosim-canvas:focus-visible { outline: 2px solid #d9b96a; outline-offset: -2px; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 1rem; padding: 2rem; background: #14291d; font: 1rem/1.5 Georgia, serif; }
+    h1 { margin: 0; color: #e8d5a3; font-size: 2rem; }
+    p { margin: 0; max-width: 48ch; }
+    ::selection { color: #14291d; background: #d9b96a; }
+    button { padding: .7rem 1rem; background: #eee4cc; color: #2b2118; border: 1px solid #c9a227; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="ecosim-canvas" tabindex="0" aria-label="EcoSim 3D ecological restoration sandbox. Middle mouse drag rotates and tilts the view; right mouse drag or W A S D pans; the wheel zooms. Space pauses; 1 through 4 select restoration tools."></canvas>
+  <div id="loading" role="status"><h1>EcoSim</h1><p id="message">Preparing your restoration sandbox…</p><noscript>This game needs JavaScript enabled.</noscript></div>
+  <script type="module">
+    const loading = document.getElementById('loading')
+    const message = document.getElementById('message')
+    const canvas = document.getElementById('ecosim-canvas')
+    function showError(error) {
+      loading.hidden = false
+      loading.style.display = 'grid'
+      message.textContent = `The game could not start. ${error instanceof Error ? error.message : String(error)}. Reload to try again.`
+    }
+    canvas.addEventListener('pointerdown', () => canvas.focus())
+    canvas.addEventListener('contextmenu', event => event.preventDefault())
+    canvas.addEventListener('auxclick', event => {
+      if (event.button === 1 || event.button === 2) event.preventDefault()
+    })
+    window.addEventListener('keydown', event => {
+      if (document.activeElement === canvas && ['F5', 'F9', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        event.preventDefault()
+      }
+    })
+    try {
+      const { default: initialize } = await import('./ecosim.js')
+      await initialize()
+      loading.style.display = 'none'
+      canvas.focus()
+    } catch (error) { showError(error) }
+    window.addEventListener('unhandledrejection', event => showError(event.reason))
+    window.addEventListener('error', event => showError(event.error || event.message))
+  </script>
+</body>
+</html>
